@@ -7,13 +7,14 @@ const css = fs.readFileSync("styles.css", "utf8");
 
 const requiredIds = [
   "globeViz", "countryList", "cameraList", "terminalForm",
-  "terminalInput", "terminalOutput", "selectedName", "previewName"
+  "terminalInput", "terminalOutput", "selectedName", "previewName",
+  "multiviewBtn", "multiviewOverlay", "multiviewGrid", "closeMultiview"
 ];
 for (const id of requiredIds) {
   assert.ok(html.includes('id="' + id + '"'), "Missing interface element: " + id);
 }
 
-for (const command of ["HELP", "COUNTRIES", "CITIES", "CAMERAS", "STATUS", "HOME"]) {
+for (const command of ["HELP", "COUNTRIES", "CITIES", "CAMERAS", "FAVORITES", "MULTIVIEW", "CLOSEVIEW", "STATUS", "HOME"]) {
   assert.ok(app.includes(command + ":"), "Missing terminal command: " + command);
 }
 for (const feature of ["selectCountry", "selectCity", "selectCamera", "pointOfView", "onPolygonClick", "onPointClick"]) {
@@ -25,6 +26,10 @@ assert.ok(html.includes("./node_modules/topojson-client/dist/topojson-client.min
 assert.ok(!html.includes("https://unpkg.com/globe.gl"), "Globe.gl must not depend on a runtime CDN");
 assert.ok(!app.includes("cdn.jsdelivr.net/npm/world-atlas"), "Country geometry must not depend on a runtime CDN");
 assert.ok(app.includes("topojson.feature"), "TopoJSON conversion is not configured");
+assert.ok(app.includes("worldview:favorites"), "Favorite persistence is missing");
+assert.ok(app.includes("autocompleteIndex"), "Terminal autocomplete is missing");
+assert.ok(app.includes("DEMO PREVIEW"), "Multi-view must label non-live previews clearly");
+assert.ok(css.includes(".multiview-grid"), "Multi-view grid styling is missing");
 assert.ok(css.includes("@media(max-width:760px)"), "Mobile layout breakpoint is missing");
 assert.ok(css.includes("prefers-reduced-motion"), "Reduced-motion preference is missing");
 
