@@ -112,7 +112,8 @@ assert.ok(css.includes(".camera-geo-filters"), "Geographic filter styling is mis
 assert.ok(html.includes('id="cameraScopeSummary"'), "Geographic coverage summary is missing");
 assert.ok(app.includes('new Set(relevant.map(camera => camera.city)'), "Distinct city coverage count is missing");
 assert.ok(app.includes('new Set(relevant.map(camera => cameraCountry(camera))'), "Distinct country coverage count is missing");
-assert.ok(app.includes(".pointsData(relevant)"), "Geographic filtering must also scope map markers");
+assert.ok(app.includes(".pointsData(state.showDensity ? [] : relevant)"), "Geographic filtering must also scope individual map markers when density mode is disabled");
+assert.ok(app.includes(".hexBinPointsData(state.showDensity ? relevant : [])"), "Geographic filtering must also scope density bins");
 assert.ok(app.includes("relevant.some(camera => camera.id === state.selectedCamera.id)"), "Selected pulse ring must be limited to visible geographic results");
 assert.ok(app.includes('$("cameraCountryFilter").addEventListener("change"') && app.includes("selectCountry(country);") && app.includes("selectCity(city);"), "Geographic filters must synchronize with map navigation");
 assert.ok(css.includes(".camera-scope-summary"), "Geographic coverage summary styling is missing");
