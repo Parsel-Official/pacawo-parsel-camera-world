@@ -96,3 +96,8 @@ The Globe.gl, three-globe, and TopoJSON runtime libraries, World Atlas country-b
 ## Branching
 
 Active implementation branch: `develop`. Do not merge into `main` without explicit approval.
+
+
+## Geographic density view
+
+Pacawo can switch between individual camera markers and an interactive H3 hex-bin density layer. The layer is calculated only from registered demo and user-defined location metadata in the active geographic scope; it does not represent real-world camera coverage. Clicking a hex bin focuses its nearest registered point.
