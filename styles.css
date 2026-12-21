@@ -24,3 +24,11 @@
 .multiview-empty{grid-column:1/-1;padding:35px 15px;text-align:center;border:1px dashed #294451;color:#8da5b3;font-size:11px}
 @media(max-width:900px){.multiview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.multiview-overlay{padding:8px}.multiview-panel{padding:13px}.multiview-grid{grid-template-columns:1fr 1fr;gap:7px}.multiview-screen{height:90px}.multiview-foot{align-items:flex-start;gap:8px;flex-direction:column}}
+
+/* Camera management controls */
+.camera-tools{display:flex;flex-direction:column;gap:7px;margin:-7px 0 9px}
+.camera-tools input{width:100%;height:30px;padding:0 9px;background:#09151f;border:1px solid #1e3947;color:#d9e9ef;font:9px var(--fa);outline:none}
+.camera-tools input:focus{border-color:#36d9e8}
+.camera-filter-row{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.camera-filter-row button{padding:6px 3px;background:#0a1620;border:1px solid #1d3542;color:#7f98a6;font:8px var(--fa);cursor:pointer;transition:.18s}
+.camera-filter-row button:hover,.camera-filter-row button.active{color:#c8f8fa;background:#10303a;border-color:#2b6872}
