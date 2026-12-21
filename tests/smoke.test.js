@@ -50,7 +50,7 @@ assert.ok(css.includes(".multiview-grid"), "Multi-view grid styling is missing")
 assert.ok(css.includes("@media(max-width:760px)"), "Mobile layout breakpoint is missing");
 assert.ok(css.includes("prefers-reduced-motion"), "Reduced-motion preference is missing");
 
-console.log("WorldView smoke tests passed.");
+console.log("Pacawo smoke tests passed.");
 
 assert.ok(app.includes('./node_modules/three-globe/example/img/earth-night.jpg'), "Earth night texture must load from the local package");
 assert.ok(app.includes('./node_modules/three-globe/example/img/earth-topology.png'), "Earth bump texture must load from the local package");
