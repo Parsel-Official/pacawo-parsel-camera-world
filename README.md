@@ -45,6 +45,13 @@ The GitHub Actions workflow also builds both Windows x64 packages and publishes 
 - Integrated command terminal with a small command interpreter.
 - Persian RTL layout, responsive styling, keyboard search shortcut (/), and fullscreen control.
 
+## Favorites and multi-view
+
+- Camera favorites are stored locally in the desktop app profile.
+- The multi-view workspace displays up to eight favorited demo camera tiles.
+- Each tile is explicitly marked as a demo preview; no live stream is connected.
+- Terminal autocomplete is available with the Tab key for commands, countries, cities, and camera IDs.
+
 ## Terminal commands
 
 | Command | Description |
@@ -56,6 +63,10 @@ The GitHub Actions workflow also builds both Windows x64 packages and publishes 
 | `CITY <city>` | Zoom to a sample city (for example: `CITY تهران`) |
 | `CAMERAS` | List demo camera points |
 | `CAM <camera-id>` | Focus a camera (for example: `CAM CAM-001`) |
+| `FAV <camera-id>` | Add or remove a camera from favorites |
+| `FAVORITES` | List favorite cameras |
+| `MULTIVIEW` | Open the favorite-camera multi-view workspace |
+| `CLOSEVIEW` | Close the multi-view workspace |
 | `STATUS` | Show current selection and loaded counts |
 | `HOME` | Return to global view |
 
