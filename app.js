@@ -527,20 +527,19 @@
       const filterType = (filterParts.shift() || "").toUpperCase();
       const filterValue = filterParts.join(" ").trim();
       if (filterType==="RESET") {
-        state.geoCountryFilter = ""; state.geoCityFilter = "";
-        clearCameraSelection();
+        resetWorld();
         log("GEOGRAPHIC FILTERS CLEARED.", "success");
       } else if (filterType==="COUNTRY" && filterValue) {
         const country = state.countries.find(feature => (feature.properties.name || "").toLowerCase().includes(filterValue.toLowerCase()) || displayCountry(feature.properties.name).includes(filterValue));
         if (!country) { log("Country not found. Try COUNTRIES.", "error"); return; }
-        state.geoCountryFilter = country.properties.name; state.geoCityFilter = "";
-        clearCameraSelection();
+        selectCountry(country);
         log("CAMERA FILTER: COUNTRY / " + displayCountry(country.properties.name), "success");
       } else if (filterType==="CITY" && filterValue) {
         const city = cities.find(item => item.name.toLowerCase().includes(filterValue.toLowerCase()));
         if (!city) { log("City not found in demo city index.", "error"); return; }
-        state.geoCountryFilter = city.country; state.geoCityFilter = city.name;
-        clearCameraSelection();
+        const country = state.countries.find(feature => feature.properties.name === city.country);
+        if (country && state.selectedCountry?.properties.name !== city.country) selectCountry(country);
+        selectCity(city);
         log("CAMERA FILTER: CITY / " + city.name, "success");
       } else {
         log("Usage: FILTER COUNTRY <name> | FILTER CITY <name> | FILTER RESET", "error");
@@ -632,8 +631,24 @@
   });
   $("clearCameraSelection").addEventListener("click",clearCameraSelection);
   $("cameraSearch").addEventListener("input",event=>{state.cameraQuery=event.target.value;renderCameras();});
-  $("cameraCountryFilter").addEventListener("change",event=>{state.geoCountryFilter=event.target.value;state.geoCityFilter="";clearCameraSelection();});
-  $("cameraCityFilter").addEventListener("change",event=>{state.geoCityFilter=event.target.value;clearCameraSelection();});
+  $("cameraCountryFilter").addEventListener("change",event=>{
+    const value=event.target.value;
+    const country=value ? state.countries.find(feature=>feature.properties.name===value) : null;
+    if (country) selectCountry(country); else resetWorld();
+  });
+  $("cameraCityFilter").addEventListener("change",event=>{
+    const value=event.target.value;
+    const city=value ? cities.find(item=>item.name===value) : null;
+    if (city) {
+      const country=state.countries.find(feature=>feature.properties.name===city.country);
+      if (country && state.selectedCountry?.properties.name!==city.country) selectCountry(country);
+      if (state.selectedCity?.name!==city.name) selectCity(city);
+      else renderCameras();
+    } else if (state.geoCountryFilter) {
+      const country=state.countries.find(feature=>feature.properties.name===state.geoCountryFilter);
+      if (country) selectCountry(country); else { state.geoCityFilter=""; clearCameraSelection(); }
+    } else resetWorld();
+  });
   $("openCameraManager").addEventListener("click", openCameraManager);
   $("closeCameraManager").addEventListener("click", closeCameraManager);
   $("cameraManagerOverlay").addEventListener("click",event=>{if(event.target.id==="cameraManagerOverlay")closeCameraManager();});
