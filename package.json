@@ -12,7 +12,7 @@
   },
   "devDependencies": {
     "electron": "45.8.2",
-    "electron-builder": "26.18.1"
+    "electron-builder": "27.0.0-alpha.18"
   },
   "build": {
     "appId": "com.parsel.pacawo",
@@ -36,7 +36,8 @@
           ]
         }
       ],
-      "artifactName": "${productName}-${version}-${arch}.${ext}"
+      "artifactName": "${productName}-${version}-${arch}.${ext}",
+      "verifyUpdateCodeSignature": false
     },
     "nsis": {
       "oneClick": false,
@@ -47,20 +48,26 @@
     "portable": {
       "artifactName": "${productName}-${version}-Portable-${arch}.${ext}"
     },
-    "files": [
-      "index.html",
-      "app.js",
-      "styles.css",
-      "electron/**/*",
-      "package.json",
-      "node_modules/globe.gl/**/*",
-      "node_modules/topojson-client/**/*",
-      "node_modules/world-atlas/**/*",
-      "node_modules/@fontsource/vazirmatn/**/*",
-      "node_modules/@fontsource/space-mono/**/*",
-      "node_modules/three-globe/example/img/**/*"
-    ],
-    "npmRebuild": false
+    "fileOptions": {
+      "files": [
+        "index.html",
+        "app.js",
+        "styles.css",
+        "electron/**/*",
+        "package.json",
+        "node_modules/globe.gl/**/*",
+        "node_modules/topojson-client/**/*",
+        "node_modules/world-atlas/**/*",
+        "node_modules/@fontsource/vazirmatn/**/*",
+        "node_modules/@fontsource/space-mono/**/*",
+        "node_modules/three-globe/example/img/**/*"
+      ]
+    },
+    "nativeModules": {
+      "npmRebuild": false
+    },
+    "updateManifest": false,
+    "publish": []
   },
   "engines": {
     "node": ">=22.12.0"
