@@ -1,12 +1,33 @@
 # WorldView
 
-A desktop-first, RTL Persian geospatial command-center prototype using the **Neon Command Center** direction (Cyberpunk Hybrid).
+WorldView is a Persian RTL geospatial desktop interface with a cyberpunk command-center design.
 
-## Run locally
+## Windows desktop app
 
-No build step is required. Serve this directory with any static HTTP server (for example, `python -m http.server 8000`) and open `http://localhost:8000`.
+Requirements for building from source:
+- Windows 10/11 (recommended for producing Windows installers)
+- Node.js 22 or newer
+- npm
 
-> Use HTTP rather than opening `index.html` as a file: the country-boundary dataset is loaded with `fetch()`.
+Install dependencies and launch the desktop app:
+
+```bash
+npm install
+npm start
+```
+
+Build Windows x64 installers:
+
+```bash
+npm run check
+npm run dist:win
+```
+
+Build artifacts are written to `release/`:
+- `WorldView-<version>-x64.exe`: NSIS installer.
+- `WorldView-<version>-Portable-x64.exe`: portable executable.
+
+The GitHub Actions workflow also builds both Windows x64 packages and publishes them as a downloadable workflow artifact for pushes to `develop`.
 
 ## Current prototype
 
@@ -16,35 +37,30 @@ No build step is required. Serve this directory with any static HTTP server (for
 - Search for indexed demo countries and cities.
 - Demo camera markers and a camera detail/preview panel.
 - Integrated command terminal with a small command interpreter.
-- Responsive desktop/tablet/mobile layout, Persian RTL labels, keyboard search shortcut (/), and fullscreen control.
+- Persian RTL layout, responsive styling, keyboard search shortcut (/), and fullscreen control.
 
 ## Terminal commands
 
 | Command | Description |
 | --- | --- |
 | `HELP` | Show available commands |
-| `COUNTRIES` | List a sample of loaded country names |
+| `COUNTRIES` | List loaded country names |
 | `GO <country>` | Fly to a country (for example: `GO Iran`) |
 | `CITIES` | List indexed cities for the selected country |
-| `CITY <city>` | Zoom to a demo city (for example: `CITY تهران`) |
+| `CITY <city>` | Zoom to a sample city (for example: `CITY تهران`) |
 | `CAMERAS` | List demo camera points |
 | `CAM <camera-id>` | Focus a camera (for example: `CAM CAM-001`) |
 | `STATUS` | Show current selection and loaded counts |
 | `HOME` | Return to global view |
 
-## Data and prototype boundaries
+## Security and data boundaries
 
-This is a front-end demonstration. Camera positions, online states, and camera preview content are illustrative local sample data; there is no live camera stream, authentication, backend, recording, or real surveillance connection. The city index is intentionally limited to sample cities. Country boundaries and Earth textures are fetched from public CDNs at runtime, so an internet connection is required.
+The Electron renderer runs with context isolation, Node integration disabled, and sandboxing enabled. The desktop shell does not expose filesystem, shell, or operating-system controls to page scripts.
 
-## Dependencies
+Camera positions, online states, and preview content are illustrative local sample data. There is no live camera stream, backend, authentication, recording, or real camera connection.
 
-Loaded from public CDNs in `index.html`:
-- Globe.gl 2.45.0
-- TopoJSON Client 3
-- World Atlas country dataset (runtime fetch)
-- Three Globe example Earth textures
-- Google Fonts (Vazirmatn and Space Mono)
+The globe libraries, country-boundary dataset, Earth textures, and web fonts are still loaded from public CDNs at runtime. Therefore, the app currently requires an internet connection and those external services to be reachable. The executable packages the application shell and UI files; it does not make those remote assets offline.
 
 ## Branching
 
-Active implementation branch: `develop`. The `main` branch contains only the initial repository bootstrap.
+Active implementation branch: `develop`. Do not merge into `main` without explicit approval.
