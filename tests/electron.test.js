@@ -9,7 +9,7 @@ assert.equal(pkg.main, "electron/main.cjs", "Electron entry point is missing");
 assert.equal(pkg.build.productName, "Pacawo", "Windows package product name must be Pacawo");
 assert.equal(pkg.build.appId, "com.parsel.pacawo", "Desktop application ID must use the Pacawo namespace");
 assert.equal(pkg.devDependencies.electron, "45.8.2", "Electron must remain on the current stable security line");
-assert.equal(pkg.devDependencies["electron-builder"], "26.18.1", "electron-builder stable release must remain pinned");
+assert.equal(pkg.devDependencies["electron-builder"], "27.0.0-alpha.18", "electron-builder security-fixed candidate must remain pinned");
 assert.equal(pkg.engines.node, ">=22.12.0", "Build runtime must satisfy electron-builder v27 Node requirements");
 assert.equal(pkg.overrides["node-gyp"], "^13.2.0", "Node-gyp must use the tar-8-compatible security override");
 assert.ok(main.includes('app.setAppUserModelId("com.parsel.pacawo")'), "Windows app user model identity is missing");
