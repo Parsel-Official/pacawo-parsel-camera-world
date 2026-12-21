@@ -4,6 +4,7 @@ const assert = require("node:assert/strict");
 const html = fs.readFileSync("index.html", "utf8");
 const app = fs.readFileSync("app.js", "utf8");
 const css = fs.readFileSync("styles.css", "utf8");
+const packageJson = JSON.parse(fs.readFileSync("package.json", "utf8"));
 
 const requiredIds = [
   "globeViz", "countryList", "cameraList", "terminalForm",
@@ -47,3 +48,9 @@ assert.ok(css.includes("@media(max-width:760px)"), "Mobile layout breakpoint is 
 assert.ok(css.includes("prefers-reduced-motion"), "Reduced-motion preference is missing");
 
 console.log("WorldView smoke tests passed.");
+
+assert.ok(app.includes('./node_modules/three-globe/example/img/earth-night.jpg'), "Earth night texture must load from the local package");
+assert.ok(app.includes('./node_modules/three-globe/example/img/earth-topology.png'), "Earth bump texture must load from the local package");
+assert.ok(!app.includes('https://unpkg.com/three-globe/example/img/'), "Earth textures must not depend on a runtime CDN");
+assert.equal(packageJson.dependencies["three-globe"], "2.45.0", "three-globe texture package must be pinned");
+assert.ok(packageJson.build.files.includes("node_modules/three-globe/example/img/**/*"), "Electron bundle must include local Earth textures");

@@ -33,8 +33,8 @@ The GitHub Actions workflow also builds both Windows x64 packages and publishes 
 
 - Core globe renderer, TopoJSON parser, and country geometry are bundled locally.
 - Persian and monospace web fonts are bundled locally.
-- Earth surface textures still load remotely and require internet access.
-- The application does not claim full offline support until those remaining assets are bundled and verified.
+- Earth night and terrain bump textures are loaded from the pinned local `three-globe` package and included in the Electron application bundle.
+- Runtime visual assets and application libraries are local; after installation, the globe view does not require a CDN connection.
 
 ## Current prototype
 
@@ -86,7 +86,7 @@ The Electron renderer runs with context isolation, Node integration disabled, an
 
 Camera positions, online states, and preview content are illustrative local sample data. There is no live camera stream, backend, authentication, recording, or real camera connection.
 
-The Globe.gl and TopoJSON runtime libraries and the World Atlas country-boundary dataset are installed as production dependencies and packaged with the desktop application. The Earth night texture and terrain bump texture still load from a public CDN, so a full offline mode is not available yet. The next offline-readiness pass should bundle those remaining visual assets locally.
+The Globe.gl, three-globe, and TopoJSON runtime libraries, World Atlas country-boundary dataset, Persian/monospace fonts, and both Earth textures are installed as pinned production dependencies and packaged with the desktop application. The Earth night and terrain bump textures load from `node_modules/three-globe/example/img/`; no runtime CDN is required for the globe renderer or its textures. npm registry access is needed only when installing/building dependencies, not when running an already-built application.
 
 ## Branching
 
