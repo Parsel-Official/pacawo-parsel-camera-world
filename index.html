@@ -18,7 +18,7 @@
     <header class="topbar">
       <a class="brand" href="#" aria-label="WorldView home"><span class="brand-mark">W<span>V</span></span><span class="brand-name">WORLD<span>VIEW</span><small>GLOBAL CAMERA NETWORK</small></span></a>
       <div class="top-status"><span class="live-dot"></span><span>سامانه آنلاین</span><i></i><span class="mono">NODE 01 / GLOBAL</span></div>
-      <div class="top-actions"><button class="icon-btn" id="soundToggle" title="صدای رابط" aria-label="تغییر صدا">♫</button><button class="icon-btn" id="fullscreenBtn" title="تمام صفحه" aria-label="تمام صفحه">⛶</button><div class="avatar">P</div></div>
+      <div class="top-actions"><button class="icon-btn multiview-trigger" id="multiviewBtn" title="نمای چنددوربینه" aria-label="نمای چنددوربینه">▦</button><button class="icon-btn" id="soundToggle" title="صدای رابط" aria-label="تغییر صدا">♫</button><button class="icon-btn" id="fullscreenBtn" title="تمام صفحه" aria-label="تمام صفحه">⛶</button><div class="avatar">P</div></div>
     </header>
 
     <main class="workspace">
@@ -63,6 +63,13 @@
       <div class="terminal-header"><div class="terminal-title"><span class="terminal-symbol">›_</span><strong>WORLDVIEW TERMINAL</strong><span class="terminal-state"><i class="live-dot"></i> READY</span></div><div class="terminal-actions"><span class="mono">WV-SHELL 1.0.0</span><button id="clearTerminal" title="پاک‌کردن خروجی">⌫</button><button id="terminalToggle" title="باز و بسته کردن ترمینال">⌄</button></div></div>
       <div class="terminal-body" id="terminalOutput" aria-live="polite"><div class="terminal-line system">WORLDVIEW GLOBAL COMMAND INTERFACE [VERSION 1.0.0]</div><div class="terminal-line muted-line">برای مشاهده فرمان‌ها، <b>HELP</b> را وارد کنید. فرمان‌ها مستقل از حروف کوچک و بزرگ هستند.</div></div>
       <form class="terminal-input-row" id="terminalForm"><label for="terminalInput" class="prompt mono">WV://</label><input id="terminalInput" autocomplete="off" spellcheck="false" placeholder="فرمان را وارد کنید... (HELP)"><button type="submit">اجرا <span>↵</span></button></form>
+    </section>
+    <section class="multiview-overlay hidden" id="multiviewOverlay" aria-hidden="true">
+      <div class="multiview-panel">
+        <header class="multiview-heading"><div><span class="eyebrow">03 / MULTI-VIEW</span><h2>نمای هم‌زمان دوربین‌ها</h2><p>پیش‌نمایش‌های نمایشی؛ هنوز به استریم واقعی متصل نیستند.</p></div><button class="icon-btn" id="closeMultiview" aria-label="بستن نمای چنددوربینه">×</button></header>
+        <div class="multiview-grid" id="multiviewGrid"></div>
+        <div class="multiview-foot"><span class="muted">برای افزودن دوربین، آن را از فهرست با ستاره به علاقه‌مندی‌ها اضافه کنید.</span><span class="mono" id="multiviewCount">0 / 8</span></div>
+      </div>
     </section>
     <footer class="footer"><span>© 2026 PARSEL SYSTEMS</span><span>WORLDVIEW <b>●</b> CYBERPUNK HYBRID INTERFACE</span><span class="mono">BUILD 0.1.0 / PROTOTYPE</span></footer>
   </div>
