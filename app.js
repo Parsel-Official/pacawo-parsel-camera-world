@@ -3,7 +3,7 @@
 
   const $ = (id) => document.getElementById(id);
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>"\']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","\'":"&#39;"}[char]));
-  const state = { countries: [], selectedCountry: null, selectedCity: null, selectedCamera: null, cameras: [], globe: null, polygons: [], audio: false, favorites: [], commandHistory: [], autocompleteIndex: 0, cameraFilter: "all", cameraQuery: "", geoCountryFilter: "", geoCityFilter: "", editingCameraId: null, navigationSequence: 0, hoveredCameraId: null };
+  const state = { countries: [], selectedCountry: null, selectedCity: null, selectedCamera: null, cameras: [], globe: null, polygons: [], audio: false, favorites: [], commandHistory: [], autocompleteIndex: 0, cameraFilter: "all", cameraQuery: "", geoCountryFilter: "", geoCityFilter: "", editingCameraId: null, navigationSequence: 0, hoveredCameraId: null, showDensity: false };
   try {
     const saved = JSON.parse(localStorage.getItem("worldview:favorites") || "[]");
     state.favorites = Array.isArray(saved) ? saved.filter(id => typeof id === "string") : [];
@@ -250,6 +250,9 @@
     $("cameraScopeSummary").textContent = relevant.length
       ? relevant.length + " موقعیت ثبت‌شده · " + coveredCities.size + " شهر · " + coveredCountries.size + " کشور"
       : "در این محدوده موقعیتی ثبت نشده است";
+    $("densitySummary").textContent = state.showDensity
+      ? relevant.length + " نقطه نمونه/محلی در تراکم جغرافیایی"
+      : relevant.length + " نقطه ثبت‌شده · نمایش منفرد";
     const filtered = relevant.filter(camera => {
       const matchesFilter = state.cameraFilter === "online" ? camera.online : state.cameraFilter === "favorites" ? isFavorite(camera) : true;
       const q = state.cameraQuery.trim().toLocaleLowerCase();
@@ -289,7 +292,17 @@
     }
     if (state.globe) {
       state.globe
-        .pointsData(relevant)
+        .pointsData(state.showDensity ? [] : relevant)
+        .hexBinPointsData(state.showDensity ? relevant : [])
+        .hexBinPointWeight(()=>1)
+        .hexBinResolution(5)
+        .hexMargin(.18)
+        .hexAltitude(d=>Math.min(.008+d.sumWeight*.004,.04))
+        .hexTopColor(d=>d.sumWeight>=3?"rgba(255,83,107,.9)":d.sumWeight===2?"rgba(255,178,89,.84)":"rgba(54,217,232,.72)")
+        .hexSideColor(d=>d.sumWeight>=3?"rgba(170,49,72,.82)":d.sumWeight===2?"rgba(156,93,48,.78)":"rgba(23,116,133,.8)")
+        .hexLabel(d=>'<div class="globe-marker-tooltip"><strong>'+d.sumWeight+' نقطه ثبت‌شده</strong><span>'+d.points.map(point=>escapeHtml(point.name)).join(" · ")+'</span><small>تراکم داده‌های نمونه و محلی</small></div>')
+        .hexTransitionDuration(650)
+        .hexBinMerge(false)
         .pointColor(d => state.selectedCamera?.id === d.id ? "#fff2a6" : d.online ? "#ff536b" : "#48c7d8")
         .pointAltitude(d => state.selectedCamera?.id === d.id ? .035 : d.online ? .019 : .012)
         .pointRadius(d => state.selectedCamera?.id === d.id ? .34 : d.online ? .24 : .19)
@@ -619,6 +632,13 @@
       .polygonsTransitionDuration(850)
       .onPolygonClick(feature => selectCountry(feature))
       .pointsData(state.cameras).pointLat(d=>d.lat).pointLng(d=>d.lng)
+      .hexBinPointsData([]).hexBinPointWeight(()=>1).hexBinResolution(5).hexMargin(.18)
+      .hexAltitude(d=>Math.min(.008+d.sumWeight*.004,.04))
+      .hexTopColor(d=>d.sumWeight>=3?"rgba(255,83,107,.9)":d.sumWeight===2?"rgba(255,178,89,.84)":"rgba(54,217,232,.72)")
+      .hexSideColor(d=>d.sumWeight>=3?"rgba(170,49,72,.82)":d.sumWeight===2?"rgba(156,93,48,.78)":"rgba(23,116,133,.8)")
+      .hexLabel(d=>'<div class="globe-marker-tooltip"><strong>'+d.sumWeight+' نقطه ثبت‌شده</strong><span>'+d.points.map(point=>escapeHtml(point.name)).join(" · ")+'</span><small>تراکم داده‌های نمونه و محلی</small></div>')
+      .hexTransitionDuration(650).hexBinMerge(false)
+      .onHexClick(hex=>{const target=hex.points.reduce((best,point)=>!best||Math.hypot(point.lat-hex.center.lat,point.lng-hex.center.lng)<Math.hypot(best.lat-hex.center.lat,best.lng-hex.center.lng)?point:best,null);if(target)selectCamera(target);})
       .pointColor(d=>state.selectedCamera?.id===d.id?"#fff2a6":d.online?"#ff536b":"#48c7d8")
       .pointAltitude(d=>state.selectedCamera?.id===d.id ? .035 : d.online ? .019 : .012)
       .pointRadius(d=>state.selectedCamera?.id===d.id ? .34 : d.online ? .24 : .19)
@@ -640,6 +660,15 @@
     renderCountries(); renderCameras();
     log("MAP DATA READY: "+state.countries.length+" COUNTRIES","success");
   };
+  $("densityToggle").addEventListener("click",()=>{
+    state.showDensity=!state.showDensity;
+    const button=$("densityToggle");
+    button.setAttribute("aria-pressed",String(state.showDensity));
+    button.classList.toggle("active",state.showDensity);
+    button.textContent=state.showDensity?"◎ نمایش نقاط":"▥ تراکم نقاط";
+    renderCameras();
+    log(state.showDensity?"DENSITY VIEW ENABLED: REGISTERED SAMPLE / LOCAL POINTS":"INDIVIDUAL POINT VIEW ENABLED","success");
+  });
   $("terminalForm").addEventListener("submit",event=>{
     event.preventDefault();
     const value=$("terminalInput").value;
