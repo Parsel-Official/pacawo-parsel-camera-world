@@ -19,7 +19,11 @@ for (const command of ["HELP", "COUNTRIES", "CITIES", "CAMERAS", "STATUS", "HOME
 for (const feature of ["selectCountry", "selectCity", "selectCamera", "pointOfView", "onPolygonClick", "onPointClick"]) {
   assert.ok(app.includes(feature), "Missing navigation feature: " + feature);
 }
-assert.ok(app.includes("countries-110m.json"), "Country geometry source is not configured");
+assert.ok(app.includes("./node_modules/world-atlas/countries-110m.json"), "Local country geometry source is not configured");
+assert.ok(html.includes("./node_modules/globe.gl/dist/globe.gl.min.js"), "Globe.gl must load from the packaged local dependency");
+assert.ok(html.includes("./node_modules/topojson-client/dist/topojson-client.min.js"), "TopoJSON must load from the packaged local dependency");
+assert.ok(!html.includes("https://unpkg.com/globe.gl"), "Globe.gl must not depend on a runtime CDN");
+assert.ok(!app.includes("cdn.jsdelivr.net/npm/world-atlas"), "Country geometry must not depend on a runtime CDN");
 assert.ok(app.includes("topojson.feature"), "TopoJSON conversion is not configured");
 assert.ok(css.includes("@media(max-width:760px)"), "Mobile layout breakpoint is missing");
 assert.ok(css.includes("prefers-reduced-motion"), "Reduced-motion preference is missing");
