@@ -14,4 +14,4 @@ assert.ok(main.includes("sandbox: true"), "Renderer sandbox must be enabled");
 assert.ok(main.includes('loadFile(path.join(__dirname, "..", "index.html"))'), "Packaged app must load the local UI");
 assert.ok(preload.includes("contextBridge.exposeInMainWorld"), "Preload bridge is missing");
 
-console.log("WorldView Electron packaging tests passed.");
+console.log("Pacawo Electron packaging tests passed.");
