@@ -334,7 +334,7 @@
     resetCameraForm();
   };
   const selectCountry = (feature) => {
-    state.selectedCountry = feature; state.selectedCity = null; state.selectedCamera = null;
+    state.selectedCountry = feature; state.selectedCity = null; clearCameraSelection();
     const center = countryCentroid(feature);
     notify("در حال حرکت به " + displayCountry(feature.properties.name));
     flyTo({lat:center.lat,lng:center.lng,altitude:1.45},1900,"country");
@@ -345,7 +345,7 @@
     log("NAVIGATE COUNTRY: "+feature.properties.name,"success");
   };
   const selectCity = (city) => {
-    state.selectedCity = city; state.selectedCamera = null;
+    state.selectedCity = city; clearCameraSelection();
     notify("در حال نزدیک‌شدن به " + city.name);
     flyTo({lat:city.lat,lng:city.lng,altitude:.42},2050,"city");
     updateSelection(city.name,displayCountry(city.country)+" · جمعیت "+city.population,city.lat,city.lng);
