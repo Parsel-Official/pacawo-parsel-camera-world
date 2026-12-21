@@ -32,7 +32,8 @@ The GitHub Actions workflow also builds both Windows x64 packages and publishes 
 ## Runtime asset strategy
 
 - Core globe renderer, TopoJSON parser, and country geometry are bundled locally.
-- Earth surface textures and web fonts remain remote and require internet access.
+- Persian and monospace web fonts are bundled locally.
+- Earth surface textures still load remotely and require internet access.
 - The application does not claim full offline support until those remaining assets are bundled and verified.
 
 ## Current prototype
@@ -76,7 +77,7 @@ The Electron renderer runs with context isolation, Node integration disabled, an
 
 Camera positions, online states, and preview content are illustrative local sample data. There is no live camera stream, backend, authentication, recording, or real camera connection.
 
-The Globe.gl and TopoJSON runtime libraries and the World Atlas country-boundary dataset are installed as production dependencies and packaged with the desktop application. The Earth night texture, terrain bump texture, and web fonts still load from public CDNs, so a full offline mode is not available yet. The next offline-readiness pass should bundle those remaining visual assets locally.
+The Globe.gl and TopoJSON runtime libraries and the World Atlas country-boundary dataset are installed as production dependencies and packaged with the desktop application. The Earth night texture and terrain bump texture still load from a public CDN, so a full offline mode is not available yet. The next offline-readiness pass should bundle those remaining visual assets locally.
 
 ## Branching
 
