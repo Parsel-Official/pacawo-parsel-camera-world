@@ -1,6 +1,6 @@
 {
   "name": "worldview",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "WorldView desktop geospatial command center",
   "main": "electron/main.cjs",
@@ -25,7 +25,10 @@
       "app.js",
       "styles.css",
       "electron/**/*",
-      "package.json"
+      "package.json",
+      "node_modules/globe.gl/**/*",
+      "node_modules/topojson-client/**/*",
+      "node_modules/world-atlas/**/*"
     ],
     "asar": true,
     "npmRebuild": false,
@@ -33,11 +36,15 @@
       "target": [
         {
           "target": "nsis",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         },
         {
           "target": "portable",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         }
       ],
       "artifactName": "${productName}-${version}-${arch}.${ext}"
@@ -54,5 +61,10 @@
   },
   "engines": {
     "node": ">=20"
+  },
+  "dependencies": {
+    "globe.gl": "2.45.0",
+    "topojson-client": "3.1.0",
+    "world-atlas": "2.0.2"
   }
 }
