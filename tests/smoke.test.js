@@ -23,6 +23,9 @@ for (const feature of ["selectCountry", "selectCity", "selectCamera", "pointOfVi
 assert.ok(app.includes("./node_modules/world-atlas/countries-110m.json"), "Local country geometry source is not configured");
 assert.ok(html.includes("./node_modules/globe.gl/dist/globe.gl.min.js"), "Globe.gl must load from the packaged local dependency");
 assert.ok(html.includes("./node_modules/topojson-client/dist/topojson-client.min.js"), "TopoJSON must load from the packaged local dependency");
+assert.ok(html.includes("./node_modules/@fontsource/vazirmatn/400.css"), "Persian font must load from a local package");
+assert.ok(html.includes("./node_modules/@fontsource/space-mono/400.css"), "Monospace font must load from a local package");
+assert.ok(!html.includes("fonts.googleapis.com"), "Fonts must not depend on Google Fonts at runtime");
 assert.ok(!html.includes("https://unpkg.com/globe.gl"), "Globe.gl must not depend on a runtime CDN");
 assert.ok(!app.includes("cdn.jsdelivr.net/npm/world-atlas"), "Country geometry must not depend on a runtime CDN");
 assert.ok(app.includes("topojson.feature"), "TopoJSON conversion is not configured");
