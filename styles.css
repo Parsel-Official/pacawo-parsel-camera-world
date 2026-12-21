@@ -113,3 +113,7 @@
 .point-inspector-details strong{min-width:0;font-size:9px;font-weight:500;color:#d4e8ed;overflow-wrap:anywhere}
 .point-inspector-details .mono{font:8px var(--mono);direction:ltr;text-align:right}
 @media(max-width:520px){.point-inspector-details{grid-template-columns:1fr 1fr}.preview-info{align-items:flex-start}}
+
+/* Explicit map-state semantics and non-live preview status */
+.globe-legend .legend-dot.selected{background:#fff0a5;box-shadow:0 0 8px #fff0a5}
+.preview-status{flex:0 0 auto;padding:4px 6px;border:1px solid #65552c;background:#211d12;color:#e8cf80;font:7px var(--mono);letter-spacing:.4px}

@@ -77,3 +77,8 @@ assert.ok(app.includes("const clearCameraSelection = () =>"), "Camera selection 
 assert.ok(app.includes('camera.source === "user" ? "نقطه محلی کاربر"'), "Inspector must distinguish user points from demo data");
 assert.ok(app.includes("بدون استریم"), "Inspector must clearly disclose that registered points have no live stream");
 assert.ok(css.includes(".point-inspector-details"), "Expanded point inspector styling is missing");
+
+assert.ok(html.includes("نمونه فعال (بدون استریم)") && html.includes("نقطه انتخاب‌شده"), "Map legend must distinguish demo and selected markers");
+assert.ok(html.includes('id="previewStatus"'), "Preview must expose an explicit no-live-feed state");
+assert.ok(app.includes('$("previewStatus").textContent = "NO LIVE FEED"'), "Selected and cleared camera previews must not imply live video");
+assert.ok(css.includes(".preview-status"), "Non-live preview status styling is missing");

@@ -360,6 +360,7 @@
     $("previewName").textContent = "انتخاب دوربین";
     $("previewLocation").textContent = "برای مشاهده جزئیات، یک دوربین را انتخاب کنید.";
     $("previewCode").textContent = "NO SIGNAL SELECTED";
+    $("previewStatus").textContent = "NO LIVE FEED";
     $("inspectorId").textContent = "—";
     $("inspectorCountry").textContent = "—";
     $("inspectorCity").textContent = "—";
@@ -378,6 +379,7 @@
     $("previewName").textContent = camera.name;
     $("previewLocation").textContent = camera.id+" / "+camera.city+" / "+(camera.online?"DEMO ACTIVE":"REGISTERED POINT");
     $("previewCode").textContent = camera.online ? "DEMO SIGNAL // "+camera.id : "POINT REGISTERED // NO LIVE FEED";
+    $("previewStatus").textContent = "NO LIVE FEED";
     $("inspectorId").textContent = camera.id;
     $("inspectorCountry").textContent = city ? displayCountry(city.country) : "ثبت نشده";
     $("inspectorCity").textContent = camera.city || "ثبت نشده";
