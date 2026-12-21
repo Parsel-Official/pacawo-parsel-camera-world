@@ -28,7 +28,7 @@ const createWindow = () => {
     return { action: "deny" };
   });
   window.webContents.on("will-navigate", (event, url) => {
-    if (url !== window.webContents.getURL() && !url.startsWith("file://")) {
+    if (url.split("#")[0] !== window.webContents.getURL().split("#")[0]) {
       event.preventDefault();
     }
   });
