@@ -1,4 +1,5 @@
 const fs = require("node:fs");
+const path = require("node:path");
 const assert = require("node:assert/strict");
 
 const html = fs.readFileSync("index.html", "utf8");
@@ -61,11 +62,17 @@ assert.ok(css.includes("prefers-reduced-motion"), "Reduced-motion preference is 
 
 console.log("Pacawo smoke tests passed.");
 
-assert.ok(app.includes('./node_modules/three-globe/example/img/earth-night.jpg'), "Earth night texture must load from the local package");
-assert.ok(app.includes('./node_modules/three-globe/example/img/earth-topology.png'), "Earth bump texture must load from the local package");
+assert.ok(app.includes('./assets/earth-night.jpg'), "Earth night texture must load from a bundled local asset");
+assert.ok(app.includes('./assets/earth-topology.png'), "Earth bump texture must load from a bundled local asset");
 assert.ok(!app.includes('https://unpkg.com/three-globe/example/img/'), "Earth textures must not depend on a runtime CDN");
 assert.equal(packageJson.dependencies["three-globe"], "2.45.0", "three-globe texture package must be pinned");
-assert.ok(packageJson.build.fileOptions.files.includes("node_modules/three-globe/example/img/**/*"), "Electron bundle must include local Earth textures");
+assert.ok(packageJson.build.fileOptions.files.includes("assets/**/*"), "Electron bundle must include the local Earth texture directory");
+assert.ok(!app.includes(".graticuleColor("), "Globe initialization must not call the unsupported graticuleColor API");
+assert.ok(app.includes(".showGraticules(true)"), "Globe graticules must use the supported showGraticules API");
+for (const asset of ["earth-night.jpg", "earth-topology.png"]) {
+  const assetPath = path.join("assets", asset);
+  assert.ok(fs.existsSync(assetPath), `Required local Earth texture is missing: ${assetPath}`);
+}
 
 assert.ok(app.includes("const flyTo = (target, duration, level)"), "Cinematic navigation controller is missing");
 assert.ok(app.includes("navigationSequence"), "Navigation race protection is missing");

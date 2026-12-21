@@ -1,7 +1,10 @@
 $ErrorActionPreference = "Stop"
 
+$projectRoot = Split-Path -Parent $PSScriptRoot
+Set-Location $projectRoot
+
 $package = Get-Content "package.json" -Raw | ConvertFrom-Json
-$releaseDir = Join-Path (Get-Location) "release"
+$releaseDir = Join-Path $projectRoot "release"
 $installer = Join-Path $releaseDir "$($package.build.productName)-$($package.version)-x64.exe"
 $portable = Join-Path $releaseDir "$($package.build.productName)-$($package.version)-Portable-x64.exe"
 
@@ -48,4 +51,6 @@ foreach ($path in @($installer, $portable)) {
   }
 }
 
-Write-Host "Pacawo Windows installer and portable package checks passed."
+node tests/asar-assets.test.js (Join-Path $releaseDir "win-unpacked\resources\app.asar")
+
+Write-Host "Pacawo Windows installer, portable package, and ASAR asset checks passed."
