@@ -43,6 +43,7 @@ The GitHub Actions workflow also builds both Windows x64 packages and publishes 
 - Animated country → city → camera point-of-view transitions.
 - Search for indexed demo countries and cities.
 - Demo camera markers and a camera detail/preview panel.
+- Camera list search and filters for all, demo-online, and favorites.
 - Integrated command terminal with a small command interpreter.
 - Persian RTL layout, responsive styling, keyboard search shortcut (/), and fullscreen control.
 
