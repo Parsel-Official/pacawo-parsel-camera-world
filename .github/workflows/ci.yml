@@ -1,10 +1,11 @@
-name: WorldView CI
+name: WorldView CI and Windows Build
 
 on:
   push:
     branches: [develop]
   pull_request:
     branches: [develop]
+  workflow_dispatch:
 
 jobs:
   validate:
@@ -18,3 +19,27 @@ jobs:
           node-version: 22
       - name: Check JavaScript syntax and UI contracts
         run: npm run check
+
+  windows-build:
+    if: github.event_name != 'pull_request'
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Validate project
+        run: npm run check
+      - name: Build Windows installer and portable executable
+        run: npm run dist:win
+      - name: Upload Windows packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: WorldView-Windows-x64
+          path: release/*.exe
+          if-no-files-found: error
+          retention-days: 14
