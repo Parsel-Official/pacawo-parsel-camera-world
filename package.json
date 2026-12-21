@@ -20,21 +20,7 @@
     "directories": {
       "output": "release"
     },
-    "files": [
-      "index.html",
-      "app.js",
-      "styles.css",
-      "electron/**/*",
-      "package.json",
-      "node_modules/globe.gl/**/*",
-      "node_modules/topojson-client/**/*",
-      "node_modules/world-atlas/**/*",
-      "node_modules/@fontsource/vazirmatn/**/*",
-      "node_modules/@fontsource/space-mono/**/*",
-      "node_modules/three-globe/example/img/**/*"
-    ],
     "asar": true,
-    "npmRebuild": false,
     "win": {
       "target": [
         {
@@ -60,6 +46,24 @@
     },
     "portable": {
       "artifactName": "${productName}-${version}-Portable-${arch}.${ext}"
+    },
+    "fileOptions": {
+      "files": [
+        "index.html",
+        "app.js",
+        "styles.css",
+        "electron/**/*",
+        "package.json",
+        "node_modules/globe.gl/**/*",
+        "node_modules/topojson-client/**/*",
+        "node_modules/world-atlas/**/*",
+        "node_modules/@fontsource/vazirmatn/**/*",
+        "node_modules/@fontsource/space-mono/**/*",
+        "node_modules/three-globe/example/img/**/*"
+      ]
+    },
+    "nativeModules": {
+      "npmRebuild": false
     }
   },
   "engines": {
