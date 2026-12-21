@@ -10,7 +10,7 @@ const createWindow = () => {
     show: false,
     autoHideMenuBar: true,
     backgroundColor: "#070b12",
-    title: "WorldView | Global Command",
+    title: "Pacawo | Global Command",
     webPreferences: {
       preload: path.join(__dirname, "preload.cjs"),
       contextIsolation: true,
@@ -37,7 +37,7 @@ const createWindow = () => {
 };
 
 app.whenReady().then(() => {
-  app.setAppUserModelId("com.parsel.worldview");
+  app.setAppUserModelId("com.parsel.pacawo");
   createWindow();
   app.on("activate", () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
