@@ -1,0 +1,6 @@
+const { contextBridge } = require("electron");
+
+contextBridge.exposeInMainWorld("worldViewDesktop", Object.freeze({
+  version: process.env.npm_package_version || "0.1.0",
+  platform: process.platform
+}));
