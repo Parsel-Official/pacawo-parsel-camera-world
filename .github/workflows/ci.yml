@@ -1,4 +1,4 @@
-name: WorldView CI and Windows Build
+name: Pacawo CI and Windows Build
 
 on:
   push:
@@ -39,7 +39,7 @@ jobs:
       - name: Upload Windows packages
         uses: actions/upload-artifact@v4
         with:
-          name: WorldView-Windows-x64
+          name: Pacawo-Windows-x64
           path: release/*.exe
           if-no-files-found: error
           retention-days: 14
