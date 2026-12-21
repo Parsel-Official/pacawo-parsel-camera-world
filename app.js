@@ -507,7 +507,7 @@
     if (show) renderMultiView();
   };
   const commands = {
-    HELP: () => ["AVAILABLE COMMANDS:","HELP                 show this help","COUNTRIES            list loaded countries","CITIES               list cities in selected country","GO <country>         fly to a country","CITY <city>          zoom to a sample city","CAMERAS              list camera demo points","CAM <camera-id>      focus a camera point","FAV <camera-id>      toggle camera favorite","FAVORITES            list favorite cameras","MULTIVIEW            open favorite camera grid","CLOSEVIEW            close multi-view","HOME                 reset globe to world view","STATUS               show current selection"],
+    HELP: () => ["AVAILABLE COMMANDS:","HELP                 show this help","COUNTRIES            list loaded countries","CITIES               list cities in selected country","GO <country>         fly to a country","CITY <city>          zoom to a sample city","CAMERAS              list camera demo points","CAM <camera-id>      focus a camera point","FAV <camera-id>      toggle camera favorite","FAVORITES            list favorite cameras","MULTIVIEW            open favorite camera grid","CLOSEVIEW            close multi-view","HOME                 reset globe to world view","FILTER COUNTRY <name> filter camera points by country","FILTER CITY <name>    filter camera points by city","FILTER RESET         clear geographic filters","STATUS               show current selection"],
     COUNTRIES: () => state.countries.slice(0,30).map(f=>f.properties.name).concat(state.countries.length>30?["... "+(state.countries.length-30)+" more"]:[]),
     CITIES: () => state.selectedCountry ? cities.filter(c=>c.country===state.selectedCountry.properties.name).map(c=>c.name+" / "+c.population) : ["Select a country first: GO Iran"],
     CAMERAS: () => state.cameras.map(c=>c.id+" | "+c.name+" | "+c.city+" | "+(c.online?"ONLINE":"OFFLINE")),
@@ -522,6 +522,31 @@
     if (!cmd) return;
     log("WV:// "+raw);
     if (commands[cmd]) { commands[cmd]().forEach(line=>log(line,"success")); return; }
+    if (cmd==="FILTER") {
+      const filterParts = arg.trim().split(/\\s+/);
+      const filterType = (filterParts.shift() || "").toUpperCase();
+      const filterValue = filterParts.join(" ").trim();
+      if (filterType==="RESET") {
+        state.geoCountryFilter = ""; state.geoCityFilter = "";
+        clearCameraSelection();
+        log("GEOGRAPHIC FILTERS CLEARED.", "success");
+      } else if (filterType==="COUNTRY" && filterValue) {
+        const country = state.countries.find(feature => (feature.properties.name || "").toLowerCase().includes(filterValue.toLowerCase()) || displayCountry(feature.properties.name).includes(filterValue));
+        if (!country) { log("Country not found. Try COUNTRIES.", "error"); return; }
+        state.geoCountryFilter = country.properties.name; state.geoCityFilter = "";
+        clearCameraSelection();
+        log("CAMERA FILTER: COUNTRY / " + displayCountry(country.properties.name), "success");
+      } else if (filterType==="CITY" && filterValue) {
+        const city = cities.find(item => item.name.toLowerCase().includes(filterValue.toLowerCase()));
+        if (!city) { log("City not found in demo city index.", "error"); return; }
+        state.geoCountryFilter = city.country; state.geoCityFilter = city.name;
+        clearCameraSelection();
+        log("CAMERA FILTER: CITY / " + city.name, "success");
+      } else {
+        log("Usage: FILTER COUNTRY <name> | FILTER CITY <name> | FILTER RESET", "error");
+      }
+      return;
+    }
     if (cmd==="GO") {
       const match = state.countries.find(f=>(f.properties.name||"").toLowerCase().includes(arg.toLowerCase()) || displayCountry(f.properties.name).includes(arg));
       if (match) selectCountry(match); else log("Country not found. Try COUNTRIES or search by name.","error");
@@ -594,10 +619,11 @@
     const command=(parts[0]||"").toUpperCase();
     const prefix=parts.slice(1).join(" ").toLowerCase();
     let options=[];
-    if (parts.length<=1) options=["HELP","COUNTRIES","CITIES","GO","CITY","CAMERAS","CAM","FAV","FAVORITES","MULTIVIEW","CLOSEVIEW","STATUS","HOME"];
+    if (parts.length<=1) options=["HELP","COUNTRIES","CITIES","GO","CITY","CAMERAS","CAM","FAV","FAVORITES","MULTIVIEW","CLOSEVIEW","STATUS","HOME","FILTER"];
     else if (command==="CAM" || command==="FAV") options=state.cameras.map(camera=>camera.id);
     else if (command==="CITY") options=cities.map(city=>city.name);
     else if (command==="GO") options=state.countries.map(country=>country.properties.name);
+    else if (command==="FILTER") options=parts.length<=2?["COUNTRY","CITY","RESET"]:parts[1]?.toUpperCase()==="COUNTRY"?state.countries.map(country=>country.properties.name):parts[1]?.toUpperCase()==="CITY"?cities.map(city=>city.name):[];
     const matches=options.filter(option=>option.toLowerCase().startsWith(prefix));
     if (!matches.length) return;
     const next=matches[state.autocompleteIndex % matches.length];

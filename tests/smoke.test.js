@@ -99,3 +99,10 @@ assert.ok(app.includes(".pointsData(relevant)"), "Geographic filtering must also
 assert.ok(app.includes("relevant.some(camera => camera.id === state.selectedCamera.id)"), "Selected pulse ring must be limited to visible geographic results");
 assert.ok(app.includes('clearCameraSelection();});'), "Changing geographic filters must clear stale point selection");
 assert.ok(css.includes(".camera-scope-summary"), "Geographic coverage summary styling is missing");
+
+assert.ok(app.includes('"FILTER COUNTRY <name> filter camera points by country"'), "Geographic FILTER command is missing from help");
+assert.ok(app.includes('if (cmd==="FILTER")'), "Geographic FILTER command handler is missing");
+assert.ok(app.includes('state.geoCountryFilter = country.properties.name; state.geoCityFilter = "";'), "Terminal country filter is missing");
+assert.ok(app.includes('state.geoCountryFilter = city.country; state.geoCityFilter = city.name;'), "Terminal city filter is missing");
+assert.ok(app.includes('state.geoCountryFilter = ""; state.geoCityFilter = "";'), "Terminal geographic filter reset is missing");
+assert.ok(app.includes('else if (command==="FILTER") options='), "FILTER command autocomplete is missing");
