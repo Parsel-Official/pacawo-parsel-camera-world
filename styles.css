@@ -127,3 +127,17 @@
 @media(max-width:420px){.camera-geo-filters{grid-template-columns:1fr}}
 
 .camera-scope-summary{margin:7px 0 5px;padding:6px 8px;border-right:2px solid #3a9ba8;background:linear-gradient(90deg,#0b1b25,#0b1b2500);color:#8eb3bd;font-size:9px;line-height:1.6}
+
+
+/* Interactive H3 density overlay and point-selection affordances */
+.density-toolbar{position:absolute;z-index:6;top:45px;right:18px;display:flex;align-items:center;gap:8px;max-width:calc(100% - 36px);padding:5px 7px;border:1px solid rgba(68,143,158,.34);background:rgba(5,15,23,.82);backdrop-filter:blur(8px);box-shadow:0 8px 24px #0005}
+.density-toolbar button{display:flex;align-items:center;gap:6px;min-height:29px;padding:0 10px;border:1px solid #315765;background:#0b1c28;color:#a8c7cf;font:10px var(--fa);cursor:pointer;transition:all .2s ease}
+.density-toolbar button:hover,.density-toolbar button.active{border-color:#f0a45f;background:linear-gradient(120deg,#39231c,#14212b);color:#ffe0ae;box-shadow:0 0 18px #ff9b5426}
+.density-toolbar button:focus-visible{outline:2px solid #53d9e8;outline-offset:2px}
+.density-toolbar span{color:#87a8b3;font-size:8px;white-space:nowrap}
+.camera-row[aria-pressed="true"]{border-color:#f4d77b!important;background:linear-gradient(90deg,#3b321d55,#0b1924);box-shadow:inset 2px 0 #f4d77b,0 0 16px #e8c95d18}
+.camera-row:focus-visible{outline:2px solid #53d9e8;outline-offset:2px}
+#globeViz{transition:filter .35s ease}
+.globe-stage:has(.density-toolbar button.active) .globe-vignette{opacity:.72}
+@media(max-width:760px){.density-toolbar{top:48px;right:10px;gap:5px;padding:4px}.density-toolbar span{max-width:120px;overflow:hidden;text-overflow:ellipsis}.density-toolbar button{min-height:27px;padding:0 7px;font-size:9px}}
+@media(prefers-reduced-motion:reduce){.density-toolbar button,#globeViz{transition:none}}
