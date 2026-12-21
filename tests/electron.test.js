@@ -6,6 +6,12 @@ const preload = fs.readFileSync("electron/preload.cjs", "utf8");
 const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
 
 assert.equal(pkg.main, "electron/main.cjs", "Electron entry point is missing");
+assert.equal(pkg.build.productName, "Pacawo", "Windows package product name must be Pacawo");
+assert.equal(pkg.build.appId, "com.parsel.pacawo", "Desktop application ID must use the Pacawo namespace");
+assert.equal(pkg.devDependencies.electron, "45.8.2", "Electron must remain on the current stable security line");
+assert.equal(pkg.devDependencies["electron-builder"], "27.0.0-alpha.18", "electron-builder candidate must remain pinned");
+assert.equal(pkg.engines.node, ">=22.12.0", "Build runtime must satisfy electron-builder v27 Node requirements");
+assert.ok(main.includes('app.setAppUserModelId("com.parsel.pacawo")'), "Windows app user model identity is missing");
 assert.ok(pkg.scripts.start.includes("electron ."), "Desktop start script is missing");
 assert.ok(pkg.scripts["dist:win"].includes("electron-builder"), "Windows build script is missing");
 assert.ok(main.includes("contextIsolation: true"), "Context isolation must be enabled");
