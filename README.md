@@ -87,7 +87,7 @@ The GitHub Actions workflow also builds both Windows x64 packages and publishes 
 
 ## Security and data boundaries
 
-The Electron renderer runs with context isolation, Node integration disabled, and sandboxing enabled. The desktop shell does not expose filesystem, shell, or operating-system controls to page scripts.
+The Electron renderer runs with context isolation, Node integration disabled, and sandboxing enabled. A restrictive Content Security Policy limits scripts, styles, fonts, images, and network requests to packaged local assets. Renderer navigation is restricted to the application document, and external HTTP(S) links are handed to the operating system browser. The desktop shell does not expose filesystem, shell, or operating-system controls to page scripts.
 
 Camera positions, online states, and preview content are illustrative local sample data. There is no live camera stream, backend, authentication, recording, or real camera connection.
 
