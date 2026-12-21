@@ -10,7 +10,7 @@ const requiredIds = [
   "globeViz", "countryList", "cameraList", "terminalForm",
   "terminalInput", "terminalOutput", "selectedName", "previewName", "previewCode",
   "multiviewBtn", "multiviewOverlay", "multiviewGrid", "closeMultiview",
-  "cameraSearch", "openCameraManager", "cameraManagerOverlay", "cameraManagerForm", "managedCameraList"
+  "cameraSearch", "densityToggle", "densitySummary", "openCameraManager", "cameraManagerOverlay", "cameraManagerForm", "managedCameraList"
 ];
 for (const id of requiredIds) {
   assert.ok(html.includes('id="' + id + '"'), "Missing interface element: " + id);
@@ -38,6 +38,15 @@ assert.ok(app.includes('name:"پکن", country:"China"') && app.includes('name:"
 assert.ok(app.includes('population === "—" ? " · موقعیت شهری" : " · جمعیت "'), "Cities without verified population metadata must not display invented population values");
 assert.ok(app.includes('data-camera-filter'), "Camera filters are missing");
 assert.ok(app.includes("cameraQuery"), "Camera search state is missing");
+assert.ok(app.includes("showDensity: false"), "Density display state is missing");
+assert.ok(app.includes("hexBinPointsData(state.showDensity ? relevant : [])"), "H3 density bins must use only points in the active geographic scope");
+assert.ok(app.includes(".hexBinResolution(5)") && app.includes(".hexBinPointWeight(()=>1)"), "Geographic density aggregation configuration is missing");
+assert.ok(app.includes(".hexAltitude(d=>Math.min(.008+d.sumWeight*.004,.04))"), "Density bins must scale with registered point count");
+assert.ok(app.includes(".onHexClick(hex=>"), "Density bins must support point selection");
+assert.ok(app.includes("تراکم داده‌های نمونه و محلی"), "Density tooltips must disclose that displayed density is sample/local metadata");
+assert.ok(app.includes('button.setAttribute("aria-pressed",String(state.showDensity))'), "Density toggle state must be accessible");
+assert.ok(app.includes('row.setAttribute("aria-pressed",String(state.selectedCamera?.id === camera.id))'), "Camera list must expose selected state to assistive technology");
+assert.ok(css.includes(".density-toolbar") && css.includes(".camera-row[aria-pressed=\"true\"]"), "Density and selected camera styling is missing");
 assert.ok(app.includes("worldview:user-cameras"), "Local camera persistence is missing");
 assert.ok(app.includes("saveManagedCamera"), "Camera create/update flow is missing");
 assert.ok(app.includes("deleteManagedCamera"), "Camera delete flow is missing");
