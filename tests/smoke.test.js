@@ -70,3 +70,10 @@ assert.ok(app.includes("onPointHover"), "Interactive globe marker hover is missi
 assert.ok(app.includes("camera-preview-selected"), "Selected camera inspector state is missing");
 assert.ok(html.includes("preview-target-ring") && html.includes("POINT INSPECTOR"), "Camera point inspector visuals are missing");
 assert.ok(css.includes(".globe-marker-tooltip") && css.includes("@keyframes target-pulse"), "Camera marker and inspector styling is missing");
+
+assert.ok(html.includes('id="inspectorCoordinates"') && html.includes('id="inspectorCountry"'), "Expanded point inspector metadata fields are missing");
+assert.ok(html.includes('id="clearCameraSelection"'), "Camera selection reset control is missing");
+assert.ok(app.includes("const clearCameraSelection = () =>"), "Camera selection reset behavior is missing");
+assert.ok(app.includes('camera.source === "user" ? "نقطه محلی کاربر"'), "Inspector must distinguish user points from demo data");
+assert.ok(app.includes("بدون استریم"), "Inspector must clearly disclose that registered points have no live stream");
+assert.ok(css.includes(".point-inspector-details"), "Expanded point inspector styling is missing");

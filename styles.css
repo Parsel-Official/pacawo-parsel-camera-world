@@ -102,3 +102,14 @@
 @keyframes preview-scan{to{transform:translateY(50%)}}
 @keyframes target-pulse{0%{transform:translate(-50%,-50%) scale(.75);opacity:.85}100%{transform:translate(-50%,-50%) scale(1.45);opacity:0}}
 @media(prefers-reduced-motion:reduce){.preview-scanline,.camera-preview-selected .preview-target-ring{animation:none}}
+
+/* Expanded point inspector — location metadata, never a simulated live feed */
+.preview-info{align-items:center;gap:8px}
+.clear-camera-selection{width:25px;height:25px;flex:0 0 25px;border:1px solid #31515d;background:#0a1923;color:#91b6c0;font-size:17px;line-height:1;cursor:pointer}
+.clear-camera-selection:hover{border-color:#e2bd65;color:#ffe7a2;background:#2a2417}
+.point-inspector-details{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#1c3541;border:1px solid #1c3541;margin-top:8px}
+.point-inspector-details>div{min-width:0;display:flex;flex-direction:column;gap:4px;padding:7px 8px;background:#09141e}
+.point-inspector-details span{font-size:8px;color:#7895a3}
+.point-inspector-details strong{min-width:0;font-size:9px;font-weight:500;color:#d4e8ed;overflow-wrap:anywhere}
+.point-inspector-details .mono{font:8px var(--mono);direction:ltr;text-align:right}
+@media(max-width:520px){.point-inspector-details{grid-template-columns:1fr 1fr}.preview-info{align-items:flex-start}}

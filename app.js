@@ -296,9 +296,7 @@
       localStorage.setItem("worldview:favorites", JSON.stringify(state.favorites));
     } catch (error) { log("LOCAL STORAGE ERROR: " + error.message, "error"); }
     if (state.selectedCamera?.id === id) {
-      state.selectedCamera = null;
-      $("cameraPreview").classList.remove("camera-preview-selected");
-      $("cameraPreview").removeAttribute("data-selected-camera");
+      clearCameraSelection();
     }
     renderManagedCameras();
     renderCameras();
@@ -355,30 +353,49 @@
     updateBreadcrumb(); renderCities(); renderCameras();
     log("NAVIGATE CITY: "+city.name+" ["+city.lat+", "+city.lng+"]","success");
   };
+  const clearCameraSelection = () => {
+    state.selectedCamera = null;
+    $("cameraPreview").classList.remove("camera-preview-selected");
+    $("cameraPreview").removeAttribute("data-selected-camera");
+    $("previewName").textContent = "انتخاب دوربین";
+    $("previewLocation").textContent = "برای مشاهده جزئیات، یک دوربین را انتخاب کنید.";
+    $("previewCode").textContent = "NO SIGNAL SELECTED";
+    $("inspectorId").textContent = "—";
+    $("inspectorCountry").textContent = "—";
+    $("inspectorCity").textContent = "—";
+    $("inspectorCoordinates").textContent = "—";
+    $("inspectorSource").textContent = "—";
+    $("inspectorState").textContent = "بدون انتخاب";
+    $("stageLabel").textContent = state.selectedCity ? "CITY / "+state.selectedCity.name.toUpperCase() : state.selectedCountry ? "COUNTRY / "+String(state.selectedCountry.properties.name).toUpperCase() : "EARTH / GLOBAL VIEW";
+    renderCameras();
+  };
   const selectCamera = (camera) => {
     state.selectedCamera = camera;
     notify("در حال تمرکز روی نقطه دوربین");
     flyTo({lat:camera.lat,lng:camera.lng,altitude:.16},1750,"camera");
+    const city = cities.find(item => item.name === camera.city);
     updateSelection(camera.name,camera.id+" · "+camera.city,camera.lat,camera.lng);
     $("previewName").textContent = camera.name;
-    $("previewLocation").textContent = camera.id+" / "+camera.city+" / "+(camera.online?"ONLINE":"OFFLINE");
+    $("previewLocation").textContent = camera.id+" / "+camera.city+" / "+(camera.online?"DEMO ACTIVE":"REGISTERED POINT");
     $("previewCode").textContent = camera.online ? "DEMO SIGNAL // "+camera.id : "POINT REGISTERED // NO LIVE FEED";
+    $("inspectorId").textContent = camera.id;
+    $("inspectorCountry").textContent = city ? displayCountry(city.country) : "ثبت نشده";
+    $("inspectorCity").textContent = camera.city || "ثبت نشده";
+    $("inspectorCoordinates").textContent = camera.lat.toFixed(5)+" / "+camera.lng.toFixed(5);
+    $("inspectorSource").textContent = camera.source === "user" ? "نقطه محلی کاربر" : "داده نمونه برنامه";
+    $("inspectorState").textContent = camera.source === "user" ? "ثبت‌شده؛ بدون استریم" : camera.online ? "نمونه نمایشی فعال؛ بدون استریم" : "نمونه آفلاین؛ بدون استریم";
     $("cameraPreview").classList.add("camera-preview-selected");
     $("cameraPreview").dataset.selectedCamera = camera.id;
     $("stageLabel").textContent = "CAMERA / "+camera.id;
     renderCameras();
-    log("CAMERA FOCUS: "+camera.id+" / "+camera.name, camera.online?"success":"error");
+    log("CAMERA FOCUS: "+camera.id+" / "+camera.name, "success");
   };
   const resetWorld = () => {
-    state.selectedCountry = null; state.selectedCity = null; state.selectedCamera = null;
-    $("cameraPreview").classList.remove("camera-preview-selected");
-    $("cameraPreview").removeAttribute("data-selected-camera");
+    state.selectedCountry = null; state.selectedCity = null;
+    clearCameraSelection();
     flyTo({lat:18,lng:12,altitude:2.35},1750,"world");
     updateSelection("نمای جهانی","برای شروع، یک کشور را روی کره انتخاب کنید.",0,0);
     $("stageLabel").textContent = "EARTH / GLOBAL VIEW";
-    $("previewName").textContent = "انتخاب دوربین";
-    $("previewLocation").textContent = "برای مشاهده جزئیات، یک دوربین را انتخاب کنید.";
-    $("previewCode").textContent = "NO SIGNAL SELECTED";
     updateBreadcrumb(); renderCountries($("locationSearch").value); renderCameras();
     log("VIEW RESET: GLOBAL","success");
   };
@@ -533,6 +550,7 @@
     state.autocompleteIndex++;
     input.value=parts.length<=1?next:parts[0]+" "+next;
   });
+  $("clearCameraSelection").addEventListener("click",clearCameraSelection);
   $("cameraSearch").addEventListener("input",event=>{state.cameraQuery=event.target.value;renderCameras();});
   $("openCameraManager").addEventListener("click", openCameraManager);
   $("closeCameraManager").addEventListener("click", closeCameraManager);
