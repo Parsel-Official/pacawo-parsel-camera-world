@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#070b12">
+  <meta name="description" content="WorldView — Cyberpunk geospatial camera command center">
+  <title>WorldView | Global Command</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="https://unpkg.com/globe.gl@2.45.0/dist/globe.gl.min.js"></script>
+  <script src="https://unpkg.com/topojson-client@3"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="WorldView home"><span class="brand-mark">W<span>V</span></span><span class="brand-name">WORLD<span>VIEW</span><small>GLOBAL CAMERA NETWORK</small></span></a>
+      <div class="top-status"><span class="live-dot"></span><span>سامانه آنلاین</span><i></i><span class="mono">NODE 01 / GLOBAL</span></div>
+      <div class="top-actions"><button class="icon-btn" id="soundToggle" title="صدای رابط" aria-label="تغییر صدا">♫</button><button class="icon-btn" id="fullscreenBtn" title="تمام صفحه" aria-label="تمام صفحه">⛶</button><div class="avatar">P</div></div>
+    </header>
+
+    <main class="workspace">
+      <aside class="sidebar left-panel">
+        <div class="panel-heading"><div><span class="eyebrow">01 / NAVIGATION</span><h2>کاوش جغرافیایی</h2></div><span class="tiny-tag">LIVE</span></div>
+        <div class="search-wrap"><span>⌕</span><input id="locationSearch" type="search" placeholder="جستجوی کشور یا شهر..." autocomplete="off"><kbd>/</kbd></div>
+        <div class="breadcrumb" id="breadcrumb"><button data-level="world">جهان</button><span>›</span><span>نمای کلی</span></div>
+        <section class="selection-card">
+          <div class="selection-top"><span class="eyebrow">موقعیت انتخاب‌شده</span><span class="crosshair">⌖</span></div>
+          <strong id="selectedName">نمای جهانی</strong><span class="muted" id="selectedMeta">برای شروع، یک کشور را روی کره انتخاب کنید.</span>
+          <div class="coords mono" id="selectedCoords">LAT --.---- / LNG --.----</div>
+        </section>
+        <div class="section-title"><span>کشورها و مناطق</span><span class="count" id="countryCount">--</span></div>
+        <div class="country-list" id="countryList"><div class="loading-row"><span class="spinner"></span>دریافت داده‌های نقشه...</div></div>
+        <div class="panel-foot"><span class="muted">DATA SOURCE</span><span class="mono">WORLD ATLAS / 110M</span></div>
+      </aside>
+
+      <section class="globe-stage" aria-label="کره زمین سه‌بعدی">
+        <div class="stage-grid"></div><div class="scanline"></div>
+        <div class="stage-topline"><span class="eyebrow">GEOSPATIAL OVERVIEW</span><span class="mono" id="utcClock">UTC --:--:--</span></div>
+        <div id="globeViz" class="globe-canvas"></div>
+        <div class="globe-vignette"></div>
+        <div class="focus-reticle"><span></span></div>
+        <div class="stage-label"><span class="live-dot"></span><span id="stageLabel">EARTH / GLOBAL VIEW</span></div>
+        <div class="map-controls"><button id="zoomIn" aria-label="بزرگ‌نمایی">＋</button><button id="zoomOut" aria-label="کوچک‌نمایی">－</button><span></span><button id="resetView" aria-label="بازگشت به نمای جهان">⌖</button></div>
+        <div class="coordinates-panel"><span class="eyebrow">CAMERA POSITION</span><strong class="mono" id="cameraPosition">--° / --°</strong><span class="muted">ORBITAL VIEW // 3D</span></div>
+        <div class="globe-legend"><span><i class="legend-dot red"></i>دوربین فعال</span><span><i class="legend-dot cyan"></i>موقعیت شهری</span><span><i class="legend-dot outline"></i>محدوده کشور</span></div>
+        <div class="transition-toast" id="transitionToast"><span class="spinner"></span><span id="transitionText">در حال جابه‌جایی...</span></div>
+      </section>
+
+      <aside class="sidebar right-panel">
+        <div class="panel-heading"><div><span class="eyebrow">02 / MONITORING</span><h2>شبکه دوربین‌ها</h2></div><span class="tiny-tag red-tag">DEMO FEED</span></div>
+        <div class="metric-grid"><div class="metric"><span>کل دوربین‌ها</span><strong id="cameraTotal">08</strong><small>REGISTERED</small></div><div class="metric"><span>دوربین‌های فعال</span><strong class="accent" id="cameraOnline">06</strong><small>ONLINE</small></div></div>
+        <div class="section-title"><span>دوربین‌های نزدیک</span><span class="count" id="cameraCount">08</span></div>
+        <div class="camera-list" id="cameraList"></div>
+        <div class="camera-preview" id="cameraPreview"><div class="preview-screen"><div class="preview-crosshair">＋</div><div class="preview-code mono">NO SIGNAL SELECTED</div><span class="preview-corner tl"></span><span class="preview-corner tr"></span><span class="preview-corner bl"></span><span class="preview-corner br"></span></div><div class="preview-info"><div><strong id="previewName">انتخاب دوربین</strong><span class="muted" id="previewLocation">برای مشاهده جزئیات، یک دوربین را انتخاب کنید.</span></div><span class="record-dot"></span></div></div>
+        <div class="panel-foot"><span class="muted">NETWORK LATENCY</span><span class="mono">24 MS <i class="live-dot"></i></span></div>
+      </aside>
+    </main>
+
+    <section class="terminal-dock" id="terminalDock">
+      <div class="terminal-header"><div class="terminal-title"><span class="terminal-symbol">›_</span><strong>WORLDVIEW TERMINAL</strong><span class="terminal-state"><i class="live-dot"></i> READY</span></div><div class="terminal-actions"><span class="mono">WV-SHELL 1.0.0</span><button id="clearTerminal" title="پاک‌کردن خروجی">⌫</button><button id="terminalToggle" title="باز و بسته کردن ترمینال">⌄</button></div></div>
+      <div class="terminal-body" id="terminalOutput" aria-live="polite"><div class="terminal-line system">WORLDVIEW GLOBAL COMMAND INTERFACE [VERSION 1.0.0]</div><div class="terminal-line muted-line">برای مشاهده فرمان‌ها، <b>HELP</b> را وارد کنید. فرمان‌ها مستقل از حروف کوچک و بزرگ هستند.</div></div>
+      <form class="terminal-input-row" id="terminalForm"><label for="terminalInput" class="prompt mono">WV://</label><input id="terminalInput" autocomplete="off" spellcheck="false" placeholder="فرمان را وارد کنید... (HELP)"><button type="submit">اجرا <span>↵</span></button></form>
+    </section>
+    <footer class="footer"><span>© 2026 PARSEL SYSTEMS</span><span>WORLDVIEW <b>●</b> CYBERPUNK HYBRID INTERFACE</span><span class="mono">BUILD 0.1.0 / PROTOTYPE</span></footer>
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>
