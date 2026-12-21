@@ -376,7 +376,9 @@
     resetCameraForm();
   };
   const selectCountry = (feature) => {
-    state.selectedCountry = feature; state.selectedCity = null; clearCameraSelection();
+    state.selectedCountry = feature; state.selectedCity = null;
+    state.geoCountryFilter = feature.properties.name; state.geoCityFilter = "";
+    clearCameraSelection();
     const center = countryCentroid(feature);
     notify("در حال حرکت به " + displayCountry(feature.properties.name));
     flyTo({lat:center.lat,lng:center.lng,altitude:1.45},1900,"country");
@@ -387,7 +389,9 @@
     log("NAVIGATE COUNTRY: "+feature.properties.name,"success");
   };
   const selectCity = (city) => {
-    state.selectedCity = city; clearCameraSelection();
+    state.selectedCity = city;
+    state.geoCountryFilter = city.country; state.geoCityFilter = city.name;
+    clearCameraSelection();
     notify("در حال نزدیک‌شدن به " + city.name);
     flyTo({lat:city.lat,lng:city.lng,altitude:.42},2050,"city");
     updateSelection(city.name,displayCountry(city.country)+" · جمعیت "+city.population,city.lat,city.lng);
@@ -436,6 +440,7 @@
   };
   const resetWorld = () => {
     state.selectedCountry = null; state.selectedCity = null;
+    state.geoCountryFilter = ""; state.geoCityFilter = "";
     clearCameraSelection();
     flyTo({lat:18,lng:12,altitude:2.35},1750,"world");
     updateSelection("نمای جهانی","برای شروع، یک کشور را روی کره انتخاب کنید.",0,0);
