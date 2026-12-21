@@ -8,7 +8,8 @@ const css = fs.readFileSync("styles.css", "utf8");
 const requiredIds = [
   "globeViz", "countryList", "cameraList", "terminalForm",
   "terminalInput", "terminalOutput", "selectedName", "previewName", "previewCode",
-  "multiviewBtn", "multiviewOverlay", "multiviewGrid", "closeMultiview"
+  "multiviewBtn", "multiviewOverlay", "multiviewGrid", "closeMultiview",
+  "cameraSearch"
 ];
 for (const id of requiredIds) {
   assert.ok(html.includes('id="' + id + '"'), "Missing interface element: " + id);
@@ -31,6 +32,9 @@ assert.ok(!app.includes("cdn.jsdelivr.net/npm/world-atlas"), "Country geometry m
 assert.ok(app.includes("topojson.feature"), "TopoJSON conversion is not configured");
 assert.ok(app.includes("worldview:favorites"), "Favorite persistence is missing");
 assert.ok(app.includes("autocompleteIndex"), "Terminal autocomplete is missing");
+assert.ok(app.includes('data-camera-filter'), "Camera filters are missing");
+assert.ok(app.includes("cameraQuery"), "Camera search state is missing");
+assert.ok(app.includes("split(/\\s+/)"), "Terminal autocomplete must split arguments on whitespace");
 assert.ok(app.includes("DEMO PREVIEW"), "Multi-view must label non-live previews clearly");
 assert.ok(css.includes(".multiview-grid"), "Multi-view grid styling is missing");
 assert.ok(css.includes("@media(max-width:760px)"), "Mobile layout breakpoint is missing");
