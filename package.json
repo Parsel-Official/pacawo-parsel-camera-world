@@ -72,5 +72,8 @@
     "@fontsource/vazirmatn": "5.2.6",
     "@fontsource/space-mono": "5.2.6",
     "three-globe": "2.45.0"
+  },
+  "overrides": {
+    "node-gyp": "^13.2.0"
   }
 }
