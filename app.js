@@ -30,7 +30,45 @@
     { name:"آنکارا", country:"Turkey", lat:39.9334, lng:32.8597, population:"5.8M" },
     { name:"تورنتو", country:"Canada", lat:43.6532, lng:-79.3832, population:"2.9M" },
     { name:"سئول", country:"South Korea", lat:37.5665, lng:126.9780, population:"9.4M" },
-    { name:"سیدنی", country:"Australia", lat:-33.8688, lng:151.2093, population:"5.3M" }
+    { name:"سیدنی", country:"Australia", lat:-33.8688, lng:151.2093, population:"5.3M" },
+    { name:"پکن", country:"China", lat:39.9042, lng:116.4074, population:"—" },
+    { name:"دهلی نو", country:"India", lat:28.6139, lng:77.2090, population:"—" },
+    { name:"بمبئی", country:"India", lat:19.0760, lng:72.8777, population:"—" },
+    { name:"مسکو", country:"Russia", lat:55.7558, lng:37.6173, population:"—" },
+    { name:"برازیلیا", country:"Brazil", lat:-15.7939, lng:-47.8828, population:"—" },
+    { name:"سائوپائولو", country:"Brazil", lat:-23.5505, lng:-46.6333, population:"—" },
+    { name:"مکزیکوسیتی", country:"Mexico", lat:19.4326, lng:-99.1332, population:"—" },
+    { name:"مادرید", country:"Spain", lat:40.4168, lng:-3.7038, population:"—" },
+    { name:"رم", country:"Italy", lat:41.9028, lng:12.4964, population:"—" },
+    { name:"آمستردام", country:"Netherlands", lat:52.3676, lng:4.9041, population:"—" },
+    { name:"استکهلم", country:"Sweden", lat:59.3293, lng:18.0686, population:"—" },
+    { name:"اسلو", country:"Norway", lat:59.9139, lng:10.7522, population:"—" },
+    { name:"زوریخ", country:"Switzerland", lat:47.3769, lng:8.5417, population:"—" },
+    { name:"ریاض", country:"Saudi Arabia", lat:24.7136, lng:46.6753, population:"—" },
+    { name:"قاهره", country:"Egypt", lat:30.0444, lng:31.2357, population:"—" },
+    { name:"ژوهانسبورگ", country:"South Africa", lat:-26.2041, lng:28.0473, population:"—" },
+    { name:"لاگوس", country:"Nigeria", lat:6.5244, lng:3.3792, population:"—" },
+    { name:"نایروبی", country:"Kenya", lat:-1.2921, lng:36.8219, population:"—" },
+    { name:"سنگاپور", country:"Singapore", lat:1.3521, lng:103.8198, population:"—" },
+    { name:"بانکوک", country:"Thailand", lat:13.7563, lng:100.5018, population:"—" },
+    { name:"جاکارتا", country:"Indonesia", lat:-6.2088, lng:106.8456, population:"—" },
+    { name:"کوالالامپور", country:"Malaysia", lat:3.1390, lng:101.6869, population:"—" },
+    { name:"هانوی", country:"Vietnam", lat:21.0278, lng:105.8342, population:"—" },
+    { name:"مانیل", country:"Philippines", lat:14.5995, lng:120.9842, population:"—" },
+    { name:"کراچی", country:"Pakistan", lat:24.8607, lng:67.0011, population:"—" },
+    { name:"داکا", country:"Bangladesh", lat:23.8103, lng:90.4125, population:"—" },
+    { name:"بوئنوس آیرس", country:"Argentina", lat:-34.6037, lng:-58.3816, population:"—" },
+    { name:"سانتیاگو", country:"Chile", lat:-33.4489, lng:-70.6693, population:"—" },
+    { name:"بوگوتا", country:"Colombia", lat:4.7110, lng:-74.0721, population:"—" },
+    { name:"لیما", country:"Peru", lat:-12.0464, lng:-77.0428, population:"—" },
+    { name:"آوکلند", country:"New Zealand", lat:-36.8509, lng:174.7645, population:"—" },
+    { name:"آتن", country:"Greece", lat:37.9838, lng:23.7275, population:"—" },
+    { name:"ورشو", country:"Poland", lat:52.2297, lng:21.0122, population:"—" },
+    { name:"کی‌یف", country:"Ukraine", lat:50.4501, lng:30.5234, population:"—" },
+    { name:"لیسبون", country:"Portugal", lat:38.7223, lng:-9.1393, population:"—" },
+    { name:"دوبلین", country:"Ireland", lat:53.3498, lng:-6.2603, population:"—" },
+    { name:"وین", country:"Austria", lat:48.2082, lng:16.3738, population:"—" },
+    { name:"بروکسل", country:"Belgium", lat:50.8503, lng:4.3517, population:"—" }
   ];
   const cameraSeed = [
     ["CAM-001","میدان آزادی","تهران",35.6997,51.3380,true],["CAM-002","برج میلاد","تهران",35.7448,51.3753,true],
@@ -48,8 +86,8 @@
     }
   } catch { /* Ignore invalid local camera data and keep the demo seed. */ }
 
-  const flagMap = {Iran:"🇮🇷","United States of America":"🇺🇸","United Kingdom":"🇬🇧",France:"🇫🇷",Germany:"🇩🇪",Japan:"🇯🇵","United Arab Emirates":"🇦🇪",Turkey:"🇹🇷",Canada:"🇨🇦","South Korea":"🇰🇷",Australia:"🇦🇺"};
-  const faNames = {Iran:"ایران","United States of America":"ایالات متحده","United Kingdom":"بریتانیا",France:"فرانسه",Germany:"آلمان",Japan:"ژاپن","United Arab Emirates":"امارات",Turkey:"ترکیه",Canada:"کانادا","South Korea":"کره جنوبی",Australia:"استرالیا"};
+  const flagMap = {Iran:"🇮🇷","United States of America":"🇺🇸","United Kingdom":"🇬🇧",France:"🇫🇷",Germany:"🇩🇪",Japan:"🇯🇵","United Arab Emirates":"🇦🇪",Turkey:"🇹🇷",Canada:"🇨🇦","South Korea":"🇰🇷",Australia:"🇦🇺",China:"🇨🇳",India:"🇮🇳",Russia:"🇷🇺",Brazil:"🇧🇷",Mexico:"🇲🇽",Spain:"🇪🇸",Italy:"🇮🇹",Netherlands:"🇳🇱",Sweden:"🇸🇪",Norway:"🇳🇴",Switzerland:"🇨🇭","Saudi Arabia":"🇸🇦",Egypt:"🇪🇬","South Africa":"🇿🇦",Nigeria:"🇳🇬",Kenya:"🇰🇪",Singapore:"🇸🇬",Thailand:"🇹🇭",Indonesia:"🇮🇩",Malaysia:"🇲🇾",Vietnam:"🇻🇳",Philippines:"🇵🇭",Pakistan:"🇵🇰",Bangladesh:"🇧🇩",Argentina:"🇦🇷",Chile:"🇨🇱",Colombia:"🇨🇴",Peru:"🇵🇪","New Zealand":"🇳🇿",Greece:"🇬🇷",Poland:"🇵🇱",Ukraine:"🇺🇦",Portugal:"🇵🇹",Ireland:"🇮🇪",Austria:"🇦🇹",Belgium:"🇧🇪"};
+  const faNames = {Iran:"ایران","United States of America":"ایالات متحده","United Kingdom":"بریتانیا",France:"فرانسه",Germany:"آلمان",Japan:"ژاپن","United Arab Emirates":"امارات",Turkey:"ترکیه",Canada:"کانادا","South Korea":"کره جنوبی",Australia:"استرالیا",China:"چین",India:"هند",Russia:"روسیه",Brazil:"برزیل",Mexico:"مکزیک",Spain:"اسپانیا",Italy:"ایتالیا",Netherlands:"هلند",Sweden:"سوئد",Norway:"نروژ",Switzerland:"سوئیس","Saudi Arabia":"عربستان سعودی",Egypt:"مصر","South Africa":"آفریقای جنوبی",Nigeria:"نیجریه",Kenya:"کنیا",Singapore:"سنگاپور",Thailand:"تایلند",Indonesia:"اندونزی",Malaysia:"مالزی",Vietnam:"ویتنام",Philippines:"فیلیپین",Pakistan:"پاکستان",Bangladesh:"بنگلادش",Argentina:"آرژانتین",Chile:"شیلی",Colombia:"کلمبیا",Peru:"پرو","New Zealand":"نیوزیلند",Greece:"یونان",Poland:"لهستان",Ukraine:"اوکراین",Portugal:"پرتغال",Ireland:"ایرلند",Austria:"اتریش",Belgium:"بلژیک"};
   const displayCountry = (name) => faNames[name] || name || "ناشناخته";
   const log = (message, type="") => {
     const line = document.createElement("div");
@@ -145,7 +183,7 @@
     filtered.forEach(city => {
       const row = document.createElement("button");
       row.className = "country-row" + (state.selectedCity?.name === city.name ? " active" : "");
-      row.innerHTML = '<span class="country-flag">⌖</span><span>'+city.name+'</span><span class="row-count">'+city.population+'</span>';
+      row.innerHTML = '<span class="country-flag">⌖</span><span>'+city.name+'</span><span class="row-count">'+(city.population === "—" ? "CITY" : city.population)+'</span>';
       row.addEventListener("click", () => selectCity(city));
       list.appendChild(row);
     });
@@ -399,7 +437,7 @@
     clearCameraSelection();
     notify("در حال نزدیک‌شدن به " + city.name);
     flyTo({lat:city.lat,lng:city.lng,altitude:.42},2050,"city");
-    updateSelection(city.name,displayCountry(city.country)+" · جمعیت "+city.population,city.lat,city.lng);
+    updateSelection(city.name,displayCountry(city.country)+(city.population === "—" ? " · موقعیت شهری" : " · جمعیت "+city.population),city.lat,city.lng);
     $("stageLabel").textContent = "CITY / " + city.name.toUpperCase();
     updateBreadcrumb(); renderCities(); renderCameras();
     log("NAVIGATE CITY: "+city.name+" ["+city.lat+", "+city.lng+"]","success");
