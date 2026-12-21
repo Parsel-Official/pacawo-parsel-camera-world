@@ -2,7 +2,7 @@
   "use strict";
 
   const $ = (id) => document.getElementById(id);
-  const state = { countries: [], selectedCountry: null, selectedCity: null, selectedCamera: null, cameras: [], globe: null, polygons: [], audio: false, favorites: [], commandHistory: [], autocompleteIndex: 0, cameraFilter: "all", cameraQuery: "", editingCameraId: null, navigationSequence: 0 };
+  const state = { countries: [], selectedCountry: null, selectedCity: null, selectedCamera: null, cameras: [], globe: null, polygons: [], audio: false, favorites: [], commandHistory: [], autocompleteIndex: 0, cameraFilter: "all", cameraQuery: "", editingCameraId: null, navigationSequence: 0, hoveredCameraId: null };
   try {
     const saved = JSON.parse(localStorage.getItem("worldview:favorites") || "[]");
     state.favorites = Array.isArray(saved) ? saved.filter(id => typeof id === "string") : [];
@@ -201,7 +201,19 @@
       empty.textContent = relevant.length ? "با این فیلتر دوربینی پیدا نشد." : "در این محدوده دوربین نمونه‌ای ثبت نشده است.";
       list.appendChild(empty);
     }
-    state.globe?.pointsData(state.cameras).pointColor(d=>d.online?"#ff465d":"#72818b").pointAltitude(.012).pointRadius(.19).pointLabel(d=>d.id+" · "+d.name);
+    if (state.globe) {
+      state.globe
+        .pointsData(state.cameras)
+        .pointColor(d => state.selectedCamera?.id === d.id ? "#fff2a6" : d.online ? "#ff536b" : "#48c7d8")
+        .pointAltitude(d => state.selectedCamera?.id === d.id ? .035 : d.online ? .019 : .012)
+        .pointRadius(d => state.selectedCamera?.id === d.id ? .34 : d.online ? .24 : .19)
+        .pointResolution(12)
+        .pointLabel(d => '<div class="globe-marker-tooltip"><strong>'+escapeHtml(d.name)+'</strong><span>'+escapeHtml(d.id)+' · '+escapeHtml(d.city)+'</span><small>'+(d.online?'نمونه فعال':'نقطه ثبت‌شده / آفلاین')+'</small></div>')
+        .ringsData(state.selectedCamera ? [state.selectedCamera] : [])
+        .ringLat(d => d.lat).ringLng(d => d.lng)
+        .ringColor(() => t => 'rgba(80,220,235,'+(1-t)+')')
+        .ringMaxRadius(2.4).ringPropagationSpeed(1.8).ringRepeatPeriod(1050);
+    }
   };
   const persistManagedCameras = () => {
     const managed = state.cameras.filter(camera => camera.source === "user").map(({id,name,city,lat,lng}) => ({id,name,city,lat,lng}));
@@ -282,7 +294,11 @@
       persistManagedCameras();
       localStorage.setItem("worldview:favorites", JSON.stringify(state.favorites));
     } catch (error) { log("LOCAL STORAGE ERROR: " + error.message, "error"); }
-    if (state.selectedCamera?.id === id) state.selectedCamera = null;
+    if (state.selectedCamera?.id === id) {
+      state.selectedCamera = null;
+      $("cameraPreview").classList.remove("camera-preview-selected");
+      $("cameraPreview").removeAttribute("data-selected-camera");
+    }
     renderManagedCameras();
     renderCameras();
     if (!$("multiviewOverlay").classList.contains("hidden")) renderMultiView();
@@ -345,13 +361,17 @@
     updateSelection(camera.name,camera.id+" · "+camera.city,camera.lat,camera.lng);
     $("previewName").textContent = camera.name;
     $("previewLocation").textContent = camera.id+" / "+camera.city+" / "+(camera.online?"ONLINE":"OFFLINE");
-    $("previewCode").textContent = camera.online ? "DEMO SIGNAL // "+camera.id : "SIGNAL UNAVAILABLE";
+    $("previewCode").textContent = camera.online ? "DEMO SIGNAL // "+camera.id : "POINT REGISTERED // NO LIVE FEED";
+    $("cameraPreview").classList.add("camera-preview-selected");
+    $("cameraPreview").dataset.selectedCamera = camera.id;
     $("stageLabel").textContent = "CAMERA / "+camera.id;
     renderCameras();
     log("CAMERA FOCUS: "+camera.id+" / "+camera.name, camera.online?"success":"error");
   };
   const resetWorld = () => {
     state.selectedCountry = null; state.selectedCity = null; state.selectedCamera = null;
+    $("cameraPreview").classList.remove("camera-preview-selected");
+    $("cameraPreview").removeAttribute("data-selected-camera");
     flyTo({lat:18,lng:12,altitude:2.35},1750,"world");
     updateSelection("نمای جهانی","برای شروع، یک کشور را روی کره انتخاب کنید.",0,0);
     $("stageLabel").textContent = "EARTH / GLOBAL VIEW";
@@ -465,8 +485,14 @@
       .polygonsTransitionDuration(850)
       .onPolygonClick(feature => selectCountry(feature))
       .pointsData(state.cameras).pointLat(d=>d.lat).pointLng(d=>d.lng)
-      .pointColor(d=>d.online?"#ff465d":"#72818b").pointAltitude(.012).pointRadius(.19)
-      .pointLabel(d=>d.id+" · "+d.name)
+      .pointColor(d=>state.selectedCamera?.id===d.id?"#fff2a6":d.online?"#ff536b":"#48c7d8")
+      .pointAltitude(d=>state.selectedCamera?.id===d.id?.035:d.online?.019:.012)
+      .pointRadius(d=>state.selectedCamera?.id===d.id?.34:d.online?.24:.19)
+      .pointResolution(12)
+      .pointLabel(d=>'<div class="globe-marker-tooltip"><strong>'+escapeHtml(d.name)+'</strong><span>'+escapeHtml(d.id)+' · '+escapeHtml(d.city)+'</span><small>'+(d.online?'نمونه فعال':'نقطه ثبت‌شده / آفلاین')+'</small></div>')
+      .ringsData([]).ringLat(d=>d.lat).ringLng(d=>d.lng)
+      .ringColor(()=>t=>'rgba(80,220,235,'+(1-t)+')').ringMaxRadius(2.4).ringPropagationSpeed(1.8).ringRepeatPeriod(1050)
+      .onPointHover(point=>{state.hoveredCameraId=point?.id||null;const el=$("globeViz");el.style.cursor=point?"pointer":"grab";})
       .onPointClick(point=>selectCamera(point));
     state.globe = globe;
     globe.pointOfView({lat:18,lng:12,altitude:2.35},0);

@@ -62,3 +62,11 @@ assert.ok(app.includes('flyTo({lat:city.lat,lng:city.lng,altitude:.42},2050,"cit
 assert.ok(app.includes('flyTo({lat:camera.lat,lng:camera.lng,altitude:.16},1750,"camera")'), "Camera focus is not using the navigation controller");
 assert.ok(app.includes('btn.dataset.level === "city"'), "City breadcrumb navigation is missing");
 assert.ok(css.includes("@keyframes nav-orbit") && css.includes("@keyframes nav-lock"), "Navigation arrival animations are missing");
+
+assert.ok(app.includes(".ringsData(state.selectedCamera ? [state.selectedCamera] : [])"), "Selected camera pulse ring is missing");
+assert.ok(app.includes(".ringPropagationSpeed(1.8)"), "Camera ring animation is missing");
+assert.ok(app.includes(".pointResolution(12)"), "High-resolution camera marker rendering is missing");
+assert.ok(app.includes("onPointHover"), "Interactive globe marker hover is missing");
+assert.ok(app.includes("camera-preview-selected"), "Selected camera inspector state is missing");
+assert.ok(html.includes("preview-target-ring") && html.includes("POINT INSPECTOR"), "Camera point inspector visuals are missing");
+assert.ok(css.includes(".globe-marker-tooltip") && css.includes("@keyframes target-pulse"), "Camera marker and inspector styling is missing");

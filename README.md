@@ -42,7 +42,7 @@ The GitHub Actions workflow also builds both Windows x64 packages and publishes 
 - Country boundary overlay from the World Atlas TopoJSON dataset.
 - Cinematic two-stage country → city → camera fly-ins, arrival pulse effects, and interactive world/country/city breadcrumbs.
 - Search for indexed demo countries and cities.
-- Demo camera markers and a camera detail/preview panel.
+- High-contrast interactive camera markers with status colors, HTML hover tooltips, selected-point pulse rings, and an animated point inspector.
 - Camera list search and filters for all, demo-online, and favorites.
 - Local camera-point manager with add, edit, delete, coordinate validation, and browser-profile persistence. These are metadata-only points, not live camera connections.
 - Integrated command terminal with a small command interpreter.
