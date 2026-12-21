@@ -2,7 +2,7 @@
   "use strict";
 
   const $ = (id) => document.getElementById(id);
-  const state = { countries: [], selectedCountry: null, selectedCity: null, selectedCamera: null, cameras: [], globe: null, polygons: [], audio: false, favorites: [], commandHistory: [], autocompleteIndex: 0 };
+  const state = { countries: [], selectedCountry: null, selectedCity: null, selectedCamera: null, cameras: [], globe: null, polygons: [], audio: false, favorites: [], commandHistory: [], autocompleteIndex: 0, cameraFilter: "all", cameraQuery: "" };
   try {
     const saved = JSON.parse(localStorage.getItem("worldview:favorites") || "[]");
     state.favorites = Array.isArray(saved) ? saved.filter(id => typeof id === "string") : [];
@@ -130,9 +130,21 @@
     $("cameraTotal").textContent = String(state.cameras.length).padStart(2,"0");
     $("cameraOnline").textContent = String(state.cameras.filter(c=>c.online).length).padStart(2,"0");
     $("cameraCount").textContent = String(relevant.length).padStart(2,"0");
+    const filtered = relevant.filter(camera => {
+      const matchesFilter = state.cameraFilter === "online" ? camera.online : state.cameraFilter === "favorites" ? isFavorite(camera) : true;
+      const q = state.cameraQuery.trim().toLocaleLowerCase();
+      const matchesQuery = !q || [camera.name,camera.id,camera.city].some(value => value.toLocaleLowerCase().includes(q));
+      return matchesFilter && matchesQuery;
+    });
+    $("cameraCount").textContent = String(filtered.length).padStart(2,"0");
+    document.querySelectorAll("[data-camera-filter]").forEach(button => {
+      const active = button.dataset.cameraFilter === state.cameraFilter;
+      button.classList.toggle("active",active);
+      button.setAttribute("aria-pressed",String(active));
+    });
     const list = $("cameraList");
     list.innerHTML = "";
-    relevant.forEach(camera => {
+    filtered.forEach(camera => {
       const row = document.createElement("button");
       const wrap = document.createElement("div");
       wrap.className = "camera-row-wrap";
@@ -149,7 +161,12 @@
       wrap.append(row, favorite);
       list.appendChild(wrap);
     });
-    if (!relevant.length) list.innerHTML = '<div class="loading-row">در این محدوده دوربین نمونه‌ای ثبت نشده است.</div>';
+    if (!filtered.length) {
+      const empty = document.createElement("div");
+      empty.className = "loading-row";
+      empty.textContent = relevant.length ? "با این فیلتر دوربینی پیدا نشد." : "در این محدوده دوربین نمونه‌ای ثبت نشده است.";
+      list.appendChild(empty);
+    }
     state.globe?.pointsData(state.cameras).pointColor(d=>d.online?"#ff465d":"#72818b").pointAltitude(.012).pointRadius(.19).pointLabel(d=>d.id+" · "+d.name);
   };
   const selectCountry = (feature) => {
@@ -326,7 +343,7 @@
     if (event.key!=="Tab") return;
     event.preventDefault();
     const input=$("terminalInput");
-    const parts=input.value.trimStart().split(/\\s+/);
+    const parts=input.value.trimStart().split(/\s+/);
     const command=(parts[0]||"").toUpperCase();
     const prefix=parts.slice(1).join(" ").toLowerCase();
     let options=[];
@@ -340,6 +357,11 @@
     state.autocompleteIndex++;
     input.value=parts.length<=1?next:parts[0]+" "+next;
   });
+  $("cameraSearch").addEventListener("input",event=>{state.cameraQuery=event.target.value;renderCameras();});
+  document.querySelectorAll("[data-camera-filter]").forEach(button=>button.addEventListener("click",()=>{
+    state.cameraFilter=button.dataset.cameraFilter;
+    renderCameras();
+  }));
   $("multiviewBtn").addEventListener("click",()=>toggleMultiView());
   $("closeMultiview").addEventListener("click",()=>toggleMultiView(false));
   $("multiviewOverlay").addEventListener("click",event=>{if(event.target.id==="multiviewOverlay")toggleMultiView(false);});
