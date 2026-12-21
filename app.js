@@ -239,7 +239,7 @@
     globe.pointOfView({lat:18,lng:12,altitude:2.35},0);
     const resize = () => { const box=$("globeViz").getBoundingClientRect(); globe.width(box.width).height(box.height); };
     window.addEventListener("resize",resize); resize();
-    const response = await fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json");
+    const response = await fetch("./node_modules/world-atlas/countries-110m.json");
     if (!response.ok) throw new Error("Country map request failed: "+response.status);
     const topology = await response.json();
     state.countries = topojson.feature(topology,topology.objects.countries).features.filter(f=>f.properties && f.properties.name);
@@ -258,5 +258,5 @@
   $("soundToggle").addEventListener("click",()=>{state.audio=!state.audio;$("soundToggle").style.color=state.audio?"var(--cyan)":"#a9c0cd";});
   document.addEventListener("keydown",event=>{if(event.key==="/" && document.activeElement.tagName!=="INPUT"){event.preventDefault();$("locationSearch").focus();}if(event.key==="Escape")$("locationSearch").blur();});
   setInterval(updateClock,1000); updateClock(); renderCameras();
-  initGlobe().catch(error=>{console.error(error);$("countryList").innerHTML='<div class="loading-row">بارگذاری کره با خطا مواجه شد. اتصال اینترنت و دسترسی به CDN را بررسی کنید.</div>';log("BOOT ERROR: "+error.message,"error");});
+  initGlobe().catch(error=>{console.error(error);$("countryList").innerHTML='<div class="loading-row">بارگذاری کره با خطا مواجه شد. فایل‌های محلی برنامه را بررسی کنید.</div>';log("BOOT ERROR: "+error.message,"error");});
 })();
