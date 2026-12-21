@@ -41,7 +41,7 @@ The GitHub Actions workflow also builds both Windows x64 packages and publishes 
 - Interactive 3D Earth powered by Globe.gl / Three.js.
 - Country boundary overlay from the World Atlas TopoJSON dataset.
 - Cinematic two-stage country → city → camera fly-ins, arrival pulse effects, and interactive world/country/city breadcrumbs.
-- Search for indexed demo countries and cities.
+- Browse all countries in the bundled World Atlas geometry and navigate a curated index of 50+ major cities across 40+ countries; cities without verified population data are not assigned fabricated figures.
 - High-contrast interactive camera markers with status colors, HTML hover tooltips, selected-point pulse rings, and an animated point inspector.
 - Camera list search and filters for all, demo-online, and favorites.
 - Geographic country and city filters synchronized with globe navigation; visible map markers and the coverage summary update with the selected geographic scope.
