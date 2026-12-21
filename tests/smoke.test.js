@@ -7,7 +7,7 @@ const css = fs.readFileSync("styles.css", "utf8");
 
 const requiredIds = [
   "globeViz", "countryList", "cameraList", "terminalForm",
-  "terminalInput", "terminalOutput", "selectedName", "previewName",
+  "terminalInput", "terminalOutput", "selectedName", "previewName", "previewCode",
   "multiviewBtn", "multiviewOverlay", "multiviewGrid", "closeMultiview"
 ];
 for (const id of requiredIds) {
