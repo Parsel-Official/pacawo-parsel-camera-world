@@ -63,7 +63,7 @@ assert.ok(app.includes('flyTo({lat:camera.lat,lng:camera.lng,altitude:.16},1750,
 assert.ok(app.includes('btn.dataset.level === "city"'), "City breadcrumb navigation is missing");
 assert.ok(css.includes("@keyframes nav-orbit") && css.includes("@keyframes nav-lock"), "Navigation arrival animations are missing");
 
-assert.ok(app.includes(".ringsData(state.selectedCamera ? [state.selectedCamera] : [])"), "Selected camera pulse ring is missing");
+assert.ok(app.includes(".ringsData(state.selectedCamera && relevant.some(camera => camera.id === state.selectedCamera.id) ? [state.selectedCamera] : [])"), "Selected camera pulse ring must be limited to visible geographic results");
 assert.ok(app.includes(".ringPropagationSpeed(1.8)"), "Camera ring animation is missing");
 assert.ok(app.includes(".pointResolution(12)"), "High-resolution camera marker rendering is missing");
 assert.ok(app.includes("onPointHover"), "Interactive globe marker hover is missing");
