@@ -1,6 +1,6 @@
-# WorldView
+# Pacawo
 
-WorldView is a Persian RTL geospatial desktop interface with a cyberpunk command-center design.
+Pacawo is a Persian RTL geospatial desktop interface with a cyberpunk command-center design.
 
 ## Windows desktop app
 
@@ -24,8 +24,8 @@ npm run dist:win
 ```
 
 Build artifacts are written to `release/`:
-- `WorldView-<version>-x64.exe`: NSIS installer.
-- `WorldView-<version>-Portable-x64.exe`: portable executable.
+- `Pacawo-<version>-x64.exe`: NSIS installer.
+- `Pacawo-<version>-Portable-x64.exe`: portable executable.
 
 The GitHub Actions workflow also builds both Windows x64 packages and publishes them as a downloadable workflow artifact for pushes to `develop`.
 
