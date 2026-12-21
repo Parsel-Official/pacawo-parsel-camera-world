@@ -45,7 +45,7 @@
       savedCameras.filter(camera => camera && typeof camera.id === "string" && typeof camera.name === "string" && typeof camera.city === "string" && Number.isFinite(camera.lat) && Number.isFinite(camera.lng) && camera.lat >= -90 && camera.lat <= 90 && camera.lng >= -180 && camera.lng <= 180)
         .forEach(camera => state.cameras.push({...camera, online:false, source:"user"}));
     }
-  } catch { log("LOCAL CAMERA DATA COULD NOT BE READ", "error"); }
+  } catch { /* Ignore invalid local camera data and keep the demo seed. */ }
 
   const flagMap = {Iran:"🇮🇷","United States of America":"🇺🇸","United Kingdom":"🇬🇧",France:"🇫🇷",Germany:"🇩🇪",Japan:"🇯🇵","United Arab Emirates":"🇦🇪",Turkey:"🇹🇷",Canada:"🇨🇦","South Korea":"🇰🇷",Australia:"🇦🇺"};
   const faNames = {Iran:"ایران","United States of America":"ایالات متحده","United Kingdom":"بریتانیا",France:"فرانسه",Germany:"آلمان",Japan:"ژاپن","United Arab Emirates":"امارات",Turkey:"ترکیه",Canada:"کانادا","South Korea":"کره جنوبی",Australia:"استرالیا"};
