@@ -520,7 +520,7 @@
   const runCommand = (raw) => {
     const parts = raw.trim().split(/\s+/); const cmd = (parts.shift()||"").toUpperCase(); const arg = parts.join(" ");
     if (!cmd) return;
-    log("WV:// "+raw);
+    log("PACAWO:// "+raw);
     if (commands[cmd]) { commands[cmd]().forEach(line=>log(line,"success")); return; }
     if (cmd==="FILTER") {
       const filterParts = arg.trim().split(/\s+/);
@@ -669,7 +669,7 @@
   $("resetView").addEventListener("click",resetWorld);
   $("fullscreenBtn").addEventListener("click",()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.();});
   $("soundToggle").addEventListener("click",()=>{state.audio=!state.audio;$("soundToggle").style.color=state.audio?"var(--cyan)":"#a9c0cd";});
-  document.addEventListener("keydown",event=>{if(event.key==="/" && document.activeElement.tagName!=="INPUT"){event.preventDefault();$("locationSearch").focus();}if(event.key==="Escape"){$("locationSearch").blur();if(!$("cameraManagerOverlay").classList.contains("hidden"))closeCameraManager();}});
+  document.addEventListener("keydown",event=>{if(event.key==="/" && !["INPUT","TEXTAREA"].includes(document.activeElement.tagName) && !document.activeElement.isContentEditable){event.preventDefault();$("locationSearch").focus();}if(event.key==="Escape"){$("locationSearch").blur();if(!$("cameraManagerOverlay").classList.contains("hidden"))closeCameraManager();if(!$("multiviewOverlay").classList.contains("hidden"))toggleMultiView(false);}});
   setInterval(updateClock,1000); updateClock(); renderCameras();
   initGlobe().catch(error=>{console.error(error);$("countryList").innerHTML='<div class="loading-row">بارگذاری کره با خطا مواجه شد. فایل‌های محلی برنامه را بررسی کنید.</div>';log("BOOT ERROR: "+error.message,"error");});
 })();
