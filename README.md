@@ -44,8 +44,16 @@ The GitHub Actions workflow also builds both Windows x64 packages and publishes 
 - Search for indexed demo countries and cities.
 - Demo camera markers and a camera detail/preview panel.
 - Camera list search and filters for all, demo-online, and favorites.
+- Local camera-point manager with add, edit, delete, coordinate validation, and browser-profile persistence. These are metadata-only points, not live camera connections.
 - Integrated command terminal with a small command interpreter.
 - Persian RTL layout, responsive styling, keyboard search shortcut (/), and fullscreen control.
+
+## Local camera point management
+
+- Add, edit, and delete user-defined camera points from the local management panel.
+- Validate latitude (-90 to 90) and longitude (-180 to 180).
+- User-defined points are stored in the local application profile using `localStorage` and restored on next launch.
+- User-defined points are metadata-only and are marked offline; no stream URL, authentication, recording, or remote camera access is implemented.
 
 ## Favorites and multi-view
 

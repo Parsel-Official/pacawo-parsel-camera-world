@@ -56,7 +56,7 @@
       <aside class="sidebar right-panel">
         <div class="panel-heading"><div><span class="eyebrow">02 / MONITORING</span><h2>شبکه دوربین‌ها</h2></div><span class="tiny-tag red-tag">DEMO FEED</span></div>
         <div class="metric-grid"><div class="metric"><span>کل دوربین‌ها</span><strong id="cameraTotal">08</strong><small>REGISTERED</small></div><div class="metric"><span>نمونه‌های فعال</span><strong class="accent" id="cameraOnline">06</strong><small>ONLINE</small></div></div>
-        <div class="section-title"><span>دوربین‌های نزدیک</span><span class="count" id="cameraCount">08</span></div>
+        <div class="section-title camera-section-title"><span>دوربین‌های نزدیک</span><span class="count" id="cameraCount">08</span><button type="button" id="openCameraManager" class="manage-cameras-button">مدیریت نقاط +</button></div>
         <div class="camera-tools">
           <input id="cameraSearch" type="search" placeholder="جستجوی نام، شناسه یا شهر..." aria-label="جستجوی دوربین">
           <div class="camera-filter-row" role="group" aria-label="فیلتر دوربین‌ها">
@@ -75,6 +75,24 @@
       <div class="terminal-header"><div class="terminal-title"><span class="terminal-symbol">›_</span><strong>WORLDVIEW TERMINAL</strong><span class="terminal-state"><i class="live-dot"></i> READY</span></div><div class="terminal-actions"><span class="mono">WV-SHELL 1.0.0</span><button id="clearTerminal" title="پاک‌کردن خروجی">⌫</button><button id="terminalToggle" title="باز و بسته کردن ترمینال">⌄</button></div></div>
       <div class="terminal-body" id="terminalOutput" aria-live="polite"><div class="terminal-line system">WORLDVIEW GLOBAL COMMAND INTERFACE [VERSION 1.0.0]</div><div class="terminal-line muted-line">برای مشاهده فرمان‌ها، <b>HELP</b> را وارد کنید. فرمان‌ها مستقل از حروف کوچک و بزرگ هستند.</div></div>
       <form class="terminal-input-row" id="terminalForm"><label for="terminalInput" class="prompt mono">WV://</label><input id="terminalInput" autocomplete="off" spellcheck="false" placeholder="فرمان را وارد کنید... (HELP)"><button type="submit">اجرا <span>↵</span></button></form>
+    </section>
+    <section class="camera-manager-overlay hidden" id="cameraManagerOverlay" aria-hidden="true">
+      <div class="camera-manager-panel" role="dialog" aria-modal="true" aria-labelledby="cameraManagerTitle">
+        <header class="camera-manager-heading"><div><span class="eyebrow">04 / LOCAL DATA</span><h2 id="cameraManagerTitle">مدیریت نقاط دوربین</h2><p>این بخش فقط اطلاعات و مختصات محلی را ذخیره می‌کند؛ اتصال به استریم یا دوربین واقعی ندارد.</p></div><button type="button" class="icon-btn" id="closeCameraManager" aria-label="بستن">×</button></header>
+        <form id="cameraManagerForm" class="camera-manager-form">
+          <h3 id="cameraFormTitle">افزودن نقطه جدید</h3>
+          <label>نام دوربین / نقطه<input id="cameraNameInput" maxlength="70" required placeholder="مثلاً میدان مرکزی"></label>
+          <label>شهر یا منطقه<input id="cameraCityInput" maxlength="70" required placeholder="نام شهر"></label>
+          <div class="camera-coordinate-fields">
+            <label>عرض جغرافیایی (Latitude)<input id="cameraLatInput" type="number" min="-90" max="90" step="any" required placeholder="35.6892"></label>
+            <label>طول جغرافیایی (Longitude)<input id="cameraLngInput" type="number" min="-180" max="180" step="any" required placeholder="51.3890"></label>
+          </div>
+          <p class="camera-manager-error" id="cameraManagerError" role="alert"></p>
+          <div class="camera-form-actions"><button type="submit" id="cameraSaveButton">ثبت نقطه</button><button type="button" id="cameraCancelEdit" class="hidden">لغو ویرایش</button></div>
+        </form>
+        <div class="managed-camera-heading"><h3>نقاط ثبت‌شده توسط شما</h3><span class="count" id="managedCameraCount">00</span></div>
+        <div id="managedCameraList" class="managed-camera-list"></div>
+      </div>
     </section>
     <section class="multiview-overlay hidden" id="multiviewOverlay" aria-hidden="true">
       <div class="multiview-panel">

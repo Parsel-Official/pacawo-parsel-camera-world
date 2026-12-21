@@ -9,7 +9,7 @@ const requiredIds = [
   "globeViz", "countryList", "cameraList", "terminalForm",
   "terminalInput", "terminalOutput", "selectedName", "previewName", "previewCode",
   "multiviewBtn", "multiviewOverlay", "multiviewGrid", "closeMultiview",
-  "cameraSearch"
+  "cameraSearch", "openCameraManager", "cameraManagerOverlay", "cameraManagerForm", "managedCameraList"
 ];
 for (const id of requiredIds) {
   assert.ok(html.includes('id="' + id + '"'), "Missing interface element: " + id);
@@ -34,6 +34,12 @@ assert.ok(app.includes("worldview:favorites"), "Favorite persistence is missing"
 assert.ok(app.includes("autocompleteIndex"), "Terminal autocomplete is missing");
 assert.ok(app.includes('data-camera-filter'), "Camera filters are missing");
 assert.ok(app.includes("cameraQuery"), "Camera search state is missing");
+assert.ok(app.includes("worldview:user-cameras"), "Local camera persistence is missing");
+assert.ok(app.includes("saveManagedCamera"), "Camera create/update flow is missing");
+assert.ok(app.includes("deleteManagedCamera"), "Camera delete flow is missing");
+assert.ok(app.includes("camera.source === \"user\""), "Camera management must be limited to user-defined local points");
+assert.ok(app.includes("lat < -90 || lat > 90") && app.includes("lng < -180 || lng > 180"), "Camera coordinate validation is missing");
+assert.ok(html.includes("اتصال به استریم یا دوربین واقعی ندارد"), "Local-only camera scope must be disclosed in the UI");
 assert.ok(app.includes("split(/\\s+/)"), "Terminal autocomplete must split arguments on whitespace");
 assert.ok(app.includes("DEMO PREVIEW"), "Multi-view must label non-live previews clearly");
 assert.ok(css.includes(".multiview-grid"), "Multi-view grid styling is missing");

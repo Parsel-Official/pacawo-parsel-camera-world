@@ -2,7 +2,7 @@
   "use strict";
 
   const $ = (id) => document.getElementById(id);
-  const state = { countries: [], selectedCountry: null, selectedCity: null, selectedCamera: null, cameras: [], globe: null, polygons: [], audio: false, favorites: [], commandHistory: [], autocompleteIndex: 0, cameraFilter: "all", cameraQuery: "" };
+  const state = { countries: [], selectedCountry: null, selectedCity: null, selectedCamera: null, cameras: [], globe: null, polygons: [], audio: false, favorites: [], commandHistory: [], autocompleteIndex: 0, cameraFilter: "all", cameraQuery: "", editingCameraId: null };
   try {
     const saved = JSON.parse(localStorage.getItem("worldview:favorites") || "[]");
     state.favorites = Array.isArray(saved) ? saved.filter(id => typeof id === "string") : [];
@@ -37,7 +37,15 @@
     ["CAM-005","Times Square","نیویورک",40.7580,-73.9855,true],["CAM-006","Central Park","نیویورک",40.7829,-73.9654,true],
     ["CAM-007","Tower Bridge","لندن",51.5055,-0.0754,true],["CAM-008","Shibuya Crossing","توکیو",35.6595,139.7005,true]
   ];
-  state.cameras = cameraSeed.map(([id,name,city,lat,lng,online]) => ({id,name,city,lat,lng,online}));
+  state.cameras = cameraSeed.map(([id,name,city,lat,lng,online]) => ({id,name,city,lat,lng,online,source:"sample"}));
+  const managedCameraKey = "worldview:user-cameras";
+  try {
+    const savedCameras = JSON.parse(localStorage.getItem(managedCameraKey) || "[]");
+    if (Array.isArray(savedCameras)) {
+      savedCameras.filter(camera => camera && typeof camera.id === "string" && typeof camera.name === "string" && typeof camera.city === "string" && Number.isFinite(camera.lat) && Number.isFinite(camera.lng) && camera.lat >= -90 && camera.lat <= 90 && camera.lng >= -180 && camera.lng <= 180)
+        .forEach(camera => state.cameras.push({...camera, online:false, source:"user"}));
+    }
+  } catch { log("LOCAL CAMERA DATA COULD NOT BE READ", "error"); }
 
   const flagMap = {Iran:"🇮🇷","United States of America":"🇺🇸","United Kingdom":"🇬🇧",France:"🇫🇷",Germany:"🇩🇪",Japan:"🇯🇵","United Arab Emirates":"🇦🇪",Turkey:"🇹🇷",Canada:"🇨🇦","South Korea":"🇰🇷",Australia:"🇦🇺"};
   const faNames = {Iran:"ایران","United States of America":"ایالات متحده","United Kingdom":"بریتانیا",France:"فرانسه",Germany:"آلمان",Japan:"ژاپن","United Arab Emirates":"امارات",Turkey:"ترکیه",Canada:"کانادا","South Korea":"کره جنوبی",Australia:"استرالیا"};
@@ -168,6 +176,121 @@
       list.appendChild(empty);
     }
     state.globe?.pointsData(state.cameras).pointColor(d=>d.online?"#ff465d":"#72818b").pointAltitude(.012).pointRadius(.19).pointLabel(d=>d.id+" · "+d.name);
+  };
+  const persistManagedCameras = () => {
+    const managed = state.cameras.filter(camera => camera.source === "user").map(({id,name,city,lat,lng}) => ({id,name,city,lat,lng}));
+    localStorage.setItem(managedCameraKey, JSON.stringify(managed));
+  };
+  const renderManagedCameras = () => {
+    const list = $("managedCameraList");
+    list.innerHTML = "";
+    const managed = state.cameras.filter(camera => camera.source === "user");
+    $("managedCameraCount").textContent = String(managed.length).padStart(2,"0");
+    if (!managed.length) {
+      const empty = document.createElement("p");
+      empty.className = "managed-empty";
+      empty.textContent = "هنوز نقطه‌ای ثبت نکرده‌اید.";
+      list.appendChild(empty);
+      return;
+    }
+    managed.forEach(camera => {
+      const row = document.createElement("div");
+      row.className = "managed-camera-row";
+      const info = document.createElement("div");
+      const name = document.createElement("strong");
+      name.textContent = camera.name;
+      const meta = document.createElement("small");
+      meta.textContent = camera.id + " / " + camera.city + " / " + camera.lat.toFixed(3) + ", " + camera.lng.toFixed(3);
+      info.append(name, meta);
+      const actions = document.createElement("div");
+      actions.className = "managed-camera-actions";
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.textContent = "ویرایش";
+      edit.addEventListener("click", () => editManagedCamera(camera));
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "danger";
+      remove.textContent = "حذف";
+      remove.addEventListener("click", () => deleteManagedCamera(camera.id));
+      actions.append(edit, remove);
+      row.append(info, actions);
+      list.appendChild(row);
+    });
+  };
+  const resetCameraForm = () => {
+    state.editingCameraId = null;
+    $("cameraManagerForm").reset();
+    $("cameraFormTitle").textContent = "افزودن نقطه جدید";
+    $("cameraSaveButton").textContent = "ثبت نقطه";
+    $("cameraCancelEdit").classList.add("hidden");
+  };
+  const openCameraManager = () => {
+    $("cameraManagerOverlay").classList.remove("hidden");
+    $("cameraManagerOverlay").setAttribute("aria-hidden","false");
+    renderManagedCameras();
+    resetCameraForm();
+  };
+  const closeCameraManager = () => {
+    $("cameraManagerOverlay").classList.add("hidden");
+    $("cameraManagerOverlay").setAttribute("aria-hidden","true");
+    resetCameraForm();
+  };
+  const editManagedCamera = (camera) => {
+    state.editingCameraId = camera.id;
+    $("cameraNameInput").value = camera.name;
+    $("cameraCityInput").value = camera.city;
+    $("cameraLatInput").value = camera.lat;
+    $("cameraLngInput").value = camera.lng;
+    $("cameraFormTitle").textContent = "ویرایش " + camera.id;
+    $("cameraSaveButton").textContent = "ذخیره تغییرات";
+    $("cameraCancelEdit").classList.remove("hidden");
+    $("cameraNameInput").focus();
+  };
+  const deleteManagedCamera = (id) => {
+    const camera = state.cameras.find(item => item.id === id && item.source === "user");
+    if (!camera || !window.confirm("این نقطه محلی حذف شود؟")) return;
+    state.cameras = state.cameras.filter(item => item.id !== id);
+    state.favorites = state.favorites.filter(favoriteId => favoriteId !== id);
+    try {
+      persistManagedCameras();
+      localStorage.setItem("worldview:favorites", JSON.stringify(state.favorites));
+    } catch (error) { log("LOCAL STORAGE ERROR: " + error.message, "error"); }
+    if (state.selectedCamera?.id === id) state.selectedCamera = null;
+    renderManagedCameras();
+    renderCameras();
+    if (!$("multiviewOverlay").classList.contains("hidden")) renderMultiView();
+    log("LOCAL CAMERA REMOVED: " + id, "success");
+  };
+  const saveManagedCamera = (event) => {
+    event.preventDefault();
+    const name = $("cameraNameInput").value.trim();
+    const city = $("cameraCityInput").value.trim();
+    const lat = Number($("cameraLatInput").value);
+    const lng = Number($("cameraLngInput").value);
+    if (!name || !city || !Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+      $("cameraManagerError").textContent = "نام، شهر و مختصات معتبر وارد کنید. عرض جغرافیایی: ۹۰- تا ۹۰ و طول جغرافیایی: ۱۸۰- تا ۱۸۰.";
+      return;
+    }
+    $("cameraManagerError").textContent = "";
+    if (state.editingCameraId) {
+      const camera = state.cameras.find(item => item.id === state.editingCameraId && item.source === "user");
+      if (!camera) return;
+      Object.assign(camera, {name,city,lat,lng,online:false});
+      if (state.selectedCamera?.id === camera.id) state.selectedCamera = camera;
+      log("LOCAL CAMERA UPDATED: " + camera.id, "success");
+    } else {
+      let sequence = state.cameras.filter(camera => camera.source === "user").length + 1;
+      let id = "CAM-U-" + String(sequence).padStart(3,"0");
+      while (state.cameras.some(camera => camera.id === id)) id = "CAM-U-" + String(++sequence).padStart(3,"0");
+      state.cameras.push({id,name,city,lat,lng,online:false,source:"user"});
+      log("LOCAL CAMERA ADDED: " + id, "success");
+    }
+    try { persistManagedCameras(); }
+    catch (error) { $("cameraManagerError").textContent = "ذخیره‌سازی محلی انجام نشد: " + error.message; return; }
+    renderManagedCameras();
+    renderCameras();
+    resetCameraForm();
   };
   const selectCountry = (feature) => {
     state.selectedCountry = feature; state.selectedCity = null; state.selectedCamera = null;
@@ -358,6 +481,11 @@
     input.value=parts.length<=1?next:parts[0]+" "+next;
   });
   $("cameraSearch").addEventListener("input",event=>{state.cameraQuery=event.target.value;renderCameras();});
+  $("openCameraManager").addEventListener("click", openCameraManager);
+  $("closeCameraManager").addEventListener("click", closeCameraManager);
+  $("cameraManagerOverlay").addEventListener("click",event=>{if(event.target.id==="cameraManagerOverlay")closeCameraManager();});
+  $("cameraManagerForm").addEventListener("submit", saveManagedCamera);
+  $("cameraCancelEdit").addEventListener("click", resetCameraForm);
   document.querySelectorAll("[data-camera-filter]").forEach(button=>button.addEventListener("click",()=>{
     state.cameraFilter=button.dataset.cameraFilter;
     renderCameras();
@@ -373,7 +501,7 @@
   $("resetView").addEventListener("click",resetWorld);
   $("fullscreenBtn").addEventListener("click",()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.();});
   $("soundToggle").addEventListener("click",()=>{state.audio=!state.audio;$("soundToggle").style.color=state.audio?"var(--cyan)":"#a9c0cd";});
-  document.addEventListener("keydown",event=>{if(event.key==="/" && document.activeElement.tagName!=="INPUT"){event.preventDefault();$("locationSearch").focus();}if(event.key==="Escape")$("locationSearch").blur();});
+  document.addEventListener("keydown",event=>{if(event.key==="/" && document.activeElement.tagName!=="INPUT"){event.preventDefault();$("locationSearch").focus();}if(event.key==="Escape"){$("locationSearch").blur();if(!$("cameraManagerOverlay").classList.contains("hidden"))closeCameraManager();}});
   setInterval(updateClock,1000); updateClock(); renderCameras();
   initGlobe().catch(error=>{console.error(error);$("countryList").innerHTML='<div class="loading-row">بارگذاری کره با خطا مواجه شد. فایل‌های محلی برنامه را بررسی کنید.</div>';log("BOOT ERROR: "+error.message,"error");});
 })();
