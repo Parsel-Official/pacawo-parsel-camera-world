@@ -272,6 +272,8 @@
       const wrap = document.createElement("div");
       wrap.className = "camera-row-wrap";
       row.className = "camera-row" + (state.selectedCamera?.id === camera.id ? " active" : "");
+      row.setAttribute("aria-pressed",String(state.selectedCamera?.id === camera.id));
+      row.setAttribute("aria-label",camera.name+" · "+camera.city+" · "+(camera.source === "user" ? "نقطه محلی" : "داده نمونه"));
       row.innerHTML = '<span class="camera-thumb">⌖</span><span class="camera-copy"><strong>'+camera.name+'</strong><small>'+camera.id+' / '+camera.city+'</small></span><i class="camera-state '+(camera.online?"":"offline")+'"></i>';
       row.addEventListener("click", () => selectCamera(camera));
       const favorite = document.createElement("button");
