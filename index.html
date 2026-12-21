@@ -57,6 +57,14 @@
         <div class="panel-heading"><div><span class="eyebrow">02 / MONITORING</span><h2>شبکه دوربین‌ها</h2></div><span class="tiny-tag red-tag">DEMO FEED</span></div>
         <div class="metric-grid"><div class="metric"><span>کل دوربین‌ها</span><strong id="cameraTotal">08</strong><small>REGISTERED</small></div><div class="metric"><span>نمونه‌های فعال</span><strong class="accent" id="cameraOnline">06</strong><small>ONLINE</small></div></div>
         <div class="section-title"><span>دوربین‌های نزدیک</span><span class="count" id="cameraCount">08</span></div>
+        <div class="camera-tools">
+          <input id="cameraSearch" type="search" placeholder="جستجوی نام، شناسه یا شهر..." aria-label="جستجوی دوربین">
+          <div class="camera-filter-row" role="group" aria-label="فیلتر دوربین‌ها">
+            <button type="button" data-camera-filter="all" class="active" aria-pressed="true">همه</button>
+            <button type="button" data-camera-filter="online" aria-pressed="false">نمونه فعال</button>
+            <button type="button" data-camera-filter="favorites" aria-pressed="false">علاقه‌مندی</button>
+          </div>
+        </div>
         <div class="camera-list" id="cameraList"></div>
         <div class="camera-preview" id="cameraPreview"><div class="preview-screen"><div class="preview-crosshair">＋</div><div class="preview-code mono" id="previewCode">NO SIGNAL SELECTED</div><span class="preview-corner tl"></span><span class="preview-corner tr"></span><span class="preview-corner bl"></span><span class="preview-corner br"></span></div><div class="preview-info"><div><strong id="previewName">انتخاب دوربین</strong><span class="muted" id="previewLocation">برای مشاهده جزئیات، یک دوربین را انتخاب کنید.</span></div><span class="record-dot"></span></div></div>
         <div class="panel-foot"><span class="muted">NETWORK LATENCY</span><span class="mono">24 MS <i class="live-dot"></i></span></div>
