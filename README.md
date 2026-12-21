@@ -44,6 +44,8 @@ The GitHub Actions workflow also builds both Windows x64 packages and publishes 
 - Search for indexed demo countries and cities.
 - High-contrast interactive camera markers with status colors, HTML hover tooltips, selected-point pulse rings, and an animated point inspector.
 - Camera list search and filters for all, demo-online, and favorites.
+- Geographic country and city filters synchronized with globe navigation; visible map markers and the coverage summary update with the selected geographic scope.
+- Terminal geographic filtering with `FILTER COUNTRY <name>`, `FILTER CITY <name>`, and `FILTER RESET`.
 - Local camera-point manager with add, edit, delete, coordinate validation, and browser-profile persistence. These are metadata-only points, not live camera connections.
 - Integrated command terminal with a small command interpreter.
 - Persian RTL layout, responsive styling, keyboard search shortcut (/), and fullscreen control.
@@ -78,6 +80,9 @@ The GitHub Actions workflow also builds both Windows x64 packages and publishes 
 | `MULTIVIEW` | Open the favorite-camera multi-view workspace |
 | `CLOSEVIEW` | Close the multi-view workspace |
 | `STATUS` | Show current selection and loaded counts |
+| `FILTER COUNTRY <name>` | Filter camera points by country and focus the selected country |
+| `FILTER CITY <name>` | Filter camera points by city and focus the selected city |
+| `FILTER RESET` | Clear geographic filters and return to global view |
 | `HOME` | Return to global view |
 
 ## Security and data boundaries
