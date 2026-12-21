@@ -2,7 +2,7 @@
   "use strict";
 
   const $ = (id) => document.getElementById(id);
-  const state = { countries: [], selectedCountry: null, selectedCity: null, selectedCamera: null, cameras: [], globe: null, polygons: [], audio: false, favorites: [], commandHistory: [], autocompleteIndex: 0, cameraFilter: "all", cameraQuery: "", editingCameraId: null };
+  const state = { countries: [], selectedCountry: null, selectedCity: null, selectedCamera: null, cameras: [], globe: null, polygons: [], audio: false, favorites: [], commandHistory: [], autocompleteIndex: 0, cameraFilter: "all", cameraQuery: "", editingCameraId: null, navigationSequence: 0 };
   try {
     const saved = JSON.parse(localStorage.getItem("worldview:favorites") || "[]");
     state.favorites = Array.isArray(saved) ? saved.filter(id => typeof id === "string") : [];
@@ -61,7 +61,29 @@
     $("transitionText").textContent = message;
     $("transitionToast").classList.add("show");
     window.clearTimeout(notify.timer);
-    notify.timer = window.setTimeout(() => $("transitionToast").classList.remove("show"), 1150);
+    notify.timer = window.setTimeout(() => $("transitionToast").classList.remove("show"), 1450);
+  };
+  const flyTo = (target, duration, level) => {
+    if (!state.globe) return;
+    const sequence = ++state.navigationSequence;
+    const stage = $("globeViz");
+    stage.dataset.navigationLevel = level;
+    stage.classList.remove("navigation-arrival");
+    stage.classList.add("navigation-flight");
+    const current = state.globe.pointOfView();
+    const transitAltitude = Math.min(3.2, Math.max(target.altitude * 1.75, target.altitude + .28, current.altitude * .72));
+    state.globe.pointOfView({lat:target.lat,lng:target.lng,altitude:transitAltitude}, Math.min(520, Math.round(duration * .32)));
+    window.clearTimeout(flyTo.timer);
+    flyTo.timer = window.setTimeout(() => {
+      if (sequence !== state.navigationSequence) return;
+      state.globe.pointOfView(target, Math.max(650, duration - 420));
+      stage.classList.remove("navigation-flight");
+      stage.classList.add("navigation-arrival");
+      window.clearTimeout(flyTo.arrivalTimer);
+      flyTo.arrivalTimer = window.setTimeout(() => {
+        if (sequence === state.navigationSequence) stage.classList.remove("navigation-arrival");
+      }, 950);
+    }, Math.min(420, Math.round(duration * .28)));
   };
   const countryCentroid = (feature) => {
     const points = [];
@@ -81,8 +103,12 @@
   const updateBreadcrumb = () => {
     $("breadcrumb").innerHTML = '<button data-level="world">جهان</button>' +
       (state.selectedCountry ? '<span>›</span><button data-level="country">'+displayCountry(state.selectedCountry.properties.name)+'</button>' : '<span>›</span><span>نمای کلی</span>') +
-      (state.selectedCity ? '<span>›</span><span>'+state.selectedCity.name+'</span>' : "");
-    $("breadcrumb").querySelectorAll("button").forEach(btn => btn.addEventListener("click", () => btn.dataset.level === "world" ? resetWorld() : selectCountry(state.selectedCountry)));
+      (state.selectedCity ? '<span>›</span><button data-level="city">'+state.selectedCity.name+'</button>' : "");
+    $("breadcrumb").querySelectorAll("button").forEach(btn => btn.addEventListener("click", () => {
+      if (btn.dataset.level === "world") resetWorld();
+      else if (btn.dataset.level === "country" && state.selectedCountry) selectCountry(state.selectedCountry);
+      else if (btn.dataset.level === "city" && state.selectedCity) selectCity(state.selectedCity);
+    }));
   };
   const updateSelection = (name, meta, lat, lng) => {
     $("selectedName").textContent = name;
@@ -296,7 +322,7 @@
     state.selectedCountry = feature; state.selectedCity = null; state.selectedCamera = null;
     const center = countryCentroid(feature);
     notify("در حال حرکت به " + displayCountry(feature.properties.name));
-    state.globe?.pointOfView({lat:center.lat,lng:center.lng,altitude:1.45},1800);
+    flyTo({lat:center.lat,lng:center.lng,altitude:1.45},1900,"country");
     state.globe?.polygonsTransitionDuration(850);
     updateSelection(displayCountry(feature.properties.name),"کشور انتخاب شد · برای ادامه یک شهر را انتخاب کنید.",center.lat,center.lng);
     $("stageLabel").textContent = "COUNTRY / " + String(feature.properties.name).toUpperCase();
@@ -306,7 +332,7 @@
   const selectCity = (city) => {
     state.selectedCity = city; state.selectedCamera = null;
     notify("در حال نزدیک‌شدن به " + city.name);
-    state.globe?.pointOfView({lat:city.lat,lng:city.lng,altitude:.42},1900);
+    flyTo({lat:city.lat,lng:city.lng,altitude:.42},2050,"city");
     updateSelection(city.name,displayCountry(city.country)+" · جمعیت "+city.population,city.lat,city.lng);
     $("stageLabel").textContent = "CITY / " + city.name.toUpperCase();
     updateBreadcrumb(); renderCities(); renderCameras();
@@ -314,8 +340,8 @@
   };
   const selectCamera = (camera) => {
     state.selectedCamera = camera;
-    notify("در حال اتصال به نقطه دوربین");
-    state.globe?.pointOfView({lat:camera.lat,lng:camera.lng,altitude:.16},1500);
+    notify("در حال تمرکز روی نقطه دوربین");
+    flyTo({lat:camera.lat,lng:camera.lng,altitude:.16},1750,"camera");
     updateSelection(camera.name,camera.id+" · "+camera.city,camera.lat,camera.lng);
     $("previewName").textContent = camera.name;
     $("previewLocation").textContent = camera.id+" / "+camera.city+" / "+(camera.online?"ONLINE":"OFFLINE");
@@ -326,7 +352,7 @@
   };
   const resetWorld = () => {
     state.selectedCountry = null; state.selectedCity = null; state.selectedCamera = null;
-    state.globe?.pointOfView({lat:18,lng:12,altitude:2.35},1600);
+    flyTo({lat:18,lng:12,altitude:2.35},1750,"world");
     updateSelection("نمای جهانی","برای شروع، یک کشور را روی کره انتخاب کنید.",0,0);
     $("stageLabel").textContent = "EARTH / GLOBAL VIEW";
     $("previewName").textContent = "انتخاب دوربین";

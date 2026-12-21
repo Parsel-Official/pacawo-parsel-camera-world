@@ -40,7 +40,7 @@ The GitHub Actions workflow also builds both Windows x64 packages and publishes 
 
 - Interactive 3D Earth powered by Globe.gl / Three.js.
 - Country boundary overlay from the World Atlas TopoJSON dataset.
-- Animated country → city → camera point-of-view transitions.
+- Cinematic two-stage country → city → camera fly-ins, arrival pulse effects, and interactive world/country/city breadcrumbs.
 - Search for indexed demo countries and cities.
 - Demo camera markers and a camera detail/preview panel.
 - Camera list search and filters for all, demo-online, and favorites.

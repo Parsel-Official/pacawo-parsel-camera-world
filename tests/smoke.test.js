@@ -54,3 +54,11 @@ assert.ok(app.includes('./node_modules/three-globe/example/img/earth-topology.pn
 assert.ok(!app.includes('https://unpkg.com/three-globe/example/img/'), "Earth textures must not depend on a runtime CDN");
 assert.equal(packageJson.dependencies["three-globe"], "2.45.0", "three-globe texture package must be pinned");
 assert.ok(packageJson.build.files.includes("node_modules/three-globe/example/img/**/*"), "Electron bundle must include local Earth textures");
+
+assert.ok(app.includes("const flyTo = (target, duration, level)"), "Cinematic navigation controller is missing");
+assert.ok(app.includes("navigationSequence"), "Navigation race protection is missing");
+assert.ok(app.includes('flyTo({lat:center.lat,lng:center.lng,altitude:1.45},1900,"country")'), "Country fly-in is not using the navigation controller");
+assert.ok(app.includes('flyTo({lat:city.lat,lng:city.lng,altitude:.42},2050,"city")'), "City fly-in is not using the navigation controller");
+assert.ok(app.includes('flyTo({lat:camera.lat,lng:camera.lng,altitude:.16},1750,"camera")'), "Camera focus is not using the navigation controller");
+assert.ok(app.includes('btn.dataset.level === "city"'), "City breadcrumb navigation is missing");
+assert.ok(css.includes("@keyframes nav-orbit") && css.includes("@keyframes nav-lock"), "Navigation arrival animations are missing");

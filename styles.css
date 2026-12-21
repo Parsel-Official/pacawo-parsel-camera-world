@@ -64,3 +64,16 @@
 .managed-camera-actions{display:flex;gap:5px;flex-shrink:0}
 .managed-camera-actions button{padding:6px 8px}
 @media(max-width:520px){.camera-manager-overlay{padding:7px}.camera-manager-panel{padding:12px}.camera-coordinate-fields{grid-template-columns:1fr}.managed-camera-row{align-items:flex-start;flex-direction:column}.managed-camera-actions{align-self:flex-end}}
+
+/* Cinematic geographic navigation */
+#globeViz{--nav-glow:rgba(54,217,232,.0);transition:filter .45s ease}
+#globeViz.navigation-flight{filter:saturate(1.22) brightness(1.08)}
+#globeViz.navigation-arrival{filter:saturate(1.12) brightness(1.04)}
+#globeViz.navigation-flight:after,#globeViz.navigation-arrival:after{content:"";position:absolute;inset:12%;border:1px solid rgba(54,217,232,.18);border-radius:50%;pointer-events:none;animation:nav-orbit .9s ease-out both}
+#globeViz.navigation-arrival:after{inset:24%;border-color:rgba(54,217,232,.32);animation:nav-lock .85s ease-out both}
+@keyframes nav-orbit{0%{opacity:0;transform:scale(.72) rotate(-18deg)}35%{opacity:.8}100%{opacity:0;transform:scale(1.16) rotate(12deg)}}
+@keyframes nav-lock{0%{opacity:0;transform:scale(1.35)}35%{opacity:.75}100%{opacity:0;transform:scale(.86)}}
+.breadcrumb button{transition:color .2s ease,text-shadow .2s ease}
+.breadcrumb button:hover{color:#e6fcff;text-shadow:0 0 12px #36d9e880}
+.transition-toast{min-width:170px;text-align:center;letter-spacing:.2px;box-shadow:0 8px 36px #0008}
+@media(prefers-reduced-motion:reduce){#globeViz.navigation-flight,#globeViz.navigation-arrival{filter:none}#globeViz.navigation-flight:after,#globeViz.navigation-arrival:after{animation:none;display:none}}
