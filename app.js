@@ -2,6 +2,7 @@
   "use strict";
 
   const $ = (id) => document.getElementById(id);
+  const escapeHtml = (value) => String(value ?? "").replace(/[&<>"\']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","\'":"&#39;"}[char]));
   const state = { countries: [], selectedCountry: null, selectedCity: null, selectedCamera: null, cameras: [], globe: null, polygons: [], audio: false, favorites: [], commandHistory: [], autocompleteIndex: 0, cameraFilter: "all", cameraQuery: "", editingCameraId: null, navigationSequence: 0, hoveredCameraId: null };
   try {
     const saved = JSON.parse(localStorage.getItem("worldview:favorites") || "[]");
@@ -486,8 +487,8 @@
       .onPolygonClick(feature => selectCountry(feature))
       .pointsData(state.cameras).pointLat(d=>d.lat).pointLng(d=>d.lng)
       .pointColor(d=>state.selectedCamera?.id===d.id?"#fff2a6":d.online?"#ff536b":"#48c7d8")
-      .pointAltitude(d=>state.selectedCamera?.id===d.id?.035:d.online?.019:.012)
-      .pointRadius(d=>state.selectedCamera?.id===d.id?.34:d.online?.24:.19)
+      .pointAltitude(d=>state.selectedCamera?.id===d.id ? .035 : d.online ? .019 : .012)
+      .pointRadius(d=>state.selectedCamera?.id===d.id ? .34 : d.online ? .24 : .19)
       .pointResolution(12)
       .pointLabel(d=>'<div class="globe-marker-tooltip"><strong>'+escapeHtml(d.name)+'</strong><span>'+escapeHtml(d.id)+' · '+escapeHtml(d.city)+'</span><small>'+(d.online?'نمونه فعال':'نقطه ثبت‌شده / آفلاین')+'</small></div>')
       .ringsData([]).ringLat(d=>d.lat).ringLng(d=>d.lng)
