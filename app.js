@@ -2,7 +2,11 @@
   "use strict";
 
   const $ = (id) => document.getElementById(id);
-  const state = { countries: [], selectedCountry: null, selectedCity: null, selectedCamera: null, cameras: [], globe: null, polygons: [], audio: false };
+  const state = { countries: [], selectedCountry: null, selectedCity: null, selectedCamera: null, cameras: [], globe: null, polygons: [], audio: false, favorites: [], commandHistory: [], autocompleteIndex: 0 };
+  try {
+    const saved = JSON.parse(localStorage.getItem("worldview:favorites") || "[]");
+    state.favorites = Array.isArray(saved) ? saved.filter(id => typeof id === "string") : [];
+  } catch { state.favorites = []; }
   const cities = [
     { name:"تهران", country:"Iran", lat:35.6892, lng:51.3890, population:"9.1M" },
     { name:"اصفهان", country:"Iran", lat:32.6546, lng:51.6680, population:"2.2M" },
@@ -111,6 +115,15 @@
       list.appendChild(row);
     });
   };
+  const isFavorite = (camera) => state.favorites.includes(camera.id);
+  const toggleFavorite = (camera) => {
+    state.favorites = isFavorite(camera) ? state.favorites.filter(id => id !== camera.id) : [...state.favorites, camera.id];
+    try { localStorage.setItem("worldview:favorites", JSON.stringify(state.favorites)); }
+    catch (error) { log("FAVORITES STORAGE UNAVAILABLE: " + error.message, "error"); }
+    renderCameras();
+    if (!$("multiviewOverlay").classList.contains("hidden")) renderMultiView();
+    log((isFavorite(camera) ? "ADDED TO" : "REMOVED FROM") + " FAVORITES: " + camera.id, "success");
+  };
   const renderCameras = () => {
     const activeCity = state.selectedCity?.name;
     const relevant = activeCity ? state.cameras.filter(c => c.city === activeCity) : state.selectedCountry ? state.cameras.filter(c => cities.some(city => city.country === state.selectedCountry.properties.name && city.name === c.city)) : state.cameras;
@@ -121,10 +134,20 @@
     list.innerHTML = "";
     relevant.forEach(camera => {
       const row = document.createElement("button");
+      const wrap = document.createElement("div");
+      wrap.className = "camera-row-wrap";
       row.className = "camera-row" + (state.selectedCamera?.id === camera.id ? " active" : "");
       row.innerHTML = '<span class="camera-thumb">⌖</span><span class="camera-copy"><strong>'+camera.name+'</strong><small>'+camera.id+' / '+camera.city+'</small></span><i class="camera-state '+(camera.online?"":"offline")+'"></i>';
       row.addEventListener("click", () => selectCamera(camera));
-      list.appendChild(row);
+      const favorite = document.createElement("button");
+      favorite.className = "favorite-toggle" + (isFavorite(camera) ? " active" : "");
+      favorite.type = "button";
+      favorite.title = isFavorite(camera) ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها";
+      favorite.setAttribute("aria-label", favorite.title);
+      favorite.textContent = isFavorite(camera) ? "★" : "☆";
+      favorite.addEventListener("click", (event) => { event.stopPropagation(); toggleFavorite(camera); });
+      wrap.append(row, favorite);
+      list.appendChild(wrap);
     });
     if (!relevant.length) list.innerHTML = '<div class="loading-row">در این محدوده دوربین نمونه‌ای ثبت نشده است.</div>';
     state.globe?.pointsData(state.cameras).pointColor(d=>d.online?"#ff465d":"#72818b").pointAltitude(.012).pointRadius(.19).pointLabel(d=>d.id+" · "+d.name);
@@ -185,12 +208,55 @@
     if (country) { selectCountry(country); return; }
     state.selectedCountry ? renderCities(value.trim()) : renderCountries(value.trim());
   };
+  const renderMultiView = () => {
+    const grid = $("multiviewGrid");
+    grid.innerHTML = "";
+    const selected = state.cameras.filter(camera => state.favorites.includes(camera.id));
+    $("multiviewCount").textContent = selected.length + " / 8";
+    if (!selected.length) {
+      const empty = document.createElement("div");
+      empty.className = "multiview-empty";
+      empty.textContent = "هنوز دوربینی به علاقه‌مندی‌ها اضافه نشده است. از ستاره کنار دوربین‌ها استفاده کنید.";
+      grid.appendChild(empty);
+      return;
+    }
+    selected.forEach(camera => {
+      const card = document.createElement("article");
+      card.className = "multiview-card";
+      const screen = document.createElement("div");
+      screen.className = "multiview-screen";
+      const stateLabel = document.createElement("span");
+      stateLabel.className = "multiview-demo-label";
+      stateLabel.textContent = "DEMO PREVIEW";
+      const name = document.createElement("strong");
+      name.textContent = camera.name;
+      const meta = document.createElement("small");
+      meta.textContent = camera.id + " / " + camera.city;
+      const open = document.createElement("button");
+      open.type = "button";
+      open.textContent = "تمرکز روی دوربین";
+      open.addEventListener("click", () => { toggleMultiView(false); selectCamera(camera); });
+      screen.appendChild(stateLabel);
+      card.append(screen, name, meta, open);
+      grid.appendChild(card);
+    });
+  };
+  const toggleMultiView = (force) => {
+    const overlay = $("multiviewOverlay");
+    const show = typeof force === "boolean" ? force : overlay.classList.contains("hidden");
+    overlay.classList.toggle("hidden", !show);
+    overlay.setAttribute("aria-hidden", String(!show));
+    if (show) renderMultiView();
+  };
   const commands = {
-    HELP: () => ["AVAILABLE COMMANDS:","HELP                 show this help","COUNTRIES            list loaded countries","CITIES               list cities in selected country","GO <country>         fly to a country","CITY <city>          zoom to a sample city","CAMERAS              list camera demo points","CAM <camera-id>      focus a camera point","HOME                 reset globe to world view","STATUS               show current selection"],
+    HELP: () => ["AVAILABLE COMMANDS:","HELP                 show this help","COUNTRIES            list loaded countries","CITIES               list cities in selected country","GO <country>         fly to a country","CITY <city>          zoom to a sample city","CAMERAS              list camera demo points","CAM <camera-id>      focus a camera point","FAV <camera-id>      toggle camera favorite","FAVORITES            list favorite cameras","MULTIVIEW            open favorite camera grid","CLOSEVIEW            close multi-view","HOME                 reset globe to world view","STATUS               show current selection"],
     COUNTRIES: () => state.countries.slice(0,30).map(f=>f.properties.name).concat(state.countries.length>30?["... "+(state.countries.length-30)+" more"]:[]),
     CITIES: () => state.selectedCountry ? cities.filter(c=>c.country===state.selectedCountry.properties.name).map(c=>c.name+" / "+c.population) : ["Select a country first: GO Iran"],
     CAMERAS: () => state.cameras.map(c=>c.id+" | "+c.name+" | "+c.city+" | "+(c.online?"ONLINE":"OFFLINE")),
-    STATUS: () => ["VIEW: "+(state.selectedCamera?.id || state.selectedCity?.name || state.selectedCountry?.properties.name || "GLOBAL"),"COUNTRIES LOADED: "+state.countries.length,"CAMERAS: "+state.cameras.length+" REGISTERED"],
+    STATUS: () => ["VIEW: "+(state.selectedCamera?.id || state.selectedCity?.name || state.selectedCountry?.properties.name || "GLOBAL"),"COUNTRIES LOADED: "+state.countries.length,"CAMERAS: "+state.cameras.length+" REGISTERED","FAVORITES: "+state.favorites.length],
+    FAVORITES: () => state.cameras.filter(camera => isFavorite(camera)).map(camera => camera.id+" | "+camera.name+" | "+camera.city).concat(state.favorites.length ? [] : ["No favorites yet. Use FAV <camera-id> or the star beside a camera."]),
+    MULTIVIEW: () => { toggleMultiView(true); return ["Multi-view opened."]; },
+    CLOSEVIEW: () => { toggleMultiView(false); return ["Multi-view closed."]; },
     HOME: () => { resetWorld(); return ["Returned to global view."]; }
   };
   const runCommand = (raw) => {
@@ -209,9 +275,10 @@
       else log("City not found in demo city index.","error");
       return;
     }
-    if (cmd==="CAM") {
+    if (cmd==="CAM" || cmd==="FAV") {
       const camera=state.cameras.find(c=>c.id.toLowerCase()===arg.toLowerCase());
-      if(camera) selectCamera(camera); else log("Camera ID not found. Try CAMERAS.","error");
+      if (!camera) { log("Camera ID not found. Try CAMERAS.", "error"); return; }
+      if (cmd==="CAM") selectCamera(camera); else toggleFavorite(camera);
       return;
     }
     log("Unknown command: "+cmd+". Type HELP for available commands.","error");
@@ -247,7 +314,35 @@
     renderCountries(); renderCameras();
     log("MAP DATA READY: "+state.countries.length+" COUNTRIES","success");
   };
-  $("terminalForm").addEventListener("submit",event=>{event.preventDefault();runCommand($("terminalInput").value);$("terminalInput").value="";});
+  $("terminalForm").addEventListener("submit",event=>{
+    event.preventDefault();
+    const value=$("terminalInput").value;
+    if (value.trim()) state.commandHistory.push(value);
+    runCommand(value);
+    $("terminalInput").value="";
+    state.autocompleteIndex=0;
+  });
+  $("terminalInput").addEventListener("keydown",event=>{
+    if (event.key!=="Tab") return;
+    event.preventDefault();
+    const input=$("terminalInput");
+    const parts=input.value.trimStart().split(/\\s+/);
+    const command=(parts[0]||"").toUpperCase();
+    const prefix=parts.slice(1).join(" ").toLowerCase();
+    let options=[];
+    if (parts.length<=1) options=["HELP","COUNTRIES","CITIES","GO","CITY","CAMERAS","CAM","FAV","FAVORITES","MULTIVIEW","CLOSEVIEW","STATUS","HOME"];
+    else if (command==="CAM" || command==="FAV") options=state.cameras.map(camera=>camera.id);
+    else if (command==="CITY") options=cities.map(city=>city.name);
+    else if (command==="GO") options=state.countries.map(country=>country.properties.name);
+    const matches=options.filter(option=>option.toLowerCase().startsWith(prefix));
+    if (!matches.length) return;
+    const next=matches[state.autocompleteIndex % matches.length];
+    state.autocompleteIndex++;
+    input.value=parts.length<=1?next:parts[0]+" "+next;
+  });
+  $("multiviewBtn").addEventListener("click",()=>toggleMultiView());
+  $("closeMultiview").addEventListener("click",()=>toggleMultiView(false));
+  $("multiviewOverlay").addEventListener("click",event=>{if(event.target.id==="multiviewOverlay")toggleMultiView(false);});
   $("clearTerminal").addEventListener("click",()=>$("terminalOutput").innerHTML="");
   $("terminalToggle").addEventListener("click",()=>$("terminalDock").classList.toggle("collapsed"));
   $("locationSearch").addEventListener("input",event=>searchLocation(event.target.value));
