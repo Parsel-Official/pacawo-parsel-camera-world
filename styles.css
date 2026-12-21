@@ -125,3 +125,5 @@
 .camera-geo-filters select:focus{border-color:#48c7d8;box-shadow:0 0 0 2px #48c7d81c}
 .camera-geo-filters select:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:420px){.camera-geo-filters{grid-template-columns:1fr}}
+
+.camera-scope-summary{margin:7px 0 5px;padding:6px 8px;border-right:2px solid #3a9ba8;background:linear-gradient(90deg,#0b1b25,#0b1b2500);color:#8eb3bd;font-size:9px;line-height:1.6}

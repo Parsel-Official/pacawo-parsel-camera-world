@@ -207,6 +207,11 @@
     $("cameraTotal").textContent = String(state.cameras.length).padStart(2,"0");
     $("cameraOnline").textContent = String(state.cameras.filter(c=>c.online).length).padStart(2,"0");
     $("cameraCount").textContent = String(relevant.length).padStart(2,"0");
+    const coveredCities = new Set(relevant.map(camera => camera.city).filter(Boolean));
+    const coveredCountries = new Set(relevant.map(camera => cameraCountry(camera)).filter(Boolean));
+    $("cameraScopeSummary").textContent = relevant.length
+      ? relevant.length + " موقعیت ثبت‌شده · " + coveredCities.size + " شهر · " + coveredCountries.size + " کشور"
+      : "در این محدوده موقعیتی ثبت نشده است";
     const filtered = relevant.filter(camera => {
       const matchesFilter = state.cameraFilter === "online" ? camera.online : state.cameraFilter === "favorites" ? isFavorite(camera) : true;
       const q = state.cameraQuery.trim().toLocaleLowerCase();
@@ -246,13 +251,13 @@
     }
     if (state.globe) {
       state.globe
-        .pointsData(state.cameras)
+        .pointsData(relevant)
         .pointColor(d => state.selectedCamera?.id === d.id ? "#fff2a6" : d.online ? "#ff536b" : "#48c7d8")
         .pointAltitude(d => state.selectedCamera?.id === d.id ? .035 : d.online ? .019 : .012)
         .pointRadius(d => state.selectedCamera?.id === d.id ? .34 : d.online ? .24 : .19)
         .pointResolution(12)
         .pointLabel(d => '<div class="globe-marker-tooltip"><strong>'+escapeHtml(d.name)+'</strong><span>'+escapeHtml(d.id)+' · '+escapeHtml(d.city)+'</span><small>'+(d.online?'نمونه فعال':'نقطه ثبت‌شده / آفلاین')+'</small></div>')
-        .ringsData(state.selectedCamera ? [state.selectedCamera] : [])
+        .ringsData(state.selectedCamera && relevant.some(camera => camera.id === state.selectedCamera.id) ? [state.selectedCamera] : [])
         .ringLat(d => d.lat).ringLng(d => d.lng)
         .ringColor(() => t => 'rgba(80,220,235,'+(1-t)+')')
         .ringMaxRadius(2.4).ringPropagationSpeed(1.8).ringRepeatPeriod(1050);
@@ -601,8 +606,8 @@
   });
   $("clearCameraSelection").addEventListener("click",clearCameraSelection);
   $("cameraSearch").addEventListener("input",event=>{state.cameraQuery=event.target.value;renderCameras();});
-  $("cameraCountryFilter").addEventListener("change",event=>{state.geoCountryFilter=event.target.value;state.geoCityFilter="";renderCameras();});
-  $("cameraCityFilter").addEventListener("change",event=>{state.geoCityFilter=event.target.value;renderCameras();});
+  $("cameraCountryFilter").addEventListener("change",event=>{state.geoCountryFilter=event.target.value;state.geoCityFilter="";clearCameraSelection();});
+  $("cameraCityFilter").addEventListener("change",event=>{state.geoCityFilter=event.target.value;clearCameraSelection();});
   $("openCameraManager").addEventListener("click", openCameraManager);
   $("closeCameraManager").addEventListener("click", closeCameraManager);
   $("cameraManagerOverlay").addEventListener("click",event=>{if(event.target.id==="cameraManagerOverlay")closeCameraManager();});

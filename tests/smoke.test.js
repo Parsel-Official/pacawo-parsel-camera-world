@@ -91,3 +91,11 @@ assert.ok(app.includes('camera.city === state.geoCityFilter'), "City filtering i
 assert.ok(app.includes('$("cameraCountryFilter").addEventListener("change"'), "Country filter change handler is missing");
 assert.ok(app.includes('$("cameraCityFilter").addEventListener("change"'), "City filter change handler is missing");
 assert.ok(css.includes(".camera-geo-filters"), "Geographic filter styling is missing");
+
+assert.ok(html.includes('id="cameraScopeSummary"'), "Geographic coverage summary is missing");
+assert.ok(app.includes('new Set(relevant.map(camera => camera.city)'), "Distinct city coverage count is missing");
+assert.ok(app.includes('new Set(relevant.map(camera => cameraCountry(camera))'), "Distinct country coverage count is missing");
+assert.ok(app.includes(".pointsData(relevant)"), "Geographic filtering must also scope map markers");
+assert.ok(app.includes("relevant.some(camera => camera.id === state.selectedCamera.id)"), "Selected pulse ring must be limited to visible geographic results");
+assert.ok(app.includes('clearCameraSelection();});'), "Changing geographic filters must clear stale point selection");
+assert.ok(css.includes(".camera-scope-summary"), "Geographic coverage summary styling is missing");
