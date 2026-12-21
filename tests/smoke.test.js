@@ -33,6 +33,9 @@ assert.ok(!app.includes("cdn.jsdelivr.net/npm/world-atlas"), "Country geometry m
 assert.ok(app.includes("topojson.feature"), "TopoJSON conversion is not configured");
 assert.ok(app.includes("worldview:favorites"), "Favorite persistence is missing");
 assert.ok(app.includes("autocompleteIndex"), "Terminal autocomplete is missing");
+assert.ok((app.match(/population:/g) || []).length >= 50, "Global city index must include at least 50 curated locations");
+assert.ok(app.includes('name:"پکن", country:"China"') && app.includes('name:"بوئنوس آیرس", country:"Argentina"'), "Global city index is missing representative Asia and South America locations");
+assert.ok(app.includes('population === "—" ? " · موقعیت شهری" : " · جمعیت "'), "Cities without verified population metadata must not display invented population values");
 assert.ok(app.includes('data-camera-filter'), "Camera filters are missing");
 assert.ok(app.includes("cameraQuery"), "Camera search state is missing");
 assert.ok(app.includes("worldview:user-cameras"), "Local camera persistence is missing");
