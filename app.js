@@ -523,7 +523,7 @@
     log("WV:// "+raw);
     if (commands[cmd]) { commands[cmd]().forEach(line=>log(line,"success")); return; }
     if (cmd==="FILTER") {
-      const filterParts = arg.trim().split(/\\s+/);
+      const filterParts = arg.trim().split(/\s+/);
       const filterType = (filterParts.shift() || "").toUpperCase();
       const filterValue = filterParts.join(" ").trim();
       if (filterType==="RESET") {
