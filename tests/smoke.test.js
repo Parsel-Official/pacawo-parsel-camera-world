@@ -79,6 +79,11 @@ assert.ok(app.includes("بدون استریم"), "Inspector must clearly disclos
 assert.ok(css.includes(".point-inspector-details"), "Expanded point inspector styling is missing");
 
 assert.ok(html.includes("نمونه فعال (بدون استریم)") && html.includes("نقطه انتخاب‌شده"), "Map legend must distinguish demo and selected markers");
+assert.ok(html.includes("PACA<span>WO</span>"), "Pacawo product branding must be visible in the application header");
+assert.ok(html.includes('id="transitionToast" role="status" aria-live="polite"'), "Navigation notifications must be announced to assistive technology");
+assert.ok(html.includes('id="cameraPreview" aria-live="polite"'), "Camera inspector updates must be announced to assistive technology");
+assert.ok(app.includes('log("PACAWO:// "+raw)'), "Terminal prompt must use Pacawo product identity");
+assert.ok(app.includes('if(!$("multiviewOverlay").classList.contains("hidden"))toggleMultiView(false);'), "Escape must dismiss the multi-view overlay");
 assert.ok(html.includes('id="previewStatus"'), "Preview must expose an explicit no-live-feed state");
 assert.ok(app.includes('$("previewStatus").textContent = "NO LIVE FEED"'), "Selected and cleared camera previews must not imply live video");
 assert.ok(css.includes(".preview-status"), "Non-live preview status styling is missing");
