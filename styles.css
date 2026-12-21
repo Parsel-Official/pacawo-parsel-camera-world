@@ -117,3 +117,11 @@
 /* Explicit map-state semantics and non-live preview status */
 .globe-legend .legend-dot.selected{background:#fff0a5;box-shadow:0 0 8px #fff0a5}
 .preview-status{flex:0 0 auto;padding:4px 6px;border:1px solid #65552c;background:#211d12;color:#e8cf80;font:7px var(--mono);letter-spacing:.4px}
+
+/* Geographic camera filters */
+.camera-geo-filters{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
+.camera-geo-filters label{display:grid;gap:4px;min-width:0;color:#7895a3;font-size:9px}
+.camera-geo-filters select{width:100%;min-width:0;height:31px;padding:0 8px;border:1px solid #244653;border-radius:2px;background:#091722;color:#c8e3e8;font:10px var(--fa);outline:none}
+.camera-geo-filters select:focus{border-color:#48c7d8;box-shadow:0 0 0 2px #48c7d81c}
+.camera-geo-filters select:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:420px){.camera-geo-filters{grid-template-columns:1fr}}

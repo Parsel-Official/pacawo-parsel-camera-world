@@ -3,7 +3,7 @@
 
   const $ = (id) => document.getElementById(id);
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>"\']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","\'":"&#39;"}[char]));
-  const state = { countries: [], selectedCountry: null, selectedCity: null, selectedCamera: null, cameras: [], globe: null, polygons: [], audio: false, favorites: [], commandHistory: [], autocompleteIndex: 0, cameraFilter: "all", cameraQuery: "", editingCameraId: null, navigationSequence: 0, hoveredCameraId: null };
+  const state = { countries: [], selectedCountry: null, selectedCity: null, selectedCamera: null, cameras: [], globe: null, polygons: [], audio: false, favorites: [], commandHistory: [], autocompleteIndex: 0, cameraFilter: "all", cameraQuery: "", geoCountryFilter: "", geoCityFilter: "", editingCameraId: null, navigationSequence: 0, hoveredCameraId: null };
   try {
     const saved = JSON.parse(localStorage.getItem("worldview:favorites") || "[]");
     state.favorites = Array.isArray(saved) ? saved.filter(id => typeof id === "string") : [];
@@ -159,9 +159,51 @@
     if (!$("multiviewOverlay").classList.contains("hidden")) renderMultiView();
     log((isFavorite(camera) ? "ADDED TO" : "REMOVED FROM") + " FAVORITES: " + camera.id, "success");
   };
+  const cameraCountry = (camera) => cities.find(city => city.name === camera.city)?.country || "";
+  const renderGeoFilters = () => {
+    const countrySelect = $("cameraCountryFilter");
+    const citySelect = $("cameraCityFilter");
+    const countries = [...new Set(cities.map(city => city.country))].sort((a,b)=>displayCountry(a).localeCompare(displayCountry(b),"fa"));
+    const countryValue = state.geoCountryFilter;
+    countrySelect.replaceChildren();
+    const allCountries = document.createElement("option");
+    allCountries.value = "";
+    allCountries.textContent = "همه کشورها";
+    countrySelect.appendChild(allCountries);
+    countries.forEach(country => {
+      const option = document.createElement("option");
+      option.value = country;
+      option.textContent = displayCountry(country);
+      countrySelect.appendChild(option);
+    });
+    if (countryValue && countries.includes(countryValue)) countrySelect.value = countryValue;
+    else { state.geoCountryFilter = ""; countrySelect.value = ""; }
+    const availableCities = [...new Set(state.cameras.filter(camera => !state.geoCountryFilter || cameraCountry(camera) === state.geoCountryFilter).map(camera => camera.city))].sort((a,b)=>a.localeCompare(b,"fa"));
+    citySelect.replaceChildren();
+    const allCities = document.createElement("option");
+    allCities.value = "";
+    allCities.textContent = "همه شهرها";
+    citySelect.appendChild(allCities);
+    availableCities.forEach(city => {
+      const option = document.createElement("option");
+      option.value = city;
+      option.textContent = city;
+      citySelect.appendChild(option);
+    });
+    if (availableCities.includes(state.geoCityFilter)) citySelect.value = state.geoCityFilter;
+    else { state.geoCityFilter = ""; citySelect.value = ""; }
+    countrySelect.disabled = !countries.length;
+    citySelect.disabled = !availableCities.length;
+  };
   const renderCameras = () => {
     const activeCity = state.selectedCity?.name;
-    const relevant = activeCity ? state.cameras.filter(c => c.city === activeCity) : state.selectedCountry ? state.cameras.filter(c => cities.some(city => city.country === state.selectedCountry.properties.name && city.name === c.city)) : state.cameras;
+    const mapScoped = activeCity ? state.cameras.filter(c => c.city === activeCity) : state.selectedCountry ? state.cameras.filter(c => cities.some(city => city.country === state.selectedCountry.properties.name && city.name === c.city)) : state.cameras;
+    renderGeoFilters();
+    const relevant = mapScoped.filter(camera => {
+      const countryMatch = !state.geoCountryFilter || cameraCountry(camera) === state.geoCountryFilter;
+      const cityMatch = !state.geoCityFilter || camera.city === state.geoCityFilter;
+      return countryMatch && cityMatch;
+    });
     $("cameraTotal").textContent = String(state.cameras.length).padStart(2,"0");
     $("cameraOnline").textContent = String(state.cameras.filter(c=>c.online).length).padStart(2,"0");
     $("cameraCount").textContent = String(relevant.length).padStart(2,"0");
@@ -554,6 +596,8 @@
   });
   $("clearCameraSelection").addEventListener("click",clearCameraSelection);
   $("cameraSearch").addEventListener("input",event=>{state.cameraQuery=event.target.value;renderCameras();});
+  $("cameraCountryFilter").addEventListener("change",event=>{state.geoCountryFilter=event.target.value;state.geoCityFilter="";renderCameras();});
+  $("cameraCityFilter").addEventListener("change",event=>{state.geoCityFilter=event.target.value;renderCameras();});
   $("openCameraManager").addEventListener("click", openCameraManager);
   $("closeCameraManager").addEventListener("click", closeCameraManager);
   $("cameraManagerOverlay").addEventListener("click",event=>{if(event.target.id==="cameraManagerOverlay")closeCameraManager();});

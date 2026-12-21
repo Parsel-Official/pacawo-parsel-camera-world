@@ -82,3 +82,12 @@ assert.ok(html.includes("نمونه فعال (بدون استریم)") && html.i
 assert.ok(html.includes('id="previewStatus"'), "Preview must expose an explicit no-live-feed state");
 assert.ok(app.includes('$("previewStatus").textContent = "NO LIVE FEED"'), "Selected and cleared camera previews must not imply live video");
 assert.ok(css.includes(".preview-status"), "Non-live preview status styling is missing");
+
+assert.ok(html.includes('id="cameraCountryFilter"') && html.includes('id="cameraCityFilter"'), "Geographic camera filters are missing");
+assert.ok(app.includes("geoCountryFilter") && app.includes("geoCityFilter"), "Geographic filter state is missing");
+assert.ok(app.includes("const renderGeoFilters = () =>"), "Dynamic geographic filter options are missing");
+assert.ok(app.includes('cameraCountry(camera) === state.geoCountryFilter'), "Country filtering is not applied to camera results");
+assert.ok(app.includes('camera.city === state.geoCityFilter'), "City filtering is not applied to camera results");
+assert.ok(app.includes('$("cameraCountryFilter").addEventListener("change"'), "Country filter change handler is missing");
+assert.ok(app.includes('$("cameraCityFilter").addEventListener("change"'), "City filter change handler is missing");
+assert.ok(css.includes(".camera-geo-filters"), "Geographic filter styling is missing");
