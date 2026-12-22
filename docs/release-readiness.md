@@ -17,7 +17,7 @@ These packages were freshly rebuilt from the current `develop` source. Their Win
 
 - Root `npm run check`: passed (application smoke tests and Electron packaging/IPC assertions).
 - Fresh Windows x64 Installer and Portable builds completed after the CSV import and dependency-security milestones; `tests/windows-package-smoke.ps1` verified both executable packages and all 7 required ASAR assets.
-- Backend `npm run check`: passed (16 unit tests).
+- Backend `npm run check`: passed (22 unit and production-configuration tests).
 - Backend `npm run test:integration`: passed (PostgreSQL-backed organization isolation, hierarchy, status, and permission checks).
 - Migrations 001-005 and the idempotent geography seed completed successfully. Migration 005 enforces organization-scoped case-insensitive source-reference uniqueness. PostgreSQL contains 174 countries/territories, 193 cities, and 8 named places; no camera records were seeded.
 - PostgreSQL restart test passed: the named volume retained all geography records and the API readiness endpoint returned HTTP 200 after the database restarted.
@@ -33,7 +33,7 @@ These packages were freshly rebuilt from the current `develop` source. Their Win
 
 1. **Code signing:** no Windows signing certificate is configured. Installer, uninstaller, and Portable are unsigned. Treat these as test/review builds, not a fully trusted public release.
 2. **Application icon and package metadata:** electron-builder still reports the default Electron icon and missing package author metadata.
-3. **Backend deployment:** the local Fastify/PostgreSQL stack has persistent reference geography, organization-scoped inventory CRUD and atomic bulk import, source-reference uniqueness, audit persistence, bearer-token authentication, role checks, coordinate-level permission filtering, rate limiting, and passing unit/integration tests. It remains a development-only loopback service, not a production deployment. Production identity/token lifecycle, managed backups/restore, monitoring, TLS hosting, and an approved hosting target remain outstanding.
+3. **Backend deployment:** the local Fastify/PostgreSQL stack has persistent reference geography, organization-scoped inventory CRUD and atomic bulk import, source-reference uniqueness, audit persistence, bearer-token authentication, role checks, coordinate-level permission filtering, rate limiting, and passing unit/integration tests. A production Dockerfile and single-host Compose profile are now built and smoke-tested locally, with private PostgreSQL networking, loopback API publishing, non-root/read-only API runtime, health checks, migrations, geography seed, and deployment documentation. It is not yet deployed to a public host. Production identity/token lifecycle, off-host backup/restore drills, monitoring, TLS endpoint, and an approved hosting target remain outstanding.
 4. **Desktop integration acceptance:** backend connection and inventory synchronization are confirmed by the desktop terminal output. Complete screenshot-based review of country/city/area navigation, city-scoped camera lists, and the zero-camera empty state at supported window sizes.
 5. **Camera feeds:** camera preview and multi-view remain simulated. No live camera stream is connected.
 6. **Data provenance:** no operational camera inventory is seeded. Any future camera records must come from authorized, verified sources; illustrative data must be labelled clearly.

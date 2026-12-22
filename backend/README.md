@@ -105,3 +105,7 @@ actor- and request-scoped before/after audit events. Creation does not automatic
 as verified. The API does not accept demo records through the managed-write route.
 
 The Electron main/preload bridge and permission-gated INVENTORY ADMIN panel expose these operations. The panel can download a blank CSV template and import up to 100 operator-supplied records after local validation and explicit confirmation; imports are atomic and fully audited. The API re-checks authorization on every write.
+
+## Production deployment profile
+
+A separate single-host Linux Docker Compose profile is provided in `compose.production.yaml`, with a non-root API image, private PostgreSQL network, loopback-only API publishing, health checks, persistent database volume, secret template, and deployment runbook at `../docs/production-deployment.md`. The profile has been built and smoke-tested locally, including migrations 001-005, the idempotent geography seed, and API liveness/readiness. This does not mean a public server, DNS/TLS endpoint, production identity system, or live camera streams have been provisioned.

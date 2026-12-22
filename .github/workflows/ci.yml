@@ -86,6 +86,11 @@ jobs:
       - name: Audit backend dependencies
         run: npm audit --prefix backend --audit-level=high
 
+      - name: Validate production Compose and build API image
+        run: |
+          docker compose --env-file backend/.env.production.example -f backend/compose.production.yaml config --quiet
+          docker build -t pacawo-api:ci -f backend/Dockerfile backend
+
   windows-build:
     if: github.event_name != 'pull_request'
     runs-on: windows-latest

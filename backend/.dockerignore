@@ -1,0 +1,8 @@
+node_modules
+.env
+.env.*
+.local-admin-token
+data/geonames-source
+tests
+*.log
+README.md

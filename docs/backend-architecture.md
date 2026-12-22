@@ -1,6 +1,6 @@
 # Pacawo Backend Architecture Decision Record
 
-Status: local implementation and persistence baseline verified; production deployment topology remains to be approved.
+Status: local implementation, persistence, and a single-host production deployment profile verified; public hosting and production identity remain outstanding.
 Date: 2026-12-22
 
 ## Decision
@@ -46,7 +46,7 @@ Do not put production secrets in the repository. The backend environment file is
 
 ## Release and deployment
 
-The API is not bundled into the Windows installer or portable executable. The desktop connects through Electron main/preload IPC; bearer tokens are encrypted with OS-backed safeStorage and API requests remain outside the renderer. The local reference geography is populated, while organization camera inventories remain empty until authorized metadata is entered. The local API and database bind only to loopback and are not a public deployment. Production requires private PostgreSQL networking, TLS, managed secrets, tested backups/restore, monitoring, a shared rate-limit store for multiple API instances, production token issuance/revocation workflows, and an approved hosting target.
+The API is not bundled into the Windows installer or portable executable. The desktop connects through Electron main/preload IPC; bearer tokens are encrypted with OS-backed safeStorage and API requests remain outside the renderer. The local reference geography is populated, while organization camera inventories remain empty until authorized metadata is entered. The local API and database bind only to loopback and are not a public deployment. A separate Docker Compose production profile now provides a private PostgreSQL network, loopback-published API, non-root read-only API container, health checks, migration/seed workflow, and deployment runbook. Public deployment still requires a selected host/domain/TLS endpoint, production token issuance/revocation, tested off-host backups and restore, monitoring, and a shared rate-limit store for multiple API instances.
 
 ## Explicit non-goals
 

@@ -18,7 +18,8 @@ function readConfig(env) {
     databaseUrl: env.DATABASE_URL,
     ssl: env.DATABASE_SSL === "true" ? { rejectUnauthorized: true } : false,
     poolMax,
-    logLevel: env.LOG_LEVEL ?? "info"
+    logLevel: env.LOG_LEVEL ?? "info",
+    trustProxy: env.TRUST_PROXY?.trim() || false
   };
 }
 
@@ -35,7 +36,7 @@ const pool = new Pool({
 
 let app;
 try {
-  app = await buildApp({ pool, logger: { level: config.logLevel } });
+  app = await buildApp({ pool, logger: { level: config.logLevel }, trustProxy: config.trustProxy });
   pool.on("error", (error) => app.log.error({ err: error }, "Unexpected PostgreSQL pool error"));
   await app.listen({ host: config.host, port: config.port });
 } catch (error) {

@@ -9,3 +9,4 @@ backend/data/geonames-source/
 *.log
 .DS_Store
 Thumbs.db
+!backend/.env.production.example

@@ -33,13 +33,13 @@ function errorReply(reply, statusCode, code, message, requestId) {
   return reply.code(statusCode).send({ error: { code, message, request_id: requestId } });
 }
 
-export async function buildApp({ pool, logger = true }) {
+export async function buildApp({ pool, logger = true, trustProxy = false }) {
   if (!pool) throw new Error("A PostgreSQL pool is required");
   const app = Fastify({
     logger,
     genReqId: () => randomUUID(),
     requestIdHeader: "x-request-id",
-    trustProxy: false,
+    trustProxy,
     bodyLimit: 1024 * 1024
   });
 
