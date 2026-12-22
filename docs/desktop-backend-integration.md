@@ -1,0 +1,38 @@
+# Desktop-to-Backend Integration
+
+## What changed
+
+The Electron desktop application now has a narrow backend bridge:
+
+- Renderer calls only four allow-listed methods exposed by preload.cjs.
+- main.cjs owns HTTP requests and bearer-token handling.
+- The token is encrypted with Electron safeStorage (Windows OS-backed secure storage) and stored under the application's user-data directory.
+- The raw token is never written to renderer storage, application logs, the installer, or the repository.
+- Remote API URLs must use HTTPS. Plain HTTP is accepted only for localhost development.
+- API redirects are rejected, requests have timeouts, and IPC requests are accepted only from the packaged local index.html frame.
+- Inventory synchronization follows Country -> City -> Area/Place -> Active Cameras, including cursor pagination.
+- Backend data replaces the local demo inventory as one source; demo records are not merged into organization inventory.
+- If the backend inventory is empty, the application shows an empty organization inventory instead of silently showing sample cameras.
+- If backend coordinates are not authorized, camera rows remain accessible but map markers and fly-to actions are omitted.
+- Local camera-point editing is disabled while backend inventory is active.
+
+## Connect the development desktop app
+
+1. Start PostgreSQL and the API using the instructions in backend/README.md.
+2. Start the desktop app with npm start.
+3. Select API / DEMO in the top-right toolbar.
+4. Enter http://127.0.0.1:4317.
+5. Paste the local development bearer token from the ignored file backend/.local-admin-token.
+6. The app validates the token, encrypts it with Windows secure storage, then synchronizes the inventory.
+7. The button changes to API CONNECTED. Click it to synchronize again.
+8. Shift-click the button and confirm to disconnect and restore local demo data.
+
+The token is rotated by npm run bootstrap:dev; if it is rotated, reconnect with the new token. Do not send the token in chat, commit it, or place it in .env files used by the renderer.
+
+## Current behavior and limitations
+
+The local development database is currently empty. A successful connection therefore returns zero countries, cities, areas, and cameras. This is expected and prevents the sample camera seed from being presented as verified organizational inventory.
+
+The current API provides read-only inventory routes. It does not yet provide organization administration, user login/SSO, camera create/update/delete APIs, audit-event storage, camera stream grants, or real video feeds. The desktop preview and multi-view remain explicitly simulated.
+
+The development token is a local bootstrap credential, not a production identity workflow. Before a public deployment, replace it with a production identity provider and managed token issuance/revocation, deploy the API behind TLS, configure monitoring/backups, and use a shared rate-limit store if multiple API instances are deployed.

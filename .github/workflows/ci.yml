@@ -44,6 +44,44 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+  backend-validation:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: pacawo
+          POSTGRES_PASSWORD: ci-pacawo-password
+          POSTGRES_DB: pacawo_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U pacawo -d pacawo_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://pacawo:ci-pacawo-password@127.0.0.1:5432/pacawo_test
+      DATABASE_SSL: "false"
+      NODE_ENV: test
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Install backend dependencies
+        run: npm ci --prefix backend
+      - name: Apply backend schema migrations
+        run: npm run migrate --prefix backend
+      - name: Run backend unit and PostgreSQL integration tests
+        run: npm run check --prefix backend
+      - name: Audit backend dependencies
+        run: npm audit --prefix backend --audit-level=high
+
   windows-build:
     if: github.event_name != 'pull_request'
     runs-on: windows-latest

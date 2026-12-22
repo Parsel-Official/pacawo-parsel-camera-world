@@ -40,11 +40,11 @@ assert.ok(app.includes('population === "—" ? " · موقعیت شهری" : " �
 assert.ok(app.includes('data-camera-filter'), "Camera filters are missing");
 assert.ok(app.includes("cameraQuery"), "Camera search state is missing");
 assert.ok(app.includes("showDensity: false"), "Density display state is missing");
-assert.ok(app.includes("hexBinPointsData(state.showDensity ? relevant : [])"), "H3 density bins must use only points in the active geographic scope");
+assert.ok(app.includes("hexBinPointsData(state.showDensity ? mappableCameras : [])") && app.includes("mappableCameras = relevant.filter(camera => Number.isFinite(camera.lat) && Number.isFinite(camera.lng))"), "H3 density bins must use only mappable points in the active geographic scope");
 assert.ok(app.includes(".hexBinResolution(5)") && app.includes(".hexBinPointWeight(()=>1)"), "Geographic density aggregation configuration is missing");
 assert.ok(app.includes(".hexAltitude(d=>Math.min(.008+d.sumWeight*.004,.04))"), "Density bins must scale with registered point count");
 assert.ok(app.includes(".onHexClick(hex=>"), "Density bins must support point selection");
-assert.ok(app.includes("تراکم داده‌های نمونه و محلی"), "Density tooltips must disclose that displayed density is sample/local metadata");
+assert.ok(app.includes("state.backendConnected?'تراکم موجودی سازمانی':'تراکم داده‌های نمونه و محلی'"), "Density tooltips must disclose whether the points come from backend inventory or local demo data");
 assert.ok(app.includes('button.setAttribute("aria-pressed",String(state.showDensity))'), "Density toggle state must be accessible");
 assert.ok(app.includes('row.setAttribute("aria-pressed",String(state.selectedCamera?.id === camera.id))'), "Camera list must expose selected state to assistive technology");
 assert.ok(css.includes(".density-toolbar") && css.includes(".camera-row[aria-pressed=\"true\"]"), "Density and selected camera styling is missing");
@@ -77,12 +77,12 @@ for (const asset of ["earth-night.jpg", "earth-topology.png"]) {
 assert.ok(app.includes("const flyTo = (target, duration, level)"), "Cinematic navigation controller is missing");
 assert.ok(app.includes("navigationSequence"), "Navigation race protection is missing");
 assert.ok(app.includes('flyTo({lat:center.lat,lng:center.lng,altitude:1.45},1900,"country")'), "Country fly-in is not using the navigation controller");
-assert.ok(app.includes('flyTo({lat:city.lat,lng:city.lng,altitude:.42},2050,"city")'), "City fly-in is not using the navigation controller");
+assert.ok(app.includes('if (Number.isFinite(city.lat) && Number.isFinite(city.lng)) flyTo({lat:city.lat,lng:city.lng,altitude:.42},2050,"city")'), "City fly-in must use verified coordinates from the active inventory");
 assert.ok(app.includes('flyTo({lat:camera.lat,lng:camera.lng,altitude:.16},1750,"camera")'), "Camera focus is not using the navigation controller");
 assert.ok(app.includes('btn.dataset.level === "city"'), "City breadcrumb navigation is missing");
 assert.ok(css.includes("@keyframes nav-orbit") && css.includes("@keyframes nav-lock"), "Navigation arrival animations are missing");
 
-assert.ok(app.includes(".ringsData(state.selectedCamera && relevant.some(camera => camera.id === state.selectedCamera.id) ? [state.selectedCamera] : [])"), "Selected camera pulse ring must be limited to visible geographic results");
+assert.ok(app.includes(".ringsData(state.selectedCamera && relevant.some(camera => camera.id === state.selectedCamera.id && Number.isFinite(camera.lat) && Number.isFinite(camera.lng)) ? [state.selectedCamera] : [])"), "Selected camera pulse ring must be limited to visible, geocoded results");
 assert.ok(app.includes(".ringPropagationSpeed(1.8)"), "Camera ring animation is missing");
 assert.ok(app.includes(".pointResolution(12)"), "High-resolution camera marker rendering is missing");
 assert.ok(app.includes("onPointHover"), "Interactive globe marker hover is missing");
@@ -119,9 +119,9 @@ assert.ok(css.includes(".camera-geo-filters"), "Geographic filter styling is mis
 assert.ok(html.includes('id="cameraScopeSummary"'), "Geographic coverage summary is missing");
 assert.ok(app.includes('new Set(relevant.map(camera => camera.city)'), "Distinct city coverage count is missing");
 assert.ok(app.includes('new Set(relevant.map(camera => cameraCountry(camera))'), "Distinct country coverage count is missing");
-assert.ok(app.includes(".pointsData(state.showDensity ? [] : relevant)"), "Geographic filtering must also scope individual map markers when density mode is disabled");
-assert.ok(app.includes(".hexBinPointsData(state.showDensity ? relevant : [])"), "Geographic filtering must also scope density bins");
-assert.ok(app.includes("relevant.some(camera => camera.id === state.selectedCamera.id)"), "Selected pulse ring must be limited to visible geographic results");
+assert.ok(app.includes(".pointsData(state.showDensity ? [] : mappableCameras)"), "Geographic filtering must also scope individual map markers when density mode is disabled");
+assert.ok(app.includes(".hexBinPointsData(state.showDensity ? mappableCameras : [])"), "Geographic filtering must also scope density bins");
+assert.ok(app.includes("relevant.some(camera => camera.id === state.selectedCamera.id && Number.isFinite(camera.lat) && Number.isFinite(camera.lng))"), "Selected pulse ring must be limited to visible, geocoded results");
 assert.ok(app.includes('$("cameraCountryFilter").addEventListener("change"') && app.includes("selectCountry(country);") && app.includes("selectCity(city);"), "Geographic filters must synchronize with map navigation");
 assert.ok(css.includes(".camera-scope-summary"), "Geographic coverage summary styling is missing");
 
@@ -131,3 +131,50 @@ assert.ok(app.includes('if (filterType==="COUNTRY" && filterValue)') && app.incl
 assert.ok(app.includes('state.geoCountryFilter = city.country; state.geoCityFilter = city.name;'), "Terminal city filter is missing");
 assert.ok(app.includes('state.geoCountryFilter = ""; state.geoCityFilter = "";'), "Terminal geographic filter reset is missing");
 assert.ok(app.includes('else if (command==="FILTER") options='), "FILTER command autocomplete is missing");
+const cityCatalog = app.match(/let cities = \[([\s\S]*?)\n  \];/);
+const canonicalCityCatalog = app.match(/const cityIdentity = \{([\s\S]*?)\n  \};/);
+assert.ok(cityCatalog && canonicalCityCatalog, "Canonical geographic catalog is missing");
+const displayCityCount = (cityCatalog[1].match(/\{ name:/g) || []).length;
+const canonicalCityCount = (canonicalCityCatalog[1].match(/\["[A-Z]{2}","[^"]+"\]/g) || []).length;
+assert.equal(canonicalCityCount, displayCityCount, "Every display city must have a canonical English identity");
+assert.ok(app.includes("cityById.set(city.id, city)"), "Stable city ID index is missing");
+assert.ok(app.includes("cityByCanonicalName.set(city.nameEn.toLowerCase(), city)"), "Canonical English city-name index is missing");
+assert.ok(app.includes("const resolveCity = value =>"), "City resolver must accept stable IDs and canonical/display names");
+assert.ok(app.includes("cityId:location?.id") && app.includes("countryId:location?.countryId"), "Sample cameras must carry canonical geographic foreign keys");
+assert.ok(app.includes("cityDisplayName:city,cityId,cityName,countryId"), "Managed cameras must persist canonical city/country data separately from display text");
+assert.ok(app.includes("savedCameras.filter(camera => camera && typeof camera.id === \"string\""), "Legacy local camera migration validation is missing");
+assert.ok(app.includes("const location = resolveCity(cityInput)"), "Managed camera form must normalize city input");
+assert.ok(app.includes("!location || !Number.isFinite(lat)"), "Managed camera form must reject unknown cities");
+assert.ok(app.includes("city.countryId = identity[0]"), "Country IDs must use stable ISO alpha-2 codes");
+assert.ok(app.includes("const findCity = value =>"), "Canonical city lookup helper is missing");
+assert.ok(app.includes("const city = findCity(filterValue)") && app.includes("const city = findCity(arg)"), "Terminal city commands must accept canonical names and stable IDs");
+assert.ok(app.includes('map(c=>c.nameEn+" / "+(state.backendConnected ? c.activeCount+" ACTIVE" : c.population))'), "Terminal city output must use canonical English names and backend active-camera counts");
+assert.ok(app.includes('(c.cityName || c.city)'), "Terminal camera output must prefer canonical English city names");
+assert.ok(app.includes("filtered.forEach(feature => {") && app.includes("const renderCountries = (query=\"\") =>"), "Country catalog must render the complete result set for in-panel scrolling");
+assert.ok(css.includes(".left-panel .country-list") && css.includes("overflow-y:auto") && css.includes("scrollbar-color:#315563"), "Country list must provide a visible vertical scrollbar");
+assert.ok(app.includes("backendDisplayNames?.en || name || \"Unknown\""), "Country labels must consistently use canonical English names");
+assert.ok(!app.includes("filtered.slice(0,90)"), "Country browsing must not silently cap the visible catalog");
+assert.ok(app.includes("c.nameEn.toLowerCase().includes(q)"), "City list search must support canonical English names");
+assert.ok(app.includes("const visibleCameras = filtered.slice(state.cameraPage * pageSize, (state.cameraPage + 1) * pageSize)"), "Camera list must use viewport-fitted pagination");
+assert.ok(app.includes("className = \"camera-pagination\"") && app.includes("state.cameraPage++; renderCameras()"), "Camera pagination controls are missing");
+assert.ok(app.includes("state.cameraPage=0;renderCameras()"), "Camera search must reset pagination");
+assert.ok(css.includes(".camera-pagination"), "Camera pagination styling is missing");
+assert.ok(app.includes("const city = findCity(q)"), "Location search must resolve canonical English city names");
+assert.ok(app.includes("command===\"CITY\") options=(state.backendConnected ? state.backendCities : cities).map(city=>city.nameEn)") && app.includes("parts[1]?.toUpperCase()===\"CITY\"?(state.backendConnected ? state.backendCities : cities).map(city=>city.nameEn)"), "Terminal autocomplete must suggest canonical English city names from the active source");
+const cameraRowRender = app.slice(app.indexOf("visibleCameras.forEach"), app.indexOf("if (!filtered.length)", app.indexOf("visibleCameras.forEach")));
+assert.ok(cameraRowRender.includes("name.textContent = camera.name"), "Camera names must be inserted as text, not parsed as HTML");
+assert.ok(cameraRowRender.includes("meta.textContent = camera.id + \" / \" + (camera.areaCategory ? camera.areaCategory.toUpperCase() + \" / \" : \"\") + (camera.areaName ? camera.areaName + \" / \" : \"\") + camera.city"), "Camera metadata must be inserted as text with its area/place category and name");
+assert.ok(!cameraRowRender.includes("row.innerHTML"), "Camera list must not interpolate user-controlled metadata into HTML");
+
+assert.ok(css.includes(".globe-stage{isolation:isolate;contain:paint;box-shadow:none"), "Globe visual effects must be clipped to the globe card");
+assert.ok(css.includes(".globe-vignette{clip-path:inset(0)"), "Globe vignette must not spill into adjacent panels");
+assert.ok(css.includes(".terminal-body{height:86px;max-height:86px;overflow-x:hidden;overflow-y:auto"), "Desktop terminal must have a larger scrollable output area");
+assert.ok(css.includes("scrollbar-gutter:stable"), "Scrollable lists must reserve scrollbar space to prevent layout shift");
+assert.ok(css.includes(".map-controls button{width:34px;height:34px}") && css.includes(".icon-btn{width:34px;height:34px}"), "Primary icon controls must meet the revised target size");
+
+const selectCountryBlock = app.slice(app.indexOf("const selectCountry"), app.indexOf("const selectCity"));
+assert.ok(selectCountryBlock.includes("renderCities()") && !selectCountryBlock.includes("renderCountries()"), "Selecting a country must reveal its cities instead of restoring the global country catalog");
+assert.ok(app.includes('localeCompare(displayCountry(b.properties.name), "en")'), "Country catalog must be sorted alphabetically by English display name");
+
+const resetWorldBlock = app.slice(app.indexOf("const resetWorld"), app.indexOf("const searchLocation"));
+assert.ok(resetWorldBlock.includes('$("locationSearch").value = ""'), "Reset view must clear the search query and restore the full country catalog");

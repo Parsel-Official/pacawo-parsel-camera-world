@@ -46,9 +46,19 @@ The GitHub Actions workflow also builds both Windows x64 packages and publishes 
 - Camera list search and filters for all, demo-online, and favorites.
 - Geographic country and city filters synchronized with globe navigation; visible map markers and the coverage summary update with the selected geographic scope.
 - Terminal geographic filtering with `FILTER COUNTRY <name>`, `FILTER CITY <name>`, and `FILTER RESET`.
-- Local camera-point manager with add, edit, delete, coordinate validation, and browser-profile persistence. These are metadata-only points, not live camera connections.
+- Local camera-point manager with add, edit, delete, coordinate validation, and browser-profile persistence. These are metadata-only points, not live camera connections; local editing is disabled while organization backend inventory is active.
+- Optional secured desktop-to-backend connection through Electron main/preload IPC, with encrypted token storage, hierarchical inventory synchronization, and explicit separation from local demo records.
 - Integrated command terminal with a small command interpreter.
 - Persian RTL layout, responsive styling, keyboard search shortcut (/), and fullscreen control.
+
+## Backend connection
+
+- Use the API / DEMO control in the top-right toolbar to connect or synchronize the organization inventory.
+- Local development accepts `http://127.0.0.1:4317`; non-local backend URLs must use HTTPS.
+- The bearer token is stored only in OS-backed encrypted storage by Electron main. It is not persisted by the renderer.
+- Click the control to refresh inventory. Shift-click and confirm to disconnect and restore local demo data.
+- The backend inventory is read-only in this integration phase. Camera previews remain simulated and do not open real streams.
+- Setup and troubleshooting: `docs/desktop-backend-integration.md`.
 
 ## Local camera point management
 
@@ -89,7 +99,7 @@ The GitHub Actions workflow also builds both Windows x64 packages and publishes 
 
 The Electron renderer runs with context isolation, Node integration disabled, and sandboxing enabled. The packaging toolchain is pinned to Electron 45.8.2 and electron-builder 27.0.0-alpha.18, with a node-gyp override to eliminate the high-severity tar advisory. CI runs an npm audit gate that fails on high or critical advisories. A restrictive Content Security Policy limits scripts, styles, fonts, images, and network requests to packaged local assets. Renderer navigation is restricted to the application document, and external HTTP(S) links are handed to the operating system browser. The desktop shell does not expose filesystem, shell, or operating-system controls to page scripts.
 
-Camera positions, online states, and preview content are illustrative local sample data. There is no live camera stream, backend, authentication, recording, or real camera connection.
+Camera positions, online states, and preview content are illustrative local sample data unless the desktop app is explicitly connected to a backend inventory. The desktop can now connect to the independent Fastify/PostgreSQL API through a narrow IPC bridge; remote API calls and bearer-token handling stay in Electron main, and the token is encrypted with Windows secure storage. See docs/desktop-backend-integration.md for setup. The local development database is currently empty, so a successful connection correctly displays an empty organization inventory rather than mixing in demo records. There is still no live camera stream, production identity integration, recording, or real camera connection.
 
 The Globe.gl, three-globe, and TopoJSON runtime libraries, World Atlas country-boundary dataset, Persian/monospace fonts, and both Earth textures are installed as pinned production dependencies and packaged with the desktop application. The Earth night and terrain bump textures load from `node_modules/three-globe/example/img/`; no runtime CDN is required for the globe renderer or its textures. npm registry access is needed only when installing/building dependencies, not when running an already-built application.
 
@@ -101,3 +111,7 @@ Active implementation branch: `develop`. Do not merge into `main` without explic
 ## Geographic density view
 
 Pacawo can switch between individual camera markers and an interactive H3 hex-bin density layer. The layer is calculated only from registered demo and user-defined location metadata in the active geographic scope; it does not represent real-world camera coverage. Clicking a hex bin focuses its nearest registered point.
+
+## Backend integration contract
+
+The v1 country, city, area/place, and camera API contract is documented in [`docs/camera-data-api-contract.md`](docs/camera-data-api-contract.md). The initial independent Fastify/PostgreSQL service, schema migration, organization-scoped read API, bearer-token authorization, and backend tests are under [`backend/`](backend/). Architecture and local setup decisions are documented in [`docs/backend-architecture.md`](docs/backend-architecture.md). The API is not deployed and the Electron desktop app is not connected to it yet; database migrations and live integration tests remain pending a running PostgreSQL instance.

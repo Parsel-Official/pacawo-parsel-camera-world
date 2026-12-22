@@ -141,3 +141,108 @@
 .globe-stage:has(.density-toolbar button.active) .globe-vignette{opacity:.72}
 @media(max-width:760px){.density-toolbar{top:48px;right:10px;gap:5px;padding:4px}.density-toolbar span{max-width:120px;overflow:hidden;text-overflow:ellipsis}.density-toolbar button{min-height:27px;padding:0 7px;font-size:9px}}
 @media(prefers-reduced-motion:reduce){.density-toolbar button,#globeViz{transition:none}}
+.camera-view-open{margin-right:auto;padding:0 8px;border:1px solid #367986;background:#102d38;color:#bff8fa;font:8px var(--mono);cursor:pointer}.camera-view-open:disabled{opacity:.35}.camera-view-overlay{position:fixed;z-index:100;inset:0;display:grid;place-items:center;padding:2vw;background:#01050aeb;backdrop-filter:blur(14px)}.camera-view-overlay.hidden{display:none}.camera-view-panel{width:min(1400px,100%);height:92vh;display:flex;flex-direction:column;padding:20px;background:#091722;border:1px solid #367887;overflow:hidden}.camera-view-panel header{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #31505b;padding-bottom:12px}.camera-view-panel header h2{font:20px var(--mono);margin:5px 0}.camera-view-panel header small,.camera-view-panel header span,.camera-view-panel footer{font:9px var(--mono);color:#7eb8c2}.camera-view-panel nav{display:flex;gap:6px;padding:12px 0}.camera-view-panel nav button{padding:8px 12px;background:#0b202b;border:1px solid #31515e;color:#bcecf1;font:9px var(--mono)}.camera-view-panel nav button.active{border-color:#43cbd8;background:#10303a}.camera-view-grid{flex:1;min-height:0;display:grid;gap:10px}.camera-view-grid.focus{grid-template-columns:1fr}.camera-view-grid.split-2{grid-template-columns:repeat(2,1fr)}.camera-view-grid.split-4{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr)}.camera-view-grid.split-9{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)}.camera-view-tile{min-height:0;display:flex;flex-direction:column;border:1px solid #31515e;background:#07121b;overflow:hidden}.camera-view-screen{position:relative;flex:1;display:grid;place-items:center;background:repeating-linear-gradient(0deg,#102d39 0 2px,#091722 3px 8px)}.camera-view-screen span{position:absolute;top:8px;left:8px;color:#e4cc83;font:8px var(--mono)}.camera-view-screen b{font:48px var(--mono);color:#62dce755}.camera-view-meta{display:flex;justify-content:space-between;gap:10px;padding:8px}.camera-view-meta small{font:8px var(--mono);color:#7794a2}.camera-view-panel footer{padding-top:10px}@media(max-width:700px){.camera-view-grid.split-2{grid-template-columns:1fr;grid-template-rows:repeat(2,1fr)}.camera-view-grid.split-9{grid-template-columns:repeat(2,1fr)}}
+.camera-preview-selected{animation:camera-preview-open .42s cubic-bezier(.2,.8,.2,1) both}.camera-preview-selected .preview-screen{animation:camera-preview-screen .55s ease-out both}@keyframes camera-preview-open{0%{opacity:.45;transform:translateY(8px) scale(.985);filter:brightness(1.8)}100%{opacity:1;transform:none;filter:none}}@keyframes camera-preview-screen{0%{clip-path:inset(50% 0 50% 0)}100%{clip-path:inset(0 0 0 0)}}
+/* Viewport-fitted command center: desktop no-page-scroll layout */
+@media(min-width:1101px){html,body{height:100%;min-height:0;overflow:hidden}.app-shell{height:100vh;min-height:0;overflow:hidden}.workspace{flex:1;min-height:0;grid-template-columns:minmax(225px,260px) minmax(0,1fr) minmax(285px,320px);grid-template-rows:minmax(0,1fr);overflow:hidden}.left-panel,.right-panel,.globe-stage{min-height:0;max-height:100%}.globe-stage{height:100%}.country-list,.camera-list{min-height:0;max-height:none;flex:1;overflow:auto}.terminal-dock{flex:0 0 auto;margin-bottom:6px}.terminal-body{height:66px;max-height:66px}.footer{flex:0 0 22px}.camera-preview{flex:0 0 auto}.right-panel .camera-list{max-height:clamp(70px,17vh,170px);flex:1 1 auto}.left-panel .country-list{max-height:none}.panel-heading{margin-bottom:10px}.selection-card{margin-bottom:10px}.metric-grid{margin-bottom:10px}}
+@media(min-width:1101px) and (max-height:820px){.topbar{height:58px}.workspace{padding:8px 0;gap:8px}.sidebar{padding:11px 10px}.panel-heading h2{font-size:12px}.search-wrap{height:32px}.breadcrumb{padding:8px 0}.selection-card{padding:8px}.metric{padding:8px}.camera-tools{gap:5px;margin-bottom:5px}.camera-tools input{height:27px}.camera-geo-filters select{height:27px}.camera-filter-row button{padding:4px 2px}.camera-preview{margin-top:7px;padding:6px}.preview-screen{height:74px}.point-inspector-details>div{padding:5px}.point-inspector-details{margin-top:5px}.terminal-header{height:32px}.terminal-body{height:48px;max-height:48px}.terminal-input-row{height:34px}}
+@media(max-width:1100px){html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}.app-shell{height:auto;min-height:100vh;overflow:visible}.workspace{min-height:0}.globe-stage{min-height:420px}}
+.camera-pagination{display:flex;flex-shrink:0;align-items:center;justify-content:center;gap:12px;flex:0 0 30px;margin-top:5px;border-top:1px solid #1b3440;padding-top:5px}.camera-pagination span{font:8px var(--mono);letter-spacing:.7px;color:#7fa5b1}.camera-pagination button{width:25px;height:23px;border:1px solid #31515e;background:#0b202b;color:#bcecf1;font:15px var(--mono);cursor:pointer}.camera-pagination button:disabled{opacity:.3;cursor:not-allowed}
+.country-pagination{display:flex;flex-shrink:0;align-items:center;justify-content:center;gap:12px;flex:0 0 30px;margin-top:5px;border-top:1px solid #1b3440;padding-top:5px}.country-pagination span{font:8px var(--mono);letter-spacing:.7px;color:#7fa5b1}.country-pagination button{width:25px;height:23px;border:1px solid #31515e;background:#0b202b;color:#bcecf1;font:15px var(--mono);cursor:pointer}.country-pagination button:disabled{opacity:.3;cursor:not-allowed}
+
+/* PACAWO_STAGE2_VIEWPORT_LAYOUT */
+@media(min-width:1101px){
+html,body{width:100%;height:100%;min-height:0;overflow:hidden}
+.app-shell{width:100%;height:100vh;height:100dvh;min-height:0;padding:0 16px;overflow:hidden}
+.topbar{height:60px;flex:0 0 60px}
+.workspace{height:auto;flex:1 1 0;min-height:0;grid-template-columns:minmax(225px,clamp(225px,18vw,285px)) minmax(0,1fr) minmax(280px,clamp(280px,22vw,345px));grid-template-rows:minmax(0,1fr);gap:10px;padding:10px 0;overflow:hidden}
+.globe-stage{height:100%;min-height:0;min-width:0;aspect-ratio:16/10}
+.sidebar{height:100%;min-height:0;padding:12px 11px;overflow:hidden}
+.left-panel .country-list,.right-panel .camera-list{min-height:0;max-height:none;flex:1 1 0;overflow:hidden;scrollbar-width:none}
+.left-panel .country-list::-webkit-scrollbar,.right-panel .camera-list::-webkit-scrollbar{display:none}
+.panel-heading{margin-bottom:10px}.breadcrumb{padding:9px 0}.selection-card{padding:9px;margin-bottom:10px}
+.left-panel .section-title{margin-top:2px}.panel-foot{padding-top:7px;flex:0 0 auto}
+.right-panel .metric-grid{margin-bottom:8px}.right-panel .camera-tools{gap:5px;margin:0 0 5px}
+.right-panel .camera-scope-summary{margin:4px 0;padding:4px 7px}
+.right-panel .camera-preview{margin-top:7px;padding:6px;flex:0 0 auto}
+.right-panel .preview-screen{height:clamp(62px,9vh,92px)}
+.right-panel .point-inspector-details{margin-top:5px}.right-panel .point-inspector-details>div{padding:4px 6px}.right-panel .preview-hint{padding:4px 6px}
+.terminal-dock{flex:0 0 auto;margin:0 0 5px}.terminal-header{height:30px}.terminal-body{height:48px;max-height:48px;overflow:hidden}.terminal-input-row{height:32px}
+.footer{height:18px;min-height:18px;flex:0 0 18px}
+}
+@media(min-width:1101px) and (max-height:760px){
+.topbar{height:52px;flex-basis:52px}.workspace{padding:6px 0;gap:7px}.sidebar{padding:8px}
+.panel-heading{margin-bottom:6px}.panel-heading h2{font-size:12px}.search-wrap{height:30px}.selection-card{padding:6px;margin-bottom:6px}.breadcrumb{padding:6px 0}
+.metric{padding:6px}.right-panel .camera-preview{margin-top:4px;padding:4px}.right-panel .preview-screen{height:54px}
+.right-panel .point-inspector-details>div{padding:3px 5px}.terminal-header{height:26px}.terminal-body{height:38px;max-height:38px;padding:4px 10px}
+.terminal-input-row{height:29px}.footer{height:16px;min-height:16px;flex-basis:16px}
+}
+
+/* Secure backend connection control */
+.backend-connect-btn{height:30px;padding:0 10px;border:1px solid #31515e;background:#0b1b26;color:#9db8c4;font:8px var(--mono);letter-spacing:.45px;cursor:pointer;white-space:nowrap;transition:.2s}
+.backend-connect-btn:hover,.backend-connect-btn[data-connected="true"]{border-color:#36d9e8;color:#bff8fa;background:#102b35}
+.backend-connect-btn[data-connected="true"]:before{content:"";display:inline-block;width:5px;height:5px;margin-right:6px;border-radius:50%;background:var(--green);vertical-align:middle;box-shadow:0 0 7px var(--green)}
+.backend-connect-btn.busy{opacity:.65;cursor:wait}
+.backend-connect-btn:disabled{opacity:.5;cursor:wait}
+@media(max-width:760px){.backend-connect-btn{font-size:7px;padding:0 6px}.top-actions{gap:5px}}
+
+.backend-dialog-overlay{position:fixed;z-index:180;inset:0;display:grid;place-items:center;padding:20px;background:rgba(1,5,10,.82);backdrop-filter:blur(12px)}
+.backend-dialog{width:min(480px,100%);padding:22px;background:linear-gradient(155deg,#0d1b27,#08111a);border:1px solid #367887;box-shadow:0 22px 80px #000b}
+.backend-dialog h2{margin:0 0 8px;color:#c9f5f7;font:700 13px var(--mono);letter-spacing:.7px}
+.backend-dialog>p{margin:0 0 18px;color:#8199a8;font-size:10px;line-height:1.8}
+.backend-dialog form{display:grid;gap:8px}
+.backend-dialog label{color:#7e9baa;font:8px var(--mono);letter-spacing:.8px}
+.backend-dialog input{width:100%;height:38px;margin-top:6px;padding:0 10px;border:1px solid #284451;background:#060d14;color:#e5f0f6;font:11px var(--mono);outline:none}
+.backend-dialog input:focus{border-color:var(--cyan);box-shadow:0 0 0 2px #36d9e81c}
+.backend-dialog-status{min-height:16px;margin:4px 0;color:#e8cf80;font-size:9px}
+.backend-dialog-actions{display:flex;justify-content:flex-end;gap:8px}
+.backend-dialog-actions button{height:32px;padding:0 14px;border:1px solid #31515e;background:#0b1b26;color:#a9c0cd;font:9px var(--mono);cursor:pointer}
+.backend-dialog-actions button[type=submit]{border-color:#367986;background:#10303a;color:#c5fbff}
+.backend-dialog-actions button:disabled{opacity:.5;cursor:wait}
+@media(max-width:760px){.backend-dialog{padding:16px}.backend-dialog h2{font-size:11px}}
+
+
+/* PACAWO_UI_UX_REFINEMENT_2026_12 */
+@media (min-width:1101px){
+  /* Keep the globe's visual effects clipped to its own card. */
+  .globe-stage{isolation:isolate;contain:paint;box-shadow:none;z-index:0}
+  .globe-vignette{clip-path:inset(0);box-shadow:inset 0 0 58px 12px rgba(5,10,17,.42)}
+  /* Scroll belongs to the content list, never to the whole workspace. */
+  .left-panel .country-list,.right-panel .camera-list{
+    overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
+    scrollbar-width:thin;scrollbar-color:#315563 transparent;
+    scrollbar-gutter:stable;
+  }
+  .left-panel .country-list::-webkit-scrollbar,.right-panel .camera-list::-webkit-scrollbar{display:block;width:7px}
+  .left-panel .country-list::-webkit-scrollbar-thumb,.right-panel .camera-list::-webkit-scrollbar-thumb{background:#315563;border-radius:8px}
+  .left-panel .country-list::-webkit-scrollbar-track,.right-panel .camera-list::-webkit-scrollbar-track{background:transparent}
+  /* Give the console enough vertical space for readable output. */
+  .terminal-body{height:86px;max-height:86px;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#315563 transparent}
+  .terminal-header{height:32px}
+  .terminal-input-row{height:35px}
+  .terminal-dock{flex:0 0 auto}
+  .country-pagination button,.camera-pagination button{min-width:30px;min-height:28px}
+  .map-controls button{width:34px;height:34px}
+  .icon-btn{width:34px;height:34px}
+}
+@media (min-width:1101px) and (max-height:760px){
+  .terminal-body{height:70px;max-height:70px}
+  .terminal-header{height:29px}
+  .terminal-input-row{height:32px}
+}
+@media (max-width:1100px){
+  html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
+  .app-shell{height:auto;min-height:100vh;overflow:visible}
+  .workspace{overflow:visible;min-height:0}
+  .sidebar{overflow:visible;min-height:300px}
+  .left-panel .country-list,.right-panel .camera-list{overflow-y:auto;overflow-x:hidden;max-height:280px;scrollbar-width:thin;scrollbar-color:#315563 transparent}
+  .terminal-body{height:110px;max-height:180px;overflow:auto}
+}
+@media (max-width:760px){
+  .left-panel .country-list,.right-panel .camera-list{max-height:240px;overflow-y:auto}
+  .terminal-body{height:100px;max-height:160px}
+  .map-controls button{width:36px;height:36px}
+  .icon-btn{width:34px;height:34px}
+}
+
+@media (min-width:1101px){.country-row,.camera-row-wrap{flex:0 0 auto}.country-list>.loading-row{flex:0 0 auto}}

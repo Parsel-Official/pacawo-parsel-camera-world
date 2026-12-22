@@ -1,0 +1,156 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
+import pg from "pg";
+import { buildApp } from "../src/app.js";
+
+const { Pool } = pg;
+const databaseUrl = process.env.DATABASE_URL;
+const enabled = Boolean(databaseUrl);
+const tokenHash = (token) => createHash("sha256").update(token, "utf8").digest("hex");
+
+test("PostgreSQL-backed API enforces hierarchy, status filters, location permissions and tenant isolation",
+  { skip: !enabled && "Set DATABASE_URL to run PostgreSQL integration tests" },
+  async () => {
+    const pool = new Pool({
+      connectionString: databaseUrl,
+      ssl: process.env.DATABASE_SSL === "true" ? { rejectUnauthorized: true } : false,
+      max: 4
+    });
+    const orgId = randomUUID();
+    const otherOrgId = randomUUID();
+    const userId = randomUUID();
+    const otherUserId = randomUUID();
+    const operatorUserId = randomUUID();
+    const areaId = randomUUID();
+    const activeCameraId = randomUUID();
+    const inactiveCameraId = randomUUID();
+    const maintenanceCameraId = randomUUID();
+    const otherOrgCameraId = randomUUID();
+    const cameraIds = [activeCameraId, inactiveCameraId, maintenanceCameraId, otherOrgCameraId];
+    const token = randomBytes(32).toString("base64url");
+    const operatorToken = randomBytes(32).toString("base64url");
+    let countryId;
+    let app;
+
+    try {
+      await pool.query("INSERT INTO organizations(id,name) VALUES ($1,$2),($3,$4)",
+        [orgId, "Integration Org", otherOrgId, "Other Integration Org"]);
+      await pool.query(
+        "INSERT INTO app_users(id,email,display_name) VALUES ($1,$2,$3),($4,$5,$6),($7,$8,$9)",
+        [userId, `${userId}@integration.invalid`, "Integration User",
+         otherUserId, `${otherUserId}@integration.invalid`, "Other User",
+         operatorUserId, `${operatorUserId}@integration.invalid`, "Operator User"]);
+      const roles = await pool.query("SELECT role_key,id FROM roles WHERE role_key IN ('inventory_reader','operator')");
+      const roleIds = new Map(roles.rows.map((row) => [row.role_key, row.id]));
+      assert.ok(roleIds.has("inventory_reader"));
+      assert.ok(roleIds.has("operator"));
+      await pool.query(
+        "INSERT INTO organization_memberships(user_id,organization_id,role_id) VALUES ($1,$2,$3),($4,$5,$3),($6,$2,$7)",
+        [userId, orgId, roleIds.get("inventory_reader"), otherUserId, otherOrgId, operatorUserId, roleIds.get("operator")]);
+      await pool.query(
+        "INSERT INTO api_tokens(token_hash,user_id,organization_id,label) VALUES ($1,$2,$3,$4),($5,$6,$3,$7)",
+        [tokenHash(token), userId, orgId, "integration-reader",
+         tokenHash(operatorToken), operatorUserId, "integration-operator"]);
+
+      const candidate = await pool.query(
+        `SELECT candidate.id
+           FROM unnest(ARRAY['ZZ','QZ','ZX','ZY']::char(2)[]) AS candidate(id)
+          WHERE NOT EXISTS (SELECT 1 FROM countries c WHERE c.id = candidate.id)
+          ORDER BY candidate.id LIMIT 1`
+      );
+      assert.equal(candidate.rowCount, 1, "A free reserved test country code is required");
+      countryId = candidate.rows[0].id.trim();
+      await pool.query("INSERT INTO countries(id,name_en,display_names) VALUES ($1,'Test Country',$2)",
+        [countryId, JSON.stringify({ fa: "کشور آزمایشی" })]);
+      const cityId = `${countryId}-TEST-${randomBytes(5).toString("hex").toUpperCase()}`;
+      await pool.query(
+        "INSERT INTO cities(id,country_id,name_en,display_names) VALUES ($1,$2,'Test City',$3)",
+        [cityId, countryId, JSON.stringify({ fa: "شهر آزمایشی" })]);
+      await pool.query(
+        "INSERT INTO areas(id,city_id,category,name_en) VALUES ($1,$2,'district','Test District')",
+        [areaId, cityId]);
+
+      await pool.query(
+        `INSERT INTO cameras(id,organization_id,city_id,area_id,name_en,operational_status,connectivity_status,source_type,latitude,longitude)
+         VALUES
+          ($1,$2,$3,$4,'Active Test Camera','active','online','demo',35.7,51.4),
+          ($5,$2,$3,$4,'Inactive Test Camera','inactive','online','demo',35.71,51.41),
+          ($6,$2,$3,$4,'Maintenance Test Camera','maintenance','offline','demo',35.72,51.42),
+          ($7,$8,$3,$4,'Other Tenant Camera','active','online','demo',35.73,51.43)`,
+        [activeCameraId, orgId, cityId, areaId, inactiveCameraId,
+         maintenanceCameraId, otherOrgCameraId, otherOrgId]);
+
+      app = await buildApp({ pool, logger: false });
+      const headers = { authorization: `Bearer ${token}` };
+      const operatorHeaders = { authorization: `Bearer ${operatorToken}` };
+
+      const countries = await app.inject({ method: "GET", url: "/api/v1/countries", headers });
+      assert.equal(countries.statusCode, 200);
+      assert.equal(countries.json().data.length, 1);
+      assert.equal(countries.json().data[0].id.trim(), countryId);
+
+      const cities = await app.inject({
+        method: "GET", url: `/api/v1/countries/${countryId}/cities`, headers
+      });
+      assert.equal(cities.statusCode, 200);
+      assert.equal(cities.json().data[0].camera_count, 3);
+      assert.equal(cities.json().data[0].active_count, 1);
+      assert.equal(cities.json().data[0].inactive_count, 1);
+      assert.equal(cities.json().data[0].maintenance_count, 1);
+      assert.equal(cities.json().data[0].online_count, 1);
+      assert.equal(cities.json().data[0].offline_count, 0);
+      assert.equal(cities.json().data[0].unknown_count, 0);
+
+      const areas = await app.inject({
+        method: "GET", url: `/api/v1/cities/${cityId}/areas`, headers
+      });
+      assert.equal(areas.statusCode, 200);
+      assert.equal(areas.json().data.length, 1);
+      assert.equal(areas.json().data[0].id, areaId);
+
+      const activeCameras = await app.inject({
+        method: "GET", url: `/api/v1/cities/${cityId}/cameras`, headers
+      });
+      assert.equal(activeCameras.statusCode, 200);
+      assert.deepEqual(activeCameras.json().data.map((camera) => camera.id), [activeCameraId]);
+      assert.equal(Object.hasOwn(activeCameras.json().data[0], "latitude"), false);
+
+      const maintenanceCameras = await app.inject({
+        method: "GET",
+        url: `/api/v1/cities/${cityId}/cameras?operational_status=maintenance`,
+        headers
+      });
+      assert.equal(maintenanceCameras.statusCode, 200);
+      assert.deepEqual(maintenanceCameras.json().data.map((camera) => camera.id), [maintenanceCameraId]);
+
+      const ownCamera = await app.inject({
+        method: "GET", url: `/api/v1/cameras/${activeCameraId}`, headers
+      });
+      assert.equal(ownCamera.statusCode, 200);
+      assert.equal(Object.hasOwn(ownCamera.json().data, "latitude"), false);
+
+      const operatorCamera = await app.inject({
+        method: "GET", url: `/api/v1/cameras/${activeCameraId}`, headers: operatorHeaders
+      });
+      assert.equal(operatorCamera.statusCode, 200);
+      assert.equal(operatorCamera.json().data.latitude, 35.7);
+      assert.equal(operatorCamera.json().data.longitude, 51.4);
+
+      const otherTenantCamera = await app.inject({
+        method: "GET", url: `/api/v1/cameras/${otherOrgCameraId}`, headers
+      });
+      assert.equal(otherTenantCamera.statusCode, 404);
+    } finally {
+      if (app) await app.close();
+      await pool.query("DELETE FROM cameras WHERE id = ANY($1::uuid[])", [cameraIds]).catch(() => {});
+      await pool.query("DELETE FROM organizations WHERE id = ANY($1::uuid[])", [[orgId, otherOrgId]]).catch(() => {});
+      await pool.query("DELETE FROM app_users WHERE id = ANY($1::uuid[])", [[userId, otherUserId, operatorUserId]]).catch(() => {});
+      await pool.query("DELETE FROM areas WHERE id = $1", [areaId]).catch(() => {});
+      if (countryId) {
+        await pool.query("DELETE FROM cities WHERE country_id = $1", [countryId]).catch(() => {});
+        await pool.query("DELETE FROM countries WHERE id = $1", [countryId]).catch(() => {});
+      }
+      await pool.end();
+    }
+  });

@@ -1,0 +1,64 @@
+# Pacawo Backend (local development)
+
+The API is an independent service. It is not bundled into the Electron installer. The desktop app can connect to it through the secured Electron main/preload IPC bridge; see ../docs/desktop-backend-integration.md for desktop setup.
+
+## Requirements
+
+- Node.js 22.12+
+- Docker Desktop with the Linux container engine running
+- PostgreSQL 16 (provided by the local Compose file)
+
+## Start PostgreSQL
+
+From this directory:
+
+```powershell
+Copy-Item .env.example .env
+# Change POSTGRES_PASSWORD and keep DATABASE_URL in sync.
+docker compose --env-file .env -f compose.yaml up -d --wait
+npm install
+npm run migrate
+npm run bootstrap:dev
+npm run dev
+```
+
+PostgreSQL is bound to 127.0.0.1 only. The Compose volume persists local development data. Never reuse the sample password outside an isolated local machine.
+
+## Verify
+
+In another terminal:
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:4317/health/live
+Invoke-RestMethod http://127.0.0.1:4317/health/ready
+$token = (Get-Content .local-admin-token -Raw).Trim()
+Invoke-RestMethod http://127.0.0.1:4317/api/v1/countries -Headers @{ Authorization = "Bearer $token" }
+```
+
+The development bootstrap creates a local organization and administrator, stores only the token hash in PostgreSQL, and writes the raw 30-day token to the ignored file `.local-admin-token`. Re-running it revokes the previous local token and rotates it. This bootstrap is blocked unless `NODE_ENV=development`.
+
+## Tests
+
+```powershell
+npm run check
+npm run test:integration
+npm audit --audit-level=high
+```
+
+The integration test creates temporary organization-scoped records and removes them afterward. No sample camera inventory is seeded by default.
+
+## API surface
+
+- `GET /health/live`
+- `GET /health/ready`
+- `GET /api/v1/countries`
+- `GET /api/v1/countries/:countryId/cities`
+- `GET /api/v1/cities/:cityId/areas`
+- `GET /api/v1/cities/:cityId/cameras`
+- `GET /api/v1/cameras/:cameraId`
+
+All inventory routes require an active bearer token with the `inventory:read` permission. Camera lists default to `operational_status=active`. Precise camera coordinates are returned only when the principal also has `inventory:read:location` (granted to operator and administrator roles by migration 002). Organization scope is enforced by the server, not by client-supplied organization IDs.
+
+## Current limitations
+
+No verified camera inventory, real camera connector, video stream, recording, write API, production identity provider, audit event store, deployment, or backup policy is included yet. Desktop IPC read integration exists, but organization inventory management and production identity workflows remain future work. The local database starts empty. Add only camera records from a source the organization is authorized to manage.

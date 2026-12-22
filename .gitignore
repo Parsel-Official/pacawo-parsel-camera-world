@@ -1,6 +1,10 @@
 node_modules/
 dist/
 release/
+backend/.env
+backend/.env.*
+!backend/.env.example
+backend/.local-admin-token
 *.log
 .DS_Store
 Thumbs.db
