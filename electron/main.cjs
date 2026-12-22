@@ -103,42 +103,31 @@ async function getAllPages(connection, endpoint) {
 }
 
 async function syncInventory(connection) {
-  const session = await apiRequest(connection, "/api/v1/session");
-  const countries = await getAllPages(connection, "/api/v1/countries");
-  const cities = [];
-  const areas = [];
-  const cameras = [];
-  const allCameras = [];
-  for (const country of countries) {
-    const countryCities = await getAllPages(connection,
-      "/api/v1/countries/" + encodeURIComponent(country.id) + "/cities");
-    for (const city of countryCities) {
-      cities.push({ ...city, country_id: country.id, country_name_en: country.name_en,
-        country_display_names: country.display_names || {} });
-      const [cityAreas, activeCameras, inactiveCameras, maintenanceCameras] = await Promise.all([
-        getAllPages(connection, "/api/v1/cities/" + encodeURIComponent(city.id) + "/areas"),
-        getAllPages(connection, "/api/v1/cities/" + encodeURIComponent(city.id) + "/cameras"),
-        getAllPages(connection, "/api/v1/cities/" + encodeURIComponent(city.id) + "/cameras?operational_status=inactive"),
-        getAllPages(connection, "/api/v1/cities/" + encodeURIComponent(city.id) + "/cameras?operational_status=maintenance")
-      ]);
-      areas.push(...cityAreas);
-      const enrichCamera = camera => ({ ...camera, country_id: country.id,
-        country_name_en: country.name_en, city_name_en: city.name_en,
-        city_display_names: city.display_names || {} });
-      cameras.push(...activeCameras.map(enrichCamera));
-      allCameras.push(...[...activeCameras, ...inactiveCameras, ...maintenanceCameras].map(enrichCamera));
-    }
+  const [session, geography, cameras, inactiveCameras, maintenanceCameras] = await Promise.all([
+    apiRequest(connection, "/api/v1/session"),
+    apiRequest(connection, "/api/v1/geography"),
+    getAllPages(connection, "/api/v1/cameras?operational_status=active"),
+    getAllPages(connection, "/api/v1/cameras?operational_status=inactive"),
+    getAllPages(connection, "/api/v1/cameras?operational_status=maintenance")
+  ]);
+  const countries = geography.data?.countries;
+  const cities = geography.data?.cities;
+  const areas = geography.data?.areas;
+  if (!Array.isArray(countries) || !Array.isArray(cities) || !Array.isArray(areas)) {
+    throw new Error("Backend returned an invalid geography collection.");
   }
-  return {
-    source: "backend",
-    permissions: Array.isArray(session.data?.permissions) ? session.data.permissions : [],
-    fetched_at: new Date().toISOString(),
-    countries,
-    cities,
-    areas,
-    cameras,
-    all_cameras: allCameras
+  const countryById = new Map(countries.map(country => [country.id, country]));
+  const cityById = new Map(cities.map(city => [city.id, city]));
+  const enrichCamera = camera => {
+    const city = cityById.get(camera.city_id);
+    const country = city ? countryById.get(city.country_id) : null;
+    return { ...camera, country_id: city?.country_id || null, country_name_en: country?.name_en || "",
+      city_name_en: city?.name_en || "", city_display_names: city?.display_names || {} };
   };
+  const active = cameras.map(enrichCamera);
+  const allCameras = [...cameras, ...inactiveCameras, ...maintenanceCameras].map(enrichCamera);
+  return { source: "backend", permissions: Array.isArray(session.data?.permissions) ? session.data.permissions : [],
+    fetched_at: new Date().toISOString(), countries, cities, areas, cameras: active, all_cameras: allCameras };
 }
 
 function registerBackendIpc() {

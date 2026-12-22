@@ -5,6 +5,7 @@ backend/.env
 backend/.env.*
 !backend/.env.example
 backend/.local-admin-token
+backend/data/geonames-source/
 *.log
 .DS_Store
 Thumbs.db

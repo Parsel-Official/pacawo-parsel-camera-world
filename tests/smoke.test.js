@@ -144,6 +144,8 @@ assert.ok(app.includes("cityId:location?.id") && app.includes("countryId:locatio
 assert.ok(app.includes("savedCameras.filter(camera => camera && typeof camera.id === \"string\""), "Legacy local camera migration validation is missing");
 assert.ok(app.includes("city.countryId = identity[0]"), "Country IDs must use stable ISO alpha-2 codes");
 assert.ok(app.includes("const findCity = value =>"), "Canonical city lookup helper is missing");
+assert.ok(app.includes('String(country.numeric_code || "").padStart(3, "0")'), "Backend countries must map to globe polygons through ISO numeric codes.");
+assert.ok(app.includes("const flagForFeature = (feature) =>"), "Global country flags must be derived from backend ISO codes when no static flag exists.");
 assert.ok(app.includes("const city = findCity(filterValue)") && app.includes("const city = findCity(arg)"), "Terminal city commands must accept canonical names and stable IDs");
 assert.ok(app.includes('map(c=>c.nameEn+" / "+(state.backendConnected ? c.activeCount+" ACTIVE" : c.population))'), "Terminal city output must use canonical English names and backend active-camera counts");
 assert.ok(app.includes('(c.cityName || c.city)'), "Terminal camera output must prefer canonical English city names");

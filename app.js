@@ -122,6 +122,11 @@
   state.demoCameras = state.cameras.slice();
 
   const flagMap = {Iran:"🇮🇷","United States of America":"🇺🇸","United Kingdom":"🇬🇧",France:"🇫🇷",Germany:"🇩🇪",Japan:"🇯🇵","United Arab Emirates":"🇦🇪",Turkey:"🇹🇷",Canada:"🇨🇦","South Korea":"🇰🇷",Australia:"🇦🇺",China:"🇨🇳",India:"🇮🇳",Russia:"🇷🇺",Brazil:"🇧🇷",Mexico:"🇲🇽",Spain:"🇪🇸",Italy:"🇮🇹",Netherlands:"🇳🇱",Sweden:"🇸🇪",Norway:"🇳🇴",Switzerland:"🇨🇭","Saudi Arabia":"🇸🇦",Egypt:"🇪🇬","South Africa":"🇿🇦",Nigeria:"🇳🇬",Kenya:"🇰🇪",Singapore:"🇸🇬",Thailand:"🇹🇭",Indonesia:"🇮🇩",Malaysia:"🇲🇾",Vietnam:"🇻🇳",Philippines:"🇵🇭",Pakistan:"🇵🇰",Bangladesh:"🇧🇩",Argentina:"🇦🇷",Chile:"🇨🇱",Colombia:"🇨🇴",Peru:"🇵🇪","New Zealand":"🇳🇿",Greece:"🇬🇷",Poland:"🇵🇱",Ukraine:"🇺🇦",Portugal:"🇵🇹",Ireland:"🇮🇪",Austria:"🇦🇹",Belgium:"🇧🇪"};
+  const flagForFeature = (feature) => {
+    const code = feature?.properties?.backendCountryId;
+    return flagMap[feature?.properties?.name] || (typeof code === "string" && /^[A-Z]{2}$/.test(code)
+      ? String.fromCodePoint(...[...code].map(char => 127397 + char.charCodeAt(0))) : "◈");
+  };
   const faNames = {Iran:"ایران","United States of America":"ایالات متحده","United Kingdom":"بریتانیا",France:"فرانسه",Germany:"آلمان",Japan:"ژاپن","United Arab Emirates":"امارات",Turkey:"ترکیه",Canada:"کانادا","South Korea":"کره جنوبی",Australia:"استرالیا",China:"چین",India:"هند",Russia:"روسیه",Brazil:"برزیل",Mexico:"مکزیک",Spain:"اسپانیا",Italy:"ایتالیا",Netherlands:"هلند",Sweden:"سوئد",Norway:"نروژ",Switzerland:"سوئیس","Saudi Arabia":"عربستان سعودی",Egypt:"مصر","South Africa":"آفریقای جنوبی",Nigeria:"نیجریه",Kenya:"کنیا",Singapore:"سنگاپور",Thailand:"تایلند",Indonesia:"اندونزی",Malaysia:"مالزی",Vietnam:"ویتنام",Philippines:"فیلیپین",Pakistan:"پاکستان",Bangladesh:"بنگلادش",Argentina:"آرژانتین",Chile:"شیلی",Colombia:"کلمبیا",Peru:"پرو","New Zealand":"نیوزیلند",Greece:"یونان",Poland:"لهستان",Ukraine:"اوکراین",Portugal:"پرتغال",Ireland:"ایرلند",Austria:"اتریش",Belgium:"بلژیک"};
   const availableCountryFeatures = () => state.backendConnected ? state.backendCountryFeatures : state.countries;
   const displayCountry = (name) => state.backendCountryFeatures.find(feature => feature.properties.name === name)?.properties.backendDisplayNames?.en || name || "Unknown";
@@ -205,7 +210,7 @@
       const name = feature.properties.name;
       const row = document.createElement("button");
       row.className = "country-row" + (state.selectedCountry?.properties.name === name ? " active" : "");
-      const flag = document.createElement("span"); flag.className = "country-flag"; flag.textContent = flagMap[name] || "◈";
+      const flag = document.createElement("span"); flag.className = "country-flag"; flag.textContent = flagForFeature(feature);
       const label = document.createElement("span"); label.textContent = displayCountry(name);
       const count = document.createElement("span"); count.className = "row-count"; count.textContent = "↗";
       row.append(flag, label, count);
@@ -488,7 +493,9 @@
     const features = [];
     for (const country of payload.countries) {
       const mapName = backendCountryAliases[country.id] || country.name_en;
-      const feature = state.countries.find(item => item.properties.name.toLowerCase() === mapName.toLowerCase());
+      const numericCode = String(country.numeric_code || "").padStart(3, "0");
+      const feature = state.countries.find(item => String(item.id ?? "").padStart(3, "0") === numericCode) ||
+        state.countries.find(item => item.properties.name.toLowerCase() === mapName.toLowerCase());
       if (!feature) {
         log("COUNTRY NOT MAPPED TO GLOBE: " + country.id + " / " + country.name_en, "error");
         continue;

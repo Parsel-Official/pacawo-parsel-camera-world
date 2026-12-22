@@ -71,6 +71,46 @@ test("country listing uses bounded cursor pagination", async () => {
   await app.close();
 });
 
+test("geography endpoint returns the active global hierarchy in one authenticated response", async () => {
+  const calls = [];
+  const pool = {
+    calls,
+    async query(sql, params = []) {
+      calls.push({ sql, params });
+      if (sql.includes("FROM api_tokens")) return { rowCount: 1, rows: [{ user_id: USER_ID, organization_id: ORG_ID, permission_key: "inventory:read" }] };
+      if (sql.includes("FROM countries WHERE")) return { rowCount: 1, rows: [{ id: "IR", numeric_code: "364", name_en: "Iran", display_names: { fa: "ایران" }, status: "active" }] };
+      if (sql.includes("FROM cities ci")) return { rowCount: 1, rows: [{ id: "IR-TEHRAN", country_id: "IR", country_name_en: "Iran", name_en: "Tehran", latitude: 35.6892, longitude: 51.389, camera_count: 0, active_count: 0 }] };
+      if (sql.includes("FROM areas")) return { rowCount: 1, rows: [{ id: "33333333-3333-4333-8333-333333333333", city_id: "IR-TEHRAN", category: "landmark", name_en: "Milad Tower" }] };
+      return { rowCount: 0, rows: [] };
+    }
+  };
+  const app = await buildApp({ pool, logger: false });
+  const response = await app.inject({ method: "GET", url: "/api/v1/geography", headers: authHeaders });
+  assert.equal(response.statusCode, 200);
+  assert.equal(response.json().data.countries[0].numeric_code, "364");
+  assert.equal(response.json().data.cities[0].country_id, "IR");
+  assert.equal(response.json().data.areas[0].name_en, "Milad Tower");
+  assert.equal(calls.length, 4);
+  assert.equal(calls[2].params[0], ORG_ID);
+  await app.close();
+});
+
+test("organization camera collection is paginated, status-filtered and hides precise coordinates from readers", async () => {
+  const pool = fakePool({ rows: [{ id: "33333333-3333-4333-8333-333333333333", city_id: "IR-TEHRAN",
+    area_id: null, name_en: "Camera", display_names: {}, latitude: 35.7, longitude: 51.4,
+    operational_status: "inactive", connectivity_status: "offline", source_type: "managed" }] });
+  const app = await buildApp({ pool, logger: false });
+  const response = await app.inject({ method: "GET", url: "/api/v1/cameras?operational_status=inactive&limit=1", headers: authHeaders });
+  assert.equal(response.statusCode, 200);
+  assert.equal(response.json().data.length, 1);
+  assert.equal(response.json().data[0].operational_status, "inactive");
+  assert.equal(Object.hasOwn(response.json().data[0], "latitude"), false);
+  assert.equal(pool.calls[1].params[0], ORG_ID);
+  assert.equal(pool.calls[1].params[1], "inactive");
+  assert.equal(pool.calls[1].params[3], 2);
+  await app.close();
+});
+
 test("malformed cursors are rejected before inventory query", async () => {
   const pool = fakePool();
   const app = await buildApp({ pool, logger: false });
@@ -165,6 +205,9 @@ test("schema migrations enforce organization, role, geographic integrity and wri
   assert.match(sql, /FOREIGN KEY \(area_id, city_id\) REFERENCES areas\(id, city_id\)/);
   assert.match(sql, /connectivity_status IN \('online','offline','unknown'\)/);
   assert.match(sql, /latitude BETWEEN -90 AND 90/);
+  const geographyMigration = await readFile(new URL("../migrations/004_country_numeric_codes.sql", import.meta.url), "utf8");
+  assert.match(geographyMigration, /ADD COLUMN numeric_code char\(3\)/);
+  assert.match(geographyMigration, /countries_numeric_code_unique_idx/);
   const locationMigration = await readFile(new URL("../migrations/002_camera_location_permission.sql", import.meta.url), "utf8");
   assert.match(locationMigration, /inventory:read:location/);
   assert.match(locationMigration, /IN \('operator', 'administrator'\)/);

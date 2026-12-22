@@ -51,6 +51,8 @@ console.log("Pacawo Electron packaging tests passed.");
 
 assert.ok(main.includes('method: options.method || "GET"'), "Backend IPC must support controlled metadata write methods");
 assert.ok(main.includes('"/api/v1/session"'), "Desktop sync must retrieve the authenticated permission set");
+assert.ok(main.includes('"/api/v1/geography"'), "Desktop sync must retrieve the geography hierarchy in one request.");
+assert.ok(main.includes('"/api/v1/cameras?operational_status=active"'), "Desktop sync must use the organization-wide paginated camera collection.");
 assert.ok(preload.includes('ipcRenderer.invoke("worldview:backend:create-camera"'), "Camera creation must use the narrow preload bridge");
 assert.ok(preload.includes('ipcRenderer.invoke("worldview:backend:update-camera"'), "Camera updates must use the narrow preload bridge");
 assert.ok(preload.includes('ipcRenderer.invoke("worldview:backend:deactivate-camera"'), "Camera deactivation must use the narrow preload bridge");

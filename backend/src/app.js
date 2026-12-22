@@ -143,7 +143,7 @@ export async function buildApp({ pool, logger = true }) {
       return errorReply(reply, 400, "VALIDATION_ERROR", "Invalid limit, cursor, or status.", request.id);
     }
     const result = await pool.query(
-      `SELECT c.id, c.name_en, c.display_names, c.status
+      `SELECT c.id, c.numeric_code, c.name_en, c.display_names, c.status
          FROM countries c
         WHERE ($1::text IS NULL OR c.status = $1)
           AND ($2::text IS NULL OR c.id::text > $2)
@@ -152,6 +152,38 @@ export async function buildApp({ pool, logger = true }) {
       [status ?? null, cursor, limit + 1]
     );
     return collectionReply(result.rows, limit, (row) => row.id, request.id);
+  });
+
+  app.get("/api/v1/geography", async (request) => {
+    const [countries, cities, areas] = await Promise.all([
+      pool.query(
+        "SELECT id, numeric_code, name_en, display_names, status FROM countries WHERE status = 'active' ORDER BY id"
+      ),
+      pool.query(
+        `SELECT ci.id, ci.country_id, co.name_en AS country_name_en,
+                co.display_names AS country_display_names, ci.name_en, ci.display_names,
+                ci.latitude, ci.longitude, ci.status,
+                COUNT(ca.id)::int AS camera_count,
+                COUNT(ca.id) FILTER (WHERE ca.operational_status = 'active')::int AS active_count,
+                COUNT(ca.id) FILTER (WHERE ca.operational_status = 'inactive')::int AS inactive_count,
+                COUNT(ca.id) FILTER (WHERE ca.operational_status = 'maintenance')::int AS maintenance_count,
+                COUNT(ca.id) FILTER (WHERE ca.operational_status = 'active' AND ca.connectivity_status = 'online')::int AS online_count,
+                COUNT(ca.id) FILTER (WHERE ca.operational_status = 'active' AND ca.connectivity_status = 'offline')::int AS offline_count,
+                COUNT(ca.id) FILTER (WHERE ca.operational_status = 'active' AND ca.connectivity_status = 'unknown')::int AS unknown_count
+           FROM cities ci
+           JOIN countries co ON co.id = ci.country_id AND co.status = 'active'
+           LEFT JOIN cameras ca ON ca.city_id = ci.id AND ca.organization_id = $1
+          WHERE ci.status = 'active'
+          GROUP BY ci.id, co.id
+          ORDER BY ci.country_id, ci.name_en`,
+        [request.auth.organizationId]
+      ),
+      pool.query(
+        "SELECT id, city_id, category, name_en, display_names, status FROM areas WHERE status = 'active' ORDER BY city_id, id"
+      )
+    ]);
+    return { data: { countries: countries.rows, cities: cities.rows, areas: areas.rows },
+      meta: { request_id: request.id } };
   });
 
   app.get("/api/v1/countries/:countryId/cities", async (request, reply) => {
@@ -236,6 +268,33 @@ export async function buildApp({ pool, logger = true }) {
         ORDER BY ca.id LIMIT $7`,
       [request.params.cityId, request.auth.organizationId, operationalStatus ?? null,
        connectivityStatus ?? null, areaId ?? null, cursor, limit + 1]
+    );
+    const rows = result.rows.map((row) => {
+      if (request.auth.permissions.has("inventory:read:location")) return row;
+      const { latitude, longitude, ...safeRow } = row;
+      return safeRow;
+    });
+    return collectionReply(rows, limit, (row) => row.id, request.id);
+  });
+
+  app.get("/api/v1/cameras", async (request, reply) => {
+    const limit = parseLimit(request.query?.limit, 100, 100);
+    const cursor = decodeCursor(request.query?.cursor);
+    const operationalStatus = request.query?.operational_status ?? "active";
+    if (!limit || (request.query?.cursor && !cursor) ||
+        !["active", "inactive", "maintenance"].includes(operationalStatus)) {
+      return errorReply(reply, 400, "VALIDATION_ERROR", "Invalid camera status or pagination.", request.id);
+    }
+    const result = await pool.query(
+      `SELECT ca.id, ca.city_id, ca.area_id, ca.name_en, ca.display_names,
+              ca.latitude, ca.longitude, ca.operational_status,
+              ca.connectivity_status, ca.source_type, ca.updated_at
+         FROM cameras ca
+        WHERE ca.organization_id = $1
+          AND ca.operational_status = $2
+          AND ca.id::text > COALESCE($3, '')
+        ORDER BY ca.id LIMIT $4`,
+      [request.auth.organizationId, operationalStatus, cursor, limit + 1]
     );
     const rows = result.rows.map((row) => {
       if (request.auth.permissions.has("inventory:read:location")) return row;

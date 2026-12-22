@@ -77,8 +77,12 @@ jobs:
         run: npm ci --prefix backend
       - name: Apply backend schema migrations
         run: npm run migrate --prefix backend
-      - name: Run backend unit and PostgreSQL integration tests
+      - name: Seed reference geography
+        run: npm run seed:geography --prefix backend
+      - name: Run backend unit tests
         run: npm run check --prefix backend
+      - name: Run PostgreSQL integration tests
+        run: npm run test:integration --prefix backend
       - name: Audit backend dependencies
         run: npm audit --prefix backend --audit-level=high
 

@@ -18,6 +18,7 @@ Copy-Item .env.example .env
 docker compose --env-file .env -f compose.yaml up -d --wait
 npm install
 npm run migrate
+npm run seed:geography
 npm run bootstrap:dev
 npm run dev
 ```
@@ -34,6 +35,8 @@ Invoke-RestMethod http://127.0.0.1:4317/health/ready
 $token = (Get-Content .local-admin-token -Raw).Trim()
 Invoke-RestMethod http://127.0.0.1:4317/api/v1/countries -Headers @{ Authorization = "Bearer $token" }
 ```
+
+The geography seed is idempotent. It loads the checked-in snapshot of 174 countries/territories represented by the application's world map, 193 capital or curated major cities with coordinates, and 8 named landmark places. It does not create cameras. Country geometry is matched by ISO numeric code rather than translated names. The source snapshot is based on GeoNames country/city data (CC BY 4.0) plus the existing curated Pacawo city catalog; map geometry comes from Natural Earth through `world-atlas`. The Persian names currently cover the existing curated country/city catalog; other entries fall back to English. The city set is a global starter catalog, not an exhaustive gazetteer. Area/place records are intentionally limited to named landmarks already present in the app; add verified local areas as coverage expands.
 
 The development bootstrap creates a local organization and administrator, stores only the token hash in PostgreSQL, and writes the raw 30-day token to the ignored file `.local-admin-token`. Re-running it revokes the previous local token and rotates it. This bootstrap is blocked unless `NODE_ENV=development`.
 
@@ -52,6 +55,8 @@ The integration test creates temporary organization-scoped records and removes t
 - `GET /health/live`
 - `GET /health/ready`
 - `GET /api/v1/countries`
+- `GET /api/v1/geography` (active countries, cities, areas and organization-scoped camera counts)
+- `GET /api/v1/cameras` (organization-scoped, paginated camera inventory by operational status)
 - `GET /api/v1/countries/:countryId/cities`
 - `GET /api/v1/cities/:cityId/areas`
 - `GET /api/v1/cities/:cityId/cameras`
@@ -61,7 +66,7 @@ All inventory routes require an active bearer token with the `inventory:read` pe
 
 ## Current limitations
 
-No verified camera inventory, real camera connector, video stream, recording, production identity provider, production deployment, or backup policy is included yet. The desktop inventory-management panel is available to connected principals with the inventory:write permission. The local database starts empty. Add only camera records from a source the organization is authorized to manage.
+No verified camera inventory, real camera connector, video stream, recording, production identity provider, production deployment, or backup policy is included yet. The desktop inventory-management panel is available to connected principals with the inventory:write permission. The organization camera inventory starts empty; reference geography is seeded separately. Add only camera records from a source the organization is authorized to manage.
 
 ## Managed camera writes
 

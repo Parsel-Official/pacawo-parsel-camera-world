@@ -1,0 +1,2883 @@
+{
+  "metadata": {
+    "source": "GeoNames countryInfo.txt and cities15000.txt; existing Pacawo curated city coordinates and named landmarks",
+    "license": "GeoNames CC BY 4.0; curated entries retained from the existing Pacawo application catalog",
+    "generated_at": "2026-12-22T11:22:06.617Z",
+    "map_dataset": "world-atlas countries-110m (Natural Earth)",
+    "country_count": 174,
+    "city_count": 193,
+    "area_count": 8
+  },
+  "countries": [
+    {
+      "id": "AF",
+      "numeric_code": "004",
+      "name_en": "Afghanistan",
+      "display_names": {}
+    },
+    {
+      "id": "AL",
+      "numeric_code": "008",
+      "name_en": "Albania",
+      "display_names": {}
+    },
+    {
+      "id": "DZ",
+      "numeric_code": "012",
+      "name_en": "Algeria",
+      "display_names": {}
+    },
+    {
+      "id": "AO",
+      "numeric_code": "024",
+      "name_en": "Angola",
+      "display_names": {}
+    },
+    {
+      "id": "AQ",
+      "numeric_code": "010",
+      "name_en": "Antarctica",
+      "display_names": {}
+    },
+    {
+      "id": "AR",
+      "numeric_code": "032",
+      "name_en": "Argentina",
+      "display_names": {
+        "fa": "آرژانتین"
+      }
+    },
+    {
+      "id": "AM",
+      "numeric_code": "051",
+      "name_en": "Armenia",
+      "display_names": {}
+    },
+    {
+      "id": "AU",
+      "numeric_code": "036",
+      "name_en": "Australia",
+      "display_names": {
+        "fa": "استرالیا"
+      }
+    },
+    {
+      "id": "AT",
+      "numeric_code": "040",
+      "name_en": "Austria",
+      "display_names": {
+        "fa": "اتریش"
+      }
+    },
+    {
+      "id": "AZ",
+      "numeric_code": "031",
+      "name_en": "Azerbaijan",
+      "display_names": {}
+    },
+    {
+      "id": "BS",
+      "numeric_code": "044",
+      "name_en": "Bahamas",
+      "display_names": {}
+    },
+    {
+      "id": "BD",
+      "numeric_code": "050",
+      "name_en": "Bangladesh",
+      "display_names": {
+        "fa": "بنگلادش"
+      }
+    },
+    {
+      "id": "BY",
+      "numeric_code": "112",
+      "name_en": "Belarus",
+      "display_names": {}
+    },
+    {
+      "id": "BE",
+      "numeric_code": "056",
+      "name_en": "Belgium",
+      "display_names": {
+        "fa": "بلژیک"
+      }
+    },
+    {
+      "id": "BZ",
+      "numeric_code": "084",
+      "name_en": "Belize",
+      "display_names": {}
+    },
+    {
+      "id": "BJ",
+      "numeric_code": "204",
+      "name_en": "Benin",
+      "display_names": {}
+    },
+    {
+      "id": "BT",
+      "numeric_code": "064",
+      "name_en": "Bhutan",
+      "display_names": {}
+    },
+    {
+      "id": "BO",
+      "numeric_code": "068",
+      "name_en": "Bolivia",
+      "display_names": {}
+    },
+    {
+      "id": "BA",
+      "numeric_code": "070",
+      "name_en": "Bosnia and Herzegovina",
+      "display_names": {}
+    },
+    {
+      "id": "BW",
+      "numeric_code": "072",
+      "name_en": "Botswana",
+      "display_names": {}
+    },
+    {
+      "id": "BR",
+      "numeric_code": "076",
+      "name_en": "Brazil",
+      "display_names": {
+        "fa": "برزیل"
+      }
+    },
+    {
+      "id": "BN",
+      "numeric_code": "096",
+      "name_en": "Brunei",
+      "display_names": {}
+    },
+    {
+      "id": "BG",
+      "numeric_code": "100",
+      "name_en": "Bulgaria",
+      "display_names": {}
+    },
+    {
+      "id": "BF",
+      "numeric_code": "854",
+      "name_en": "Burkina Faso",
+      "display_names": {}
+    },
+    {
+      "id": "BI",
+      "numeric_code": "108",
+      "name_en": "Burundi",
+      "display_names": {}
+    },
+    {
+      "id": "KH",
+      "numeric_code": "116",
+      "name_en": "Cambodia",
+      "display_names": {}
+    },
+    {
+      "id": "CM",
+      "numeric_code": "120",
+      "name_en": "Cameroon",
+      "display_names": {}
+    },
+    {
+      "id": "CA",
+      "numeric_code": "124",
+      "name_en": "Canada",
+      "display_names": {
+        "fa": "کانادا"
+      }
+    },
+    {
+      "id": "CF",
+      "numeric_code": "140",
+      "name_en": "Central African Republic",
+      "display_names": {}
+    },
+    {
+      "id": "TD",
+      "numeric_code": "148",
+      "name_en": "Chad",
+      "display_names": {}
+    },
+    {
+      "id": "CL",
+      "numeric_code": "152",
+      "name_en": "Chile",
+      "display_names": {
+        "fa": "شیلی"
+      }
+    },
+    {
+      "id": "CN",
+      "numeric_code": "156",
+      "name_en": "China",
+      "display_names": {
+        "fa": "چین"
+      }
+    },
+    {
+      "id": "CO",
+      "numeric_code": "170",
+      "name_en": "Colombia",
+      "display_names": {
+        "fa": "کلمبیا"
+      }
+    },
+    {
+      "id": "CR",
+      "numeric_code": "188",
+      "name_en": "Costa Rica",
+      "display_names": {}
+    },
+    {
+      "id": "HR",
+      "numeric_code": "191",
+      "name_en": "Croatia",
+      "display_names": {}
+    },
+    {
+      "id": "CU",
+      "numeric_code": "192",
+      "name_en": "Cuba",
+      "display_names": {}
+    },
+    {
+      "id": "CY",
+      "numeric_code": "196",
+      "name_en": "Cyprus",
+      "display_names": {}
+    },
+    {
+      "id": "CZ",
+      "numeric_code": "203",
+      "name_en": "Czechia",
+      "display_names": {}
+    },
+    {
+      "id": "CD",
+      "numeric_code": "180",
+      "name_en": "Democratic Republic of the Congo",
+      "display_names": {}
+    },
+    {
+      "id": "DK",
+      "numeric_code": "208",
+      "name_en": "Denmark",
+      "display_names": {}
+    },
+    {
+      "id": "DJ",
+      "numeric_code": "262",
+      "name_en": "Djibouti",
+      "display_names": {}
+    },
+    {
+      "id": "DO",
+      "numeric_code": "214",
+      "name_en": "Dominican Republic",
+      "display_names": {}
+    },
+    {
+      "id": "EC",
+      "numeric_code": "218",
+      "name_en": "Ecuador",
+      "display_names": {}
+    },
+    {
+      "id": "EG",
+      "numeric_code": "818",
+      "name_en": "Egypt",
+      "display_names": {
+        "fa": "مصر"
+      }
+    },
+    {
+      "id": "SV",
+      "numeric_code": "222",
+      "name_en": "El Salvador",
+      "display_names": {}
+    },
+    {
+      "id": "GQ",
+      "numeric_code": "226",
+      "name_en": "Equatorial Guinea",
+      "display_names": {}
+    },
+    {
+      "id": "ER",
+      "numeric_code": "232",
+      "name_en": "Eritrea",
+      "display_names": {}
+    },
+    {
+      "id": "EE",
+      "numeric_code": "233",
+      "name_en": "Estonia",
+      "display_names": {}
+    },
+    {
+      "id": "SZ",
+      "numeric_code": "748",
+      "name_en": "Eswatini",
+      "display_names": {}
+    },
+    {
+      "id": "ET",
+      "numeric_code": "231",
+      "name_en": "Ethiopia",
+      "display_names": {}
+    },
+    {
+      "id": "FK",
+      "numeric_code": "238",
+      "name_en": "Falkland Islands",
+      "display_names": {}
+    },
+    {
+      "id": "FJ",
+      "numeric_code": "242",
+      "name_en": "Fiji",
+      "display_names": {}
+    },
+    {
+      "id": "FI",
+      "numeric_code": "246",
+      "name_en": "Finland",
+      "display_names": {}
+    },
+    {
+      "id": "FR",
+      "numeric_code": "250",
+      "name_en": "France",
+      "display_names": {
+        "fa": "فرانسه"
+      }
+    },
+    {
+      "id": "TF",
+      "numeric_code": "260",
+      "name_en": "French Southern Territories",
+      "display_names": {}
+    },
+    {
+      "id": "GA",
+      "numeric_code": "266",
+      "name_en": "Gabon",
+      "display_names": {}
+    },
+    {
+      "id": "GM",
+      "numeric_code": "270",
+      "name_en": "Gambia",
+      "display_names": {}
+    },
+    {
+      "id": "GE",
+      "numeric_code": "268",
+      "name_en": "Georgia",
+      "display_names": {}
+    },
+    {
+      "id": "DE",
+      "numeric_code": "276",
+      "name_en": "Germany",
+      "display_names": {
+        "fa": "آلمان"
+      }
+    },
+    {
+      "id": "GH",
+      "numeric_code": "288",
+      "name_en": "Ghana",
+      "display_names": {}
+    },
+    {
+      "id": "GR",
+      "numeric_code": "300",
+      "name_en": "Greece",
+      "display_names": {
+        "fa": "یونان"
+      }
+    },
+    {
+      "id": "GL",
+      "numeric_code": "304",
+      "name_en": "Greenland",
+      "display_names": {}
+    },
+    {
+      "id": "GT",
+      "numeric_code": "320",
+      "name_en": "Guatemala",
+      "display_names": {}
+    },
+    {
+      "id": "GN",
+      "numeric_code": "324",
+      "name_en": "Guinea",
+      "display_names": {}
+    },
+    {
+      "id": "GW",
+      "numeric_code": "624",
+      "name_en": "Guinea-Bissau",
+      "display_names": {}
+    },
+    {
+      "id": "GY",
+      "numeric_code": "328",
+      "name_en": "Guyana",
+      "display_names": {}
+    },
+    {
+      "id": "HT",
+      "numeric_code": "332",
+      "name_en": "Haiti",
+      "display_names": {}
+    },
+    {
+      "id": "HN",
+      "numeric_code": "340",
+      "name_en": "Honduras",
+      "display_names": {}
+    },
+    {
+      "id": "HU",
+      "numeric_code": "348",
+      "name_en": "Hungary",
+      "display_names": {}
+    },
+    {
+      "id": "IS",
+      "numeric_code": "352",
+      "name_en": "Iceland",
+      "display_names": {}
+    },
+    {
+      "id": "IN",
+      "numeric_code": "356",
+      "name_en": "India",
+      "display_names": {
+        "fa": "هند"
+      }
+    },
+    {
+      "id": "ID",
+      "numeric_code": "360",
+      "name_en": "Indonesia",
+      "display_names": {
+        "fa": "اندونزی"
+      }
+    },
+    {
+      "id": "IR",
+      "numeric_code": "364",
+      "name_en": "Iran",
+      "display_names": {
+        "fa": "ایران"
+      }
+    },
+    {
+      "id": "IQ",
+      "numeric_code": "368",
+      "name_en": "Iraq",
+      "display_names": {}
+    },
+    {
+      "id": "IE",
+      "numeric_code": "372",
+      "name_en": "Ireland",
+      "display_names": {
+        "fa": "ایرلند"
+      }
+    },
+    {
+      "id": "IL",
+      "numeric_code": "376",
+      "name_en": "Israel",
+      "display_names": {}
+    },
+    {
+      "id": "IT",
+      "numeric_code": "380",
+      "name_en": "Italy",
+      "display_names": {
+        "fa": "ایتالیا"
+      }
+    },
+    {
+      "id": "CI",
+      "numeric_code": "384",
+      "name_en": "Ivory Coast",
+      "display_names": {}
+    },
+    {
+      "id": "JM",
+      "numeric_code": "388",
+      "name_en": "Jamaica",
+      "display_names": {}
+    },
+    {
+      "id": "JP",
+      "numeric_code": "392",
+      "name_en": "Japan",
+      "display_names": {
+        "fa": "ژاپن"
+      }
+    },
+    {
+      "id": "JO",
+      "numeric_code": "400",
+      "name_en": "Jordan",
+      "display_names": {}
+    },
+    {
+      "id": "KZ",
+      "numeric_code": "398",
+      "name_en": "Kazakhstan",
+      "display_names": {}
+    },
+    {
+      "id": "KE",
+      "numeric_code": "404",
+      "name_en": "Kenya",
+      "display_names": {
+        "fa": "کنیا"
+      }
+    },
+    {
+      "id": "KW",
+      "numeric_code": "414",
+      "name_en": "Kuwait",
+      "display_names": {}
+    },
+    {
+      "id": "KG",
+      "numeric_code": "417",
+      "name_en": "Kyrgyzstan",
+      "display_names": {}
+    },
+    {
+      "id": "LA",
+      "numeric_code": "418",
+      "name_en": "Laos",
+      "display_names": {}
+    },
+    {
+      "id": "LV",
+      "numeric_code": "428",
+      "name_en": "Latvia",
+      "display_names": {}
+    },
+    {
+      "id": "LB",
+      "numeric_code": "422",
+      "name_en": "Lebanon",
+      "display_names": {}
+    },
+    {
+      "id": "LS",
+      "numeric_code": "426",
+      "name_en": "Lesotho",
+      "display_names": {}
+    },
+    {
+      "id": "LR",
+      "numeric_code": "430",
+      "name_en": "Liberia",
+      "display_names": {}
+    },
+    {
+      "id": "LY",
+      "numeric_code": "434",
+      "name_en": "Libya",
+      "display_names": {}
+    },
+    {
+      "id": "LT",
+      "numeric_code": "440",
+      "name_en": "Lithuania",
+      "display_names": {}
+    },
+    {
+      "id": "LU",
+      "numeric_code": "442",
+      "name_en": "Luxembourg",
+      "display_names": {}
+    },
+    {
+      "id": "MG",
+      "numeric_code": "450",
+      "name_en": "Madagascar",
+      "display_names": {}
+    },
+    {
+      "id": "MW",
+      "numeric_code": "454",
+      "name_en": "Malawi",
+      "display_names": {}
+    },
+    {
+      "id": "MY",
+      "numeric_code": "458",
+      "name_en": "Malaysia",
+      "display_names": {
+        "fa": "مالزی"
+      }
+    },
+    {
+      "id": "ML",
+      "numeric_code": "466",
+      "name_en": "Mali",
+      "display_names": {}
+    },
+    {
+      "id": "MR",
+      "numeric_code": "478",
+      "name_en": "Mauritania",
+      "display_names": {}
+    },
+    {
+      "id": "MX",
+      "numeric_code": "484",
+      "name_en": "Mexico",
+      "display_names": {
+        "fa": "مکزیک"
+      }
+    },
+    {
+      "id": "MD",
+      "numeric_code": "498",
+      "name_en": "Moldova",
+      "display_names": {}
+    },
+    {
+      "id": "MN",
+      "numeric_code": "496",
+      "name_en": "Mongolia",
+      "display_names": {}
+    },
+    {
+      "id": "ME",
+      "numeric_code": "499",
+      "name_en": "Montenegro",
+      "display_names": {}
+    },
+    {
+      "id": "MA",
+      "numeric_code": "504",
+      "name_en": "Morocco",
+      "display_names": {}
+    },
+    {
+      "id": "MZ",
+      "numeric_code": "508",
+      "name_en": "Mozambique",
+      "display_names": {}
+    },
+    {
+      "id": "MM",
+      "numeric_code": "104",
+      "name_en": "Myanmar",
+      "display_names": {}
+    },
+    {
+      "id": "NA",
+      "numeric_code": "516",
+      "name_en": "Namibia",
+      "display_names": {}
+    },
+    {
+      "id": "NP",
+      "numeric_code": "524",
+      "name_en": "Nepal",
+      "display_names": {}
+    },
+    {
+      "id": "NC",
+      "numeric_code": "540",
+      "name_en": "New Caledonia",
+      "display_names": {}
+    },
+    {
+      "id": "NZ",
+      "numeric_code": "554",
+      "name_en": "New Zealand",
+      "display_names": {
+        "fa": "نیوزیلند"
+      }
+    },
+    {
+      "id": "NI",
+      "numeric_code": "558",
+      "name_en": "Nicaragua",
+      "display_names": {}
+    },
+    {
+      "id": "NE",
+      "numeric_code": "562",
+      "name_en": "Niger",
+      "display_names": {}
+    },
+    {
+      "id": "NG",
+      "numeric_code": "566",
+      "name_en": "Nigeria",
+      "display_names": {
+        "fa": "نیجریه"
+      }
+    },
+    {
+      "id": "KP",
+      "numeric_code": "408",
+      "name_en": "North Korea",
+      "display_names": {}
+    },
+    {
+      "id": "MK",
+      "numeric_code": "807",
+      "name_en": "North Macedonia",
+      "display_names": {}
+    },
+    {
+      "id": "NO",
+      "numeric_code": "578",
+      "name_en": "Norway",
+      "display_names": {
+        "fa": "نروژ"
+      }
+    },
+    {
+      "id": "OM",
+      "numeric_code": "512",
+      "name_en": "Oman",
+      "display_names": {}
+    },
+    {
+      "id": "PK",
+      "numeric_code": "586",
+      "name_en": "Pakistan",
+      "display_names": {
+        "fa": "پاکستان"
+      }
+    },
+    {
+      "id": "PS",
+      "numeric_code": "275",
+      "name_en": "Palestinian Territory",
+      "display_names": {}
+    },
+    {
+      "id": "PA",
+      "numeric_code": "591",
+      "name_en": "Panama",
+      "display_names": {}
+    },
+    {
+      "id": "PG",
+      "numeric_code": "598",
+      "name_en": "Papua New Guinea",
+      "display_names": {}
+    },
+    {
+      "id": "PY",
+      "numeric_code": "600",
+      "name_en": "Paraguay",
+      "display_names": {}
+    },
+    {
+      "id": "PE",
+      "numeric_code": "604",
+      "name_en": "Peru",
+      "display_names": {
+        "fa": "پرو"
+      }
+    },
+    {
+      "id": "PH",
+      "numeric_code": "608",
+      "name_en": "Philippines",
+      "display_names": {
+        "fa": "فیلیپین"
+      }
+    },
+    {
+      "id": "PL",
+      "numeric_code": "616",
+      "name_en": "Poland",
+      "display_names": {
+        "fa": "لهستان"
+      }
+    },
+    {
+      "id": "PT",
+      "numeric_code": "620",
+      "name_en": "Portugal",
+      "display_names": {
+        "fa": "پرتغال"
+      }
+    },
+    {
+      "id": "PR",
+      "numeric_code": "630",
+      "name_en": "Puerto Rico",
+      "display_names": {}
+    },
+    {
+      "id": "QA",
+      "numeric_code": "634",
+      "name_en": "Qatar",
+      "display_names": {}
+    },
+    {
+      "id": "CG",
+      "numeric_code": "178",
+      "name_en": "Republic of the Congo",
+      "display_names": {}
+    },
+    {
+      "id": "RO",
+      "numeric_code": "642",
+      "name_en": "Romania",
+      "display_names": {}
+    },
+    {
+      "id": "RU",
+      "numeric_code": "643",
+      "name_en": "Russia",
+      "display_names": {
+        "fa": "روسیه"
+      }
+    },
+    {
+      "id": "RW",
+      "numeric_code": "646",
+      "name_en": "Rwanda",
+      "display_names": {}
+    },
+    {
+      "id": "SA",
+      "numeric_code": "682",
+      "name_en": "Saudi Arabia",
+      "display_names": {
+        "fa": "عربستان سعودی"
+      }
+    },
+    {
+      "id": "SN",
+      "numeric_code": "686",
+      "name_en": "Senegal",
+      "display_names": {}
+    },
+    {
+      "id": "RS",
+      "numeric_code": "688",
+      "name_en": "Serbia",
+      "display_names": {}
+    },
+    {
+      "id": "SL",
+      "numeric_code": "694",
+      "name_en": "Sierra Leone",
+      "display_names": {}
+    },
+    {
+      "id": "SK",
+      "numeric_code": "703",
+      "name_en": "Slovakia",
+      "display_names": {}
+    },
+    {
+      "id": "SI",
+      "numeric_code": "705",
+      "name_en": "Slovenia",
+      "display_names": {}
+    },
+    {
+      "id": "SB",
+      "numeric_code": "090",
+      "name_en": "Solomon Islands",
+      "display_names": {}
+    },
+    {
+      "id": "SO",
+      "numeric_code": "706",
+      "name_en": "Somalia",
+      "display_names": {}
+    },
+    {
+      "id": "ZA",
+      "numeric_code": "710",
+      "name_en": "South Africa",
+      "display_names": {
+        "fa": "آفریقای جنوبی"
+      }
+    },
+    {
+      "id": "KR",
+      "numeric_code": "410",
+      "name_en": "South Korea",
+      "display_names": {
+        "fa": "کره جنوبی"
+      }
+    },
+    {
+      "id": "SS",
+      "numeric_code": "728",
+      "name_en": "South Sudan",
+      "display_names": {}
+    },
+    {
+      "id": "ES",
+      "numeric_code": "724",
+      "name_en": "Spain",
+      "display_names": {
+        "fa": "اسپانیا"
+      }
+    },
+    {
+      "id": "LK",
+      "numeric_code": "144",
+      "name_en": "Sri Lanka",
+      "display_names": {}
+    },
+    {
+      "id": "SD",
+      "numeric_code": "729",
+      "name_en": "Sudan",
+      "display_names": {}
+    },
+    {
+      "id": "SR",
+      "numeric_code": "740",
+      "name_en": "Suriname",
+      "display_names": {}
+    },
+    {
+      "id": "SE",
+      "numeric_code": "752",
+      "name_en": "Sweden",
+      "display_names": {
+        "fa": "سوئد"
+      }
+    },
+    {
+      "id": "CH",
+      "numeric_code": "756",
+      "name_en": "Switzerland",
+      "display_names": {
+        "fa": "سوئیس"
+      }
+    },
+    {
+      "id": "SY",
+      "numeric_code": "760",
+      "name_en": "Syria",
+      "display_names": {}
+    },
+    {
+      "id": "TW",
+      "numeric_code": "158",
+      "name_en": "Taiwan",
+      "display_names": {}
+    },
+    {
+      "id": "TJ",
+      "numeric_code": "762",
+      "name_en": "Tajikistan",
+      "display_names": {}
+    },
+    {
+      "id": "TZ",
+      "numeric_code": "834",
+      "name_en": "Tanzania",
+      "display_names": {}
+    },
+    {
+      "id": "TH",
+      "numeric_code": "764",
+      "name_en": "Thailand",
+      "display_names": {
+        "fa": "تایلند"
+      }
+    },
+    {
+      "id": "NL",
+      "numeric_code": "528",
+      "name_en": "The Netherlands",
+      "display_names": {}
+    },
+    {
+      "id": "TL",
+      "numeric_code": "626",
+      "name_en": "Timor Leste",
+      "display_names": {}
+    },
+    {
+      "id": "TG",
+      "numeric_code": "768",
+      "name_en": "Togo",
+      "display_names": {}
+    },
+    {
+      "id": "TT",
+      "numeric_code": "780",
+      "name_en": "Trinidad and Tobago",
+      "display_names": {}
+    },
+    {
+      "id": "TN",
+      "numeric_code": "788",
+      "name_en": "Tunisia",
+      "display_names": {}
+    },
+    {
+      "id": "TR",
+      "numeric_code": "792",
+      "name_en": "Turkey",
+      "display_names": {
+        "fa": "ترکیه"
+      }
+    },
+    {
+      "id": "TM",
+      "numeric_code": "795",
+      "name_en": "Turkmenistan",
+      "display_names": {}
+    },
+    {
+      "id": "UG",
+      "numeric_code": "800",
+      "name_en": "Uganda",
+      "display_names": {}
+    },
+    {
+      "id": "UA",
+      "numeric_code": "804",
+      "name_en": "Ukraine",
+      "display_names": {
+        "fa": "اوکراین"
+      }
+    },
+    {
+      "id": "AE",
+      "numeric_code": "784",
+      "name_en": "United Arab Emirates",
+      "display_names": {
+        "fa": "امارات"
+      }
+    },
+    {
+      "id": "GB",
+      "numeric_code": "826",
+      "name_en": "United Kingdom",
+      "display_names": {
+        "fa": "بریتانیا"
+      }
+    },
+    {
+      "id": "US",
+      "numeric_code": "840",
+      "name_en": "United States",
+      "display_names": {}
+    },
+    {
+      "id": "UY",
+      "numeric_code": "858",
+      "name_en": "Uruguay",
+      "display_names": {}
+    },
+    {
+      "id": "UZ",
+      "numeric_code": "860",
+      "name_en": "Uzbekistan",
+      "display_names": {}
+    },
+    {
+      "id": "VU",
+      "numeric_code": "548",
+      "name_en": "Vanuatu",
+      "display_names": {}
+    },
+    {
+      "id": "VE",
+      "numeric_code": "862",
+      "name_en": "Venezuela",
+      "display_names": {}
+    },
+    {
+      "id": "VN",
+      "numeric_code": "704",
+      "name_en": "Vietnam",
+      "display_names": {
+        "fa": "ویتنام"
+      }
+    },
+    {
+      "id": "EH",
+      "numeric_code": "732",
+      "name_en": "Western Sahara",
+      "display_names": {}
+    },
+    {
+      "id": "YE",
+      "numeric_code": "887",
+      "name_en": "Yemen",
+      "display_names": {}
+    },
+    {
+      "id": "ZM",
+      "numeric_code": "894",
+      "name_en": "Zambia",
+      "display_names": {}
+    },
+    {
+      "id": "ZW",
+      "numeric_code": "716",
+      "name_en": "Zimbabwe",
+      "display_names": {}
+    }
+  ],
+  "cities": [
+    {
+      "id": "IR-TEHRAN",
+      "country_id": "IR",
+      "name_en": "Tehran",
+      "display_names": {
+        "fa": "تهران"
+      },
+      "latitude": 35.6892,
+      "longitude": 51.389
+    },
+    {
+      "id": "IR-ISFAHAN",
+      "country_id": "IR",
+      "name_en": "Isfahan",
+      "display_names": {
+        "fa": "اصفهان"
+      },
+      "latitude": 32.6546,
+      "longitude": 51.668
+    },
+    {
+      "id": "IR-SHIRAZ",
+      "country_id": "IR",
+      "name_en": "Shiraz",
+      "display_names": {
+        "fa": "شیراز"
+      },
+      "latitude": 29.5918,
+      "longitude": 52.5837
+    },
+    {
+      "id": "IR-MASHHAD",
+      "country_id": "IR",
+      "name_en": "Mashhad",
+      "display_names": {
+        "fa": "مشهد"
+      },
+      "latitude": 36.2605,
+      "longitude": 59.6168
+    },
+    {
+      "id": "US-NEW-YORK",
+      "country_id": "US",
+      "name_en": "New York",
+      "display_names": {
+        "fa": "نیویورک"
+      },
+      "latitude": 40.7128,
+      "longitude": -74.006
+    },
+    {
+      "id": "US-LOS-ANGELES",
+      "country_id": "US",
+      "name_en": "Los Angeles",
+      "display_names": {
+        "fa": "لس‌آنجلس"
+      },
+      "latitude": 34.0522,
+      "longitude": -118.2437
+    },
+    {
+      "id": "US-WASHINGTON",
+      "country_id": "US",
+      "name_en": "Washington",
+      "display_names": {
+        "fa": "واشینگتن"
+      },
+      "latitude": 38.9072,
+      "longitude": -77.0369
+    },
+    {
+      "id": "GB-LONDON",
+      "country_id": "GB",
+      "name_en": "London",
+      "display_names": {
+        "fa": "لندن"
+      },
+      "latitude": 51.5072,
+      "longitude": -0.1276
+    },
+    {
+      "id": "GB-MANCHESTER",
+      "country_id": "GB",
+      "name_en": "Manchester",
+      "display_names": {
+        "fa": "منچستر"
+      },
+      "latitude": 53.4808,
+      "longitude": -2.2426
+    },
+    {
+      "id": "FR-PARIS",
+      "country_id": "FR",
+      "name_en": "Paris",
+      "display_names": {
+        "fa": "پاریس"
+      },
+      "latitude": 48.8566,
+      "longitude": 2.3522
+    },
+    {
+      "id": "FR-MARSEILLE",
+      "country_id": "FR",
+      "name_en": "Marseille",
+      "display_names": {
+        "fa": "مارسی"
+      },
+      "latitude": 43.2965,
+      "longitude": 5.3698
+    },
+    {
+      "id": "DE-BERLIN",
+      "country_id": "DE",
+      "name_en": "Berlin",
+      "display_names": {
+        "fa": "برلین"
+      },
+      "latitude": 52.52,
+      "longitude": 13.405
+    },
+    {
+      "id": "DE-MUNICH",
+      "country_id": "DE",
+      "name_en": "Munich",
+      "display_names": {
+        "fa": "مونیخ"
+      },
+      "latitude": 48.1351,
+      "longitude": 11.582
+    },
+    {
+      "id": "JP-TOKYO",
+      "country_id": "JP",
+      "name_en": "Tokyo",
+      "display_names": {
+        "fa": "توکیو"
+      },
+      "latitude": 35.6762,
+      "longitude": 139.6503
+    },
+    {
+      "id": "JP-OSAKA",
+      "country_id": "JP",
+      "name_en": "Osaka",
+      "display_names": {
+        "fa": "اوساکا"
+      },
+      "latitude": 34.6937,
+      "longitude": 135.5023
+    },
+    {
+      "id": "AE-DUBAI",
+      "country_id": "AE",
+      "name_en": "Dubai",
+      "display_names": {
+        "fa": "دبی"
+      },
+      "latitude": 25.2048,
+      "longitude": 55.2708
+    },
+    {
+      "id": "AE-ABU-DHABI",
+      "country_id": "AE",
+      "name_en": "Abu Dhabi",
+      "display_names": {
+        "fa": "ابوظبی"
+      },
+      "latitude": 24.4539,
+      "longitude": 54.3773
+    },
+    {
+      "id": "TR-ISTANBUL",
+      "country_id": "TR",
+      "name_en": "Istanbul",
+      "display_names": {
+        "fa": "استانبول"
+      },
+      "latitude": 41.0082,
+      "longitude": 28.9784
+    },
+    {
+      "id": "TR-ANKARA",
+      "country_id": "TR",
+      "name_en": "Ankara",
+      "display_names": {
+        "fa": "آنکارا"
+      },
+      "latitude": 39.9334,
+      "longitude": 32.8597
+    },
+    {
+      "id": "CA-TORONTO",
+      "country_id": "CA",
+      "name_en": "Toronto",
+      "display_names": {
+        "fa": "تورنتو"
+      },
+      "latitude": 43.6532,
+      "longitude": -79.3832
+    },
+    {
+      "id": "KR-SEOUL",
+      "country_id": "KR",
+      "name_en": "Seoul",
+      "display_names": {
+        "fa": "سئول"
+      },
+      "latitude": 37.5665,
+      "longitude": 126.978
+    },
+    {
+      "id": "AU-SYDNEY",
+      "country_id": "AU",
+      "name_en": "Sydney",
+      "display_names": {
+        "fa": "سیدنی"
+      },
+      "latitude": -33.8688,
+      "longitude": 151.2093
+    },
+    {
+      "id": "CN-BEIJING",
+      "country_id": "CN",
+      "name_en": "Beijing",
+      "display_names": {
+        "fa": "پکن"
+      },
+      "latitude": 39.9042,
+      "longitude": 116.4074
+    },
+    {
+      "id": "IN-NEW-DELHI",
+      "country_id": "IN",
+      "name_en": "New Delhi",
+      "display_names": {
+        "fa": "دهلی نو"
+      },
+      "latitude": 28.6139,
+      "longitude": 77.209
+    },
+    {
+      "id": "IN-MUMBAI",
+      "country_id": "IN",
+      "name_en": "Mumbai",
+      "display_names": {
+        "fa": "بمبئی"
+      },
+      "latitude": 19.076,
+      "longitude": 72.8777
+    },
+    {
+      "id": "RU-MOSCOW",
+      "country_id": "RU",
+      "name_en": "Moscow",
+      "display_names": {
+        "fa": "مسکو"
+      },
+      "latitude": 55.7558,
+      "longitude": 37.6173
+    },
+    {
+      "id": "BR-BRASILIA",
+      "country_id": "BR",
+      "name_en": "Brasilia",
+      "display_names": {
+        "fa": "برازیلیا"
+      },
+      "latitude": -15.7939,
+      "longitude": -47.8828
+    },
+    {
+      "id": "BR-SAO-PAULO",
+      "country_id": "BR",
+      "name_en": "Sao Paulo",
+      "display_names": {
+        "fa": "سائوپائولو"
+      },
+      "latitude": -23.5505,
+      "longitude": -46.6333
+    },
+    {
+      "id": "MX-MEXICO-CITY",
+      "country_id": "MX",
+      "name_en": "Mexico City",
+      "display_names": {
+        "fa": "مکزیکوسیتی"
+      },
+      "latitude": 19.4326,
+      "longitude": -99.1332
+    },
+    {
+      "id": "ES-MADRID",
+      "country_id": "ES",
+      "name_en": "Madrid",
+      "display_names": {
+        "fa": "مادرید"
+      },
+      "latitude": 40.4168,
+      "longitude": -3.7038
+    },
+    {
+      "id": "IT-ROME",
+      "country_id": "IT",
+      "name_en": "Rome",
+      "display_names": {
+        "fa": "رم"
+      },
+      "latitude": 41.9028,
+      "longitude": 12.4964
+    },
+    {
+      "id": "NL-AMSTERDAM",
+      "country_id": "NL",
+      "name_en": "Amsterdam",
+      "display_names": {
+        "fa": "آمستردام"
+      },
+      "latitude": 52.3676,
+      "longitude": 4.9041
+    },
+    {
+      "id": "SE-STOCKHOLM",
+      "country_id": "SE",
+      "name_en": "Stockholm",
+      "display_names": {
+        "fa": "استکهلم"
+      },
+      "latitude": 59.3293,
+      "longitude": 18.0686
+    },
+    {
+      "id": "NO-OSLO",
+      "country_id": "NO",
+      "name_en": "Oslo",
+      "display_names": {
+        "fa": "اسلو"
+      },
+      "latitude": 59.9139,
+      "longitude": 10.7522
+    },
+    {
+      "id": "CH-ZURICH",
+      "country_id": "CH",
+      "name_en": "Zurich",
+      "display_names": {
+        "fa": "زوریخ"
+      },
+      "latitude": 47.3769,
+      "longitude": 8.5417
+    },
+    {
+      "id": "SA-RIYADH",
+      "country_id": "SA",
+      "name_en": "Riyadh",
+      "display_names": {
+        "fa": "ریاض"
+      },
+      "latitude": 24.7136,
+      "longitude": 46.6753
+    },
+    {
+      "id": "EG-CAIRO",
+      "country_id": "EG",
+      "name_en": "Cairo",
+      "display_names": {
+        "fa": "قاهره"
+      },
+      "latitude": 30.0444,
+      "longitude": 31.2357
+    },
+    {
+      "id": "ZA-JOHANNESBURG",
+      "country_id": "ZA",
+      "name_en": "Johannesburg",
+      "display_names": {
+        "fa": "ژوهانسبورگ"
+      },
+      "latitude": -26.2041,
+      "longitude": 28.0473
+    },
+    {
+      "id": "NG-LAGOS",
+      "country_id": "NG",
+      "name_en": "Lagos",
+      "display_names": {
+        "fa": "لاگوس"
+      },
+      "latitude": 6.5244,
+      "longitude": 3.3792
+    },
+    {
+      "id": "KE-NAIROBI",
+      "country_id": "KE",
+      "name_en": "Nairobi",
+      "display_names": {
+        "fa": "نایروبی"
+      },
+      "latitude": -1.2921,
+      "longitude": 36.8219
+    },
+    {
+      "id": "TH-BANGKOK",
+      "country_id": "TH",
+      "name_en": "Bangkok",
+      "display_names": {
+        "fa": "بانکوک"
+      },
+      "latitude": 13.7563,
+      "longitude": 100.5018
+    },
+    {
+      "id": "ID-JAKARTA",
+      "country_id": "ID",
+      "name_en": "Jakarta",
+      "display_names": {
+        "fa": "جاکارتا"
+      },
+      "latitude": -6.2088,
+      "longitude": 106.8456
+    },
+    {
+      "id": "MY-KUALA-LUMPUR",
+      "country_id": "MY",
+      "name_en": "Kuala Lumpur",
+      "display_names": {
+        "fa": "کوالالامپور"
+      },
+      "latitude": 3.139,
+      "longitude": 101.6869
+    },
+    {
+      "id": "VN-HANOI",
+      "country_id": "VN",
+      "name_en": "Hanoi",
+      "display_names": {
+        "fa": "هانوی"
+      },
+      "latitude": 21.0278,
+      "longitude": 105.8342
+    },
+    {
+      "id": "PH-MANILA",
+      "country_id": "PH",
+      "name_en": "Manila",
+      "display_names": {
+        "fa": "مانیل"
+      },
+      "latitude": 14.5995,
+      "longitude": 120.9842
+    },
+    {
+      "id": "PK-KARACHI",
+      "country_id": "PK",
+      "name_en": "Karachi",
+      "display_names": {
+        "fa": "کراچی"
+      },
+      "latitude": 24.8607,
+      "longitude": 67.0011
+    },
+    {
+      "id": "BD-DHAKA",
+      "country_id": "BD",
+      "name_en": "Dhaka",
+      "display_names": {
+        "fa": "داکا"
+      },
+      "latitude": 23.8103,
+      "longitude": 90.4125
+    },
+    {
+      "id": "AR-BUENOS-AIRES",
+      "country_id": "AR",
+      "name_en": "Buenos Aires",
+      "display_names": {
+        "fa": "بوئنوس آیرس"
+      },
+      "latitude": -34.6037,
+      "longitude": -58.3816
+    },
+    {
+      "id": "CL-SANTIAGO",
+      "country_id": "CL",
+      "name_en": "Santiago",
+      "display_names": {
+        "fa": "سانتیاگو"
+      },
+      "latitude": -33.4489,
+      "longitude": -70.6693
+    },
+    {
+      "id": "CO-BOGOTA",
+      "country_id": "CO",
+      "name_en": "Bogota",
+      "display_names": {
+        "fa": "بوگوتا"
+      },
+      "latitude": 4.711,
+      "longitude": -74.0721
+    },
+    {
+      "id": "PE-LIMA",
+      "country_id": "PE",
+      "name_en": "Lima",
+      "display_names": {
+        "fa": "لیما"
+      },
+      "latitude": -12.0464,
+      "longitude": -77.0428
+    },
+    {
+      "id": "NZ-AUCKLAND",
+      "country_id": "NZ",
+      "name_en": "Auckland",
+      "display_names": {
+        "fa": "آوکلند"
+      },
+      "latitude": -36.8509,
+      "longitude": 174.7645
+    },
+    {
+      "id": "GR-ATHENS",
+      "country_id": "GR",
+      "name_en": "Athens",
+      "display_names": {
+        "fa": "آتن"
+      },
+      "latitude": 37.9838,
+      "longitude": 23.7275
+    },
+    {
+      "id": "PL-WARSAW",
+      "country_id": "PL",
+      "name_en": "Warsaw",
+      "display_names": {
+        "fa": "ورشو"
+      },
+      "latitude": 52.2297,
+      "longitude": 21.0122
+    },
+    {
+      "id": "UA-KYIV",
+      "country_id": "UA",
+      "name_en": "Kyiv",
+      "display_names": {
+        "fa": "کی‌یف"
+      },
+      "latitude": 50.4501,
+      "longitude": 30.5234
+    },
+    {
+      "id": "PT-LISBON",
+      "country_id": "PT",
+      "name_en": "Lisbon",
+      "display_names": {
+        "fa": "لیسبون"
+      },
+      "latitude": 38.7223,
+      "longitude": -9.1393
+    },
+    {
+      "id": "IE-DUBLIN",
+      "country_id": "IE",
+      "name_en": "Dublin",
+      "display_names": {
+        "fa": "دوبلین"
+      },
+      "latitude": 53.3498,
+      "longitude": -6.2603
+    },
+    {
+      "id": "AT-VIENNA",
+      "country_id": "AT",
+      "name_en": "Vienna",
+      "display_names": {
+        "fa": "وین"
+      },
+      "latitude": 48.2082,
+      "longitude": 16.3738
+    },
+    {
+      "id": "BE-BRUSSELS",
+      "country_id": "BE",
+      "name_en": "Brussels",
+      "display_names": {
+        "fa": "بروکسل"
+      },
+      "latitude": 50.8503,
+      "longitude": 4.3517
+    },
+    {
+      "id": "AF-GN-1138958",
+      "country_id": "AF",
+      "name_en": "Kabul",
+      "display_names": {},
+      "latitude": 34.52813,
+      "longitude": 69.17233
+    },
+    {
+      "id": "AL-GN-3183875",
+      "country_id": "AL",
+      "name_en": "Tirana",
+      "display_names": {},
+      "latitude": 41.32744,
+      "longitude": 19.81866
+    },
+    {
+      "id": "DZ-GN-2507480",
+      "country_id": "DZ",
+      "name_en": "Algiers",
+      "display_names": {},
+      "latitude": 36.73225,
+      "longitude": 3.08746
+    },
+    {
+      "id": "AO-GN-2240449",
+      "country_id": "AO",
+      "name_en": "Luanda",
+      "display_names": {},
+      "latitude": -8.83682,
+      "longitude": 13.23432
+    },
+    {
+      "id": "AM-GN-616052",
+      "country_id": "AM",
+      "name_en": "Yerevan",
+      "display_names": {},
+      "latitude": 40.17765,
+      "longitude": 44.5126
+    },
+    {
+      "id": "AU-GN-2172517",
+      "country_id": "AU",
+      "name_en": "Canberra",
+      "display_names": {},
+      "latitude": -35.28346,
+      "longitude": 149.12807
+    },
+    {
+      "id": "AZ-GN-587084",
+      "country_id": "AZ",
+      "name_en": "Baku",
+      "display_names": {},
+      "latitude": 40.37767,
+      "longitude": 49.89201
+    },
+    {
+      "id": "BS-GN-3571824",
+      "country_id": "BS",
+      "name_en": "Nassau",
+      "display_names": {},
+      "latitude": 25.05823,
+      "longitude": -77.34306
+    },
+    {
+      "id": "BY-GN-625144",
+      "country_id": "BY",
+      "name_en": "Minsk",
+      "display_names": {},
+      "latitude": 53.90019,
+      "longitude": 27.56653
+    },
+    {
+      "id": "BZ-GN-3582672",
+      "country_id": "BZ",
+      "name_en": "Belmopan",
+      "display_names": {},
+      "latitude": 17.25376,
+      "longitude": -88.76401
+    },
+    {
+      "id": "BJ-GN-2392087",
+      "country_id": "BJ",
+      "name_en": "Porto-Novo",
+      "display_names": {},
+      "latitude": 6.49646,
+      "longitude": 2.60359
+    },
+    {
+      "id": "BT-GN-1252416",
+      "country_id": "BT",
+      "name_en": "Thimphu",
+      "display_names": {},
+      "latitude": 27.46609,
+      "longitude": 89.64191
+    },
+    {
+      "id": "BO-GN-3903987",
+      "country_id": "BO",
+      "name_en": "Sucre",
+      "display_names": {},
+      "latitude": -19.03332,
+      "longitude": -65.26274
+    },
+    {
+      "id": "BA-GN-3191281",
+      "country_id": "BA",
+      "name_en": "Sarajevo",
+      "display_names": {},
+      "latitude": 43.84864,
+      "longitude": 18.35644
+    },
+    {
+      "id": "BW-GN-933773",
+      "country_id": "BW",
+      "name_en": "Gaborone",
+      "display_names": {},
+      "latitude": -24.65451,
+      "longitude": 25.90859
+    },
+    {
+      "id": "BN-GN-1820906",
+      "country_id": "BN",
+      "name_en": "Bandar Seri Begawan",
+      "display_names": {},
+      "latitude": 4.89035,
+      "longitude": 114.94006
+    },
+    {
+      "id": "BG-GN-727011",
+      "country_id": "BG",
+      "name_en": "Sofia",
+      "display_names": {},
+      "latitude": 42.69751,
+      "longitude": 23.32415
+    },
+    {
+      "id": "BF-GN-2357048",
+      "country_id": "BF",
+      "name_en": "Ouagadougou",
+      "display_names": {},
+      "latitude": 12.36566,
+      "longitude": -1.53388
+    },
+    {
+      "id": "BI-GN-426272",
+      "country_id": "BI",
+      "name_en": "Gitega",
+      "display_names": {},
+      "latitude": -3.42708,
+      "longitude": 29.92463
+    },
+    {
+      "id": "KH-GN-1821306",
+      "country_id": "KH",
+      "name_en": "Phnom Penh",
+      "display_names": {},
+      "latitude": 11.56245,
+      "longitude": 104.91601
+    },
+    {
+      "id": "CM-GN-2220957",
+      "country_id": "CM",
+      "name_en": "Yaounde",
+      "display_names": {},
+      "latitude": 3.86667,
+      "longitude": 11.51667
+    },
+    {
+      "id": "CA-GN-6094817",
+      "country_id": "CA",
+      "name_en": "Ottawa",
+      "display_names": {},
+      "latitude": 45.41117,
+      "longitude": -75.69812
+    },
+    {
+      "id": "CF-GN-2389853",
+      "country_id": "CF",
+      "name_en": "Bangui",
+      "display_names": {},
+      "latitude": 4.36122,
+      "longitude": 18.55496
+    },
+    {
+      "id": "TD-GN-2427123",
+      "country_id": "TD",
+      "name_en": "N'Djamena",
+      "display_names": {},
+      "latitude": 12.10672,
+      "longitude": 15.0444
+    },
+    {
+      "id": "CR-GN-3621849",
+      "country_id": "CR",
+      "name_en": "San Jose",
+      "display_names": {},
+      "latitude": 9.93388,
+      "longitude": -84.08489
+    },
+    {
+      "id": "HR-GN-3186886",
+      "country_id": "HR",
+      "name_en": "Zagreb",
+      "display_names": {},
+      "latitude": 45.81444,
+      "longitude": 15.97798
+    },
+    {
+      "id": "CU-GN-3553478",
+      "country_id": "CU",
+      "name_en": "Havana",
+      "display_names": {},
+      "latitude": 23.13302,
+      "longitude": -82.38304
+    },
+    {
+      "id": "CY-GN-146268",
+      "country_id": "CY",
+      "name_en": "Nicosia",
+      "display_names": {},
+      "latitude": 35.17284,
+      "longitude": 33.35397
+    },
+    {
+      "id": "CZ-GN-3067696",
+      "country_id": "CZ",
+      "name_en": "Prague",
+      "display_names": {},
+      "latitude": 50.08804,
+      "longitude": 14.42076
+    },
+    {
+      "id": "CD-GN-2314302",
+      "country_id": "CD",
+      "name_en": "Kinshasa",
+      "display_names": {},
+      "latitude": -4.32758,
+      "longitude": 15.31357
+    },
+    {
+      "id": "DK-GN-2618425",
+      "country_id": "DK",
+      "name_en": "Copenhagen",
+      "display_names": {},
+      "latitude": 55.67594,
+      "longitude": 12.56553
+    },
+    {
+      "id": "DJ-GN-223817",
+      "country_id": "DJ",
+      "name_en": "Djibouti",
+      "display_names": {},
+      "latitude": 11.58901,
+      "longitude": 43.14503
+    },
+    {
+      "id": "DO-GN-3492908",
+      "country_id": "DO",
+      "name_en": "Santo Domingo",
+      "display_names": {},
+      "latitude": 18.47186,
+      "longitude": -69.89232
+    },
+    {
+      "id": "EC-GN-3652462",
+      "country_id": "EC",
+      "name_en": "Quito",
+      "display_names": {},
+      "latitude": -0.22985,
+      "longitude": -78.52495
+    },
+    {
+      "id": "SV-GN-3583361",
+      "country_id": "SV",
+      "name_en": "San Salvador",
+      "display_names": {},
+      "latitude": 13.68935,
+      "longitude": -89.18718
+    },
+    {
+      "id": "GQ-GN-12226438",
+      "country_id": "GQ",
+      "name_en": "Ciudad de la Paz",
+      "display_names": {},
+      "latitude": 1.5925,
+      "longitude": 10.82361
+    },
+    {
+      "id": "ER-GN-343300",
+      "country_id": "ER",
+      "name_en": "Asmara",
+      "display_names": {},
+      "latitude": 15.33805,
+      "longitude": 38.93184
+    },
+    {
+      "id": "EE-GN-588409",
+      "country_id": "EE",
+      "name_en": "Tallinn",
+      "display_names": {},
+      "latitude": 59.43696,
+      "longitude": 24.75353
+    },
+    {
+      "id": "SZ-GN-934985",
+      "country_id": "SZ",
+      "name_en": "Mbabane",
+      "display_names": {},
+      "latitude": -26.31667,
+      "longitude": 31.13333
+    },
+    {
+      "id": "ET-GN-344979",
+      "country_id": "ET",
+      "name_en": "Addis Ababa",
+      "display_names": {},
+      "latitude": 9.02497,
+      "longitude": 38.74689
+    },
+    {
+      "id": "FK-GN-3426691",
+      "country_id": "FK",
+      "name_en": "Stanley",
+      "display_names": {},
+      "latitude": -51.69382,
+      "longitude": -57.85701
+    },
+    {
+      "id": "FJ-GN-2198148",
+      "country_id": "FJ",
+      "name_en": "Suva",
+      "display_names": {},
+      "latitude": -18.13683,
+      "longitude": 178.42531
+    },
+    {
+      "id": "FI-GN-658225",
+      "country_id": "FI",
+      "name_en": "Helsinki",
+      "display_names": {},
+      "latitude": 60.16952,
+      "longitude": 24.93545
+    },
+    {
+      "id": "TF-GN-1546102",
+      "country_id": "TF",
+      "name_en": "Port-aux-Francais",
+      "display_names": {},
+      "latitude": -49.34916,
+      "longitude": 70.21937
+    },
+    {
+      "id": "GA-GN-2399697",
+      "country_id": "GA",
+      "name_en": "Libreville",
+      "display_names": {},
+      "latitude": 0.39241,
+      "longitude": 9.45356
+    },
+    {
+      "id": "GM-GN-2413876",
+      "country_id": "GM",
+      "name_en": "Banjul",
+      "display_names": {},
+      "latitude": 13.45274,
+      "longitude": -16.57803
+    },
+    {
+      "id": "GE-GN-611717",
+      "country_id": "GE",
+      "name_en": "Tbilisi",
+      "display_names": {},
+      "latitude": 41.69143,
+      "longitude": 44.83412
+    },
+    {
+      "id": "GH-GN-2306104",
+      "country_id": "GH",
+      "name_en": "Accra",
+      "display_names": {},
+      "latitude": 5.55602,
+      "longitude": -0.1969
+    },
+    {
+      "id": "GL-GN-3421319",
+      "country_id": "GL",
+      "name_en": "Nuuk",
+      "display_names": {},
+      "latitude": 64.18347,
+      "longitude": -51.72157
+    },
+    {
+      "id": "GT-GN-3598132",
+      "country_id": "GT",
+      "name_en": "Guatemala City",
+      "display_names": {},
+      "latitude": 14.64072,
+      "longitude": -90.51327
+    },
+    {
+      "id": "GN-GN-2422465",
+      "country_id": "GN",
+      "name_en": "Conakry",
+      "display_names": {},
+      "latitude": 9.53795,
+      "longitude": -13.67729
+    },
+    {
+      "id": "GW-GN-2374775",
+      "country_id": "GW",
+      "name_en": "Bissau",
+      "display_names": {},
+      "latitude": 11.86357,
+      "longitude": -15.59767
+    },
+    {
+      "id": "GY-GN-3378644",
+      "country_id": "GY",
+      "name_en": "Georgetown",
+      "display_names": {},
+      "latitude": 6.80448,
+      "longitude": -58.15527
+    },
+    {
+      "id": "HT-GN-3718426",
+      "country_id": "HT",
+      "name_en": "Port-au-Prince",
+      "display_names": {},
+      "latitude": 18.54349,
+      "longitude": -72.33881
+    },
+    {
+      "id": "HN-GN-3600949",
+      "country_id": "HN",
+      "name_en": "Tegucigalpa",
+      "display_names": {},
+      "latitude": 14.0818,
+      "longitude": -87.20681
+    },
+    {
+      "id": "HU-GN-3054643",
+      "country_id": "HU",
+      "name_en": "Budapest",
+      "display_names": {},
+      "latitude": 47.49835,
+      "longitude": 19.04045
+    },
+    {
+      "id": "IS-GN-3413829",
+      "country_id": "IS",
+      "name_en": "Reykjavik",
+      "display_names": {},
+      "latitude": 64.13548,
+      "longitude": -21.89541
+    },
+    {
+      "id": "IQ-GN-98182",
+      "country_id": "IQ",
+      "name_en": "Baghdad",
+      "display_names": {},
+      "latitude": 33.34058,
+      "longitude": 44.40088
+    },
+    {
+      "id": "IL-GN-281184",
+      "country_id": "IL",
+      "name_en": "Jerusalem",
+      "display_names": {},
+      "latitude": 31.76904,
+      "longitude": 35.21633
+    },
+    {
+      "id": "CI-GN-2279755",
+      "country_id": "CI",
+      "name_en": "Yamoussoukro",
+      "display_names": {},
+      "latitude": 6.82055,
+      "longitude": -5.27674
+    },
+    {
+      "id": "JM-GN-3489854",
+      "country_id": "JM",
+      "name_en": "Kingston",
+      "display_names": {},
+      "latitude": 17.99702,
+      "longitude": -76.79358
+    },
+    {
+      "id": "JO-GN-250441",
+      "country_id": "JO",
+      "name_en": "Amman",
+      "display_names": {},
+      "latitude": 31.95522,
+      "longitude": 35.94503
+    },
+    {
+      "id": "KZ-GN-1526273",
+      "country_id": "KZ",
+      "name_en": "Astana",
+      "display_names": {},
+      "latitude": 51.1801,
+      "longitude": 71.44598
+    },
+    {
+      "id": "KW-GN-285787",
+      "country_id": "KW",
+      "name_en": "Kuwait City",
+      "display_names": {},
+      "latitude": 29.367,
+      "longitude": 47.97429
+    },
+    {
+      "id": "KG-GN-1528675",
+      "country_id": "KG",
+      "name_en": "Bishkek",
+      "display_names": {},
+      "latitude": 42.87,
+      "longitude": 74.59
+    },
+    {
+      "id": "LA-GN-1651944",
+      "country_id": "LA",
+      "name_en": "Vientiane",
+      "display_names": {},
+      "latitude": 17.96667,
+      "longitude": 102.6
+    },
+    {
+      "id": "LV-GN-456172",
+      "country_id": "LV",
+      "name_en": "Riga",
+      "display_names": {},
+      "latitude": 56.946,
+      "longitude": 24.10589
+    },
+    {
+      "id": "LB-GN-276781",
+      "country_id": "LB",
+      "name_en": "Beirut",
+      "display_names": {},
+      "latitude": 33.89332,
+      "longitude": 35.50157
+    },
+    {
+      "id": "LS-GN-932505",
+      "country_id": "LS",
+      "name_en": "Maseru",
+      "display_names": {},
+      "latitude": -29.31667,
+      "longitude": 27.48333
+    },
+    {
+      "id": "LR-GN-2274895",
+      "country_id": "LR",
+      "name_en": "Monrovia",
+      "display_names": {},
+      "latitude": 6.30054,
+      "longitude": -10.7969
+    },
+    {
+      "id": "LY-GN-2210247",
+      "country_id": "LY",
+      "name_en": "Tripoli",
+      "display_names": {},
+      "latitude": 32.88743,
+      "longitude": 13.18733
+    },
+    {
+      "id": "LT-GN-593116",
+      "country_id": "LT",
+      "name_en": "Vilnius",
+      "display_names": {},
+      "latitude": 54.68916,
+      "longitude": 25.2798
+    },
+    {
+      "id": "LU-GN-2960316",
+      "country_id": "LU",
+      "name_en": "Luxembourg",
+      "display_names": {},
+      "latitude": 49.60982,
+      "longitude": 6.13268
+    },
+    {
+      "id": "MG-GN-1070940",
+      "country_id": "MG",
+      "name_en": "Antananarivo",
+      "display_names": {},
+      "latitude": -18.91368,
+      "longitude": 47.53613
+    },
+    {
+      "id": "MW-GN-927967",
+      "country_id": "MW",
+      "name_en": "Lilongwe",
+      "display_names": {},
+      "latitude": -13.96692,
+      "longitude": 33.78725
+    },
+    {
+      "id": "ML-GN-2460596",
+      "country_id": "ML",
+      "name_en": "Bamako",
+      "display_names": {},
+      "latitude": 12.60915,
+      "longitude": -7.97522
+    },
+    {
+      "id": "MR-GN-2377450",
+      "country_id": "MR",
+      "name_en": "Nouakchott",
+      "display_names": {},
+      "latitude": 18.08581,
+      "longitude": -15.9785
+    },
+    {
+      "id": "MD-GN-618426",
+      "country_id": "MD",
+      "name_en": "Chisinau",
+      "display_names": {},
+      "latitude": 47.00902,
+      "longitude": 28.85938
+    },
+    {
+      "id": "MN-GN-2028462",
+      "country_id": "MN",
+      "name_en": "Ulan Bator",
+      "display_names": {},
+      "latitude": 47.90771,
+      "longitude": 106.88324
+    },
+    {
+      "id": "ME-GN-3193044",
+      "country_id": "ME",
+      "name_en": "Podgorica",
+      "display_names": {},
+      "latitude": 42.44124,
+      "longitude": 19.26309
+    },
+    {
+      "id": "MA-GN-2538475",
+      "country_id": "MA",
+      "name_en": "Rabat",
+      "display_names": {},
+      "latitude": 34.01325,
+      "longitude": -6.83255
+    },
+    {
+      "id": "MZ-GN-1040652",
+      "country_id": "MZ",
+      "name_en": "Maputo",
+      "display_names": {},
+      "latitude": -25.96553,
+      "longitude": 32.58322
+    },
+    {
+      "id": "MM-GN-6611854",
+      "country_id": "MM",
+      "name_en": "Nay Pyi Taw",
+      "display_names": {},
+      "latitude": 19.745,
+      "longitude": 96.12972
+    },
+    {
+      "id": "NA-GN-3352136",
+      "country_id": "NA",
+      "name_en": "Windhoek",
+      "display_names": {},
+      "latitude": -22.55941,
+      "longitude": 17.08323
+    },
+    {
+      "id": "NP-GN-1283240",
+      "country_id": "NP",
+      "name_en": "Kathmandu",
+      "display_names": {},
+      "latitude": 27.70169,
+      "longitude": 85.3206
+    },
+    {
+      "id": "NC-GN-2139521",
+      "country_id": "NC",
+      "name_en": "Noumea",
+      "display_names": {},
+      "latitude": -22.27407,
+      "longitude": 166.44884
+    },
+    {
+      "id": "NZ-GN-2179537",
+      "country_id": "NZ",
+      "name_en": "Wellington",
+      "display_names": {},
+      "latitude": -41.28664,
+      "longitude": 174.77557
+    },
+    {
+      "id": "NI-GN-3617763",
+      "country_id": "NI",
+      "name_en": "Managua",
+      "display_names": {},
+      "latitude": 12.13282,
+      "longitude": -86.2504
+    },
+    {
+      "id": "NE-GN-2440485",
+      "country_id": "NE",
+      "name_en": "Niamey",
+      "display_names": {},
+      "latitude": 13.51366,
+      "longitude": 2.1098
+    },
+    {
+      "id": "NG-GN-2352778",
+      "country_id": "NG",
+      "name_en": "Abuja",
+      "display_names": {},
+      "latitude": 9.05785,
+      "longitude": 7.49508
+    },
+    {
+      "id": "KP-GN-1871859",
+      "country_id": "KP",
+      "name_en": "Pyongyang",
+      "display_names": {},
+      "latitude": 39.03385,
+      "longitude": 125.75432
+    },
+    {
+      "id": "MK-GN-785842",
+      "country_id": "MK",
+      "name_en": "Skopje",
+      "display_names": {},
+      "latitude": 41.99646,
+      "longitude": 21.43141
+    },
+    {
+      "id": "OM-GN-287286",
+      "country_id": "OM",
+      "name_en": "Muscat",
+      "display_names": {},
+      "latitude": 23.58413,
+      "longitude": 58.40778
+    },
+    {
+      "id": "PK-GN-1176615",
+      "country_id": "PK",
+      "name_en": "Islamabad",
+      "display_names": {},
+      "latitude": 33.72148,
+      "longitude": 73.04329
+    },
+    {
+      "id": "PS-GN-7303419",
+      "country_id": "PS",
+      "name_en": "East Jerusalem",
+      "display_names": {},
+      "latitude": 31.78336,
+      "longitude": 35.23388
+    },
+    {
+      "id": "PA-GN-3703443",
+      "country_id": "PA",
+      "name_en": "Panama City",
+      "display_names": {},
+      "latitude": 8.9936,
+      "longitude": -79.51973
+    },
+    {
+      "id": "PG-GN-2088122",
+      "country_id": "PG",
+      "name_en": "Port Moresby",
+      "display_names": {},
+      "latitude": -9.47723,
+      "longitude": 147.15089
+    },
+    {
+      "id": "PY-GN-3439389",
+      "country_id": "PY",
+      "name_en": "Asuncion",
+      "display_names": {},
+      "latitude": -25.28646,
+      "longitude": -57.647
+    },
+    {
+      "id": "PR-GN-4568127",
+      "country_id": "PR",
+      "name_en": "San Juan",
+      "display_names": {},
+      "latitude": 18.46633,
+      "longitude": -66.10572
+    },
+    {
+      "id": "QA-GN-290030",
+      "country_id": "QA",
+      "name_en": "Doha",
+      "display_names": {},
+      "latitude": 25.28545,
+      "longitude": 51.53096
+    },
+    {
+      "id": "CG-GN-2260535",
+      "country_id": "CG",
+      "name_en": "Brazzaville",
+      "display_names": {},
+      "latitude": -4.26613,
+      "longitude": 15.28318
+    },
+    {
+      "id": "RO-GN-683506",
+      "country_id": "RO",
+      "name_en": "Bucharest",
+      "display_names": {},
+      "latitude": 44.43225,
+      "longitude": 26.10626
+    },
+    {
+      "id": "RW-GN-202061",
+      "country_id": "RW",
+      "name_en": "Kigali",
+      "display_names": {},
+      "latitude": -1.94995,
+      "longitude": 30.05885
+    },
+    {
+      "id": "SN-GN-2253354",
+      "country_id": "SN",
+      "name_en": "Dakar",
+      "display_names": {},
+      "latitude": 14.6937,
+      "longitude": -17.44406
+    },
+    {
+      "id": "RS-GN-792680",
+      "country_id": "RS",
+      "name_en": "Belgrade",
+      "display_names": {},
+      "latitude": 44.80401,
+      "longitude": 20.46513
+    },
+    {
+      "id": "SL-GN-2409306",
+      "country_id": "SL",
+      "name_en": "Freetown",
+      "display_names": {},
+      "latitude": 8.48714,
+      "longitude": -13.2356
+    },
+    {
+      "id": "SK-GN-3060972",
+      "country_id": "SK",
+      "name_en": "Bratislava",
+      "display_names": {},
+      "latitude": 48.14816,
+      "longitude": 17.10674
+    },
+    {
+      "id": "SI-GN-3196359",
+      "country_id": "SI",
+      "name_en": "Ljubljana",
+      "display_names": {},
+      "latitude": 46.05108,
+      "longitude": 14.50513
+    },
+    {
+      "id": "SB-GN-2108502",
+      "country_id": "SB",
+      "name_en": "Honiara",
+      "display_names": {},
+      "latitude": -9.43333,
+      "longitude": 159.95
+    },
+    {
+      "id": "SO-GN-53654",
+      "country_id": "SO",
+      "name_en": "Mogadishu",
+      "display_names": {},
+      "latitude": 2.03711,
+      "longitude": 45.34375
+    },
+    {
+      "id": "ZA-GN-964137",
+      "country_id": "ZA",
+      "name_en": "Pretoria",
+      "display_names": {},
+      "latitude": -25.74486,
+      "longitude": 28.18783
+    },
+    {
+      "id": "SS-GN-373303",
+      "country_id": "SS",
+      "name_en": "Juba",
+      "display_names": {},
+      "latitude": 4.85165,
+      "longitude": 31.58247
+    },
+    {
+      "id": "LK-GN-1248991",
+      "country_id": "LK",
+      "name_en": "Colombo",
+      "display_names": {},
+      "latitude": 6.93548,
+      "longitude": 79.84868
+    },
+    {
+      "id": "SD-GN-379252",
+      "country_id": "SD",
+      "name_en": "Khartoum",
+      "display_names": {},
+      "latitude": 15.55177,
+      "longitude": 32.53241
+    },
+    {
+      "id": "SR-GN-3383330",
+      "country_id": "SR",
+      "name_en": "Paramaribo",
+      "display_names": {},
+      "latitude": 5.86638,
+      "longitude": -55.16682
+    },
+    {
+      "id": "CH-GN-2661552",
+      "country_id": "CH",
+      "name_en": "Bern",
+      "display_names": {},
+      "latitude": 46.94809,
+      "longitude": 7.44744
+    },
+    {
+      "id": "SY-GN-170654",
+      "country_id": "SY",
+      "name_en": "Damascus",
+      "display_names": {},
+      "latitude": 33.5102,
+      "longitude": 36.29128
+    },
+    {
+      "id": "TW-GN-1668341",
+      "country_id": "TW",
+      "name_en": "Taipei",
+      "display_names": {},
+      "latitude": 25.05306,
+      "longitude": 121.52639
+    },
+    {
+      "id": "TJ-GN-1221874",
+      "country_id": "TJ",
+      "name_en": "Dushanbe",
+      "display_names": {},
+      "latitude": 38.53575,
+      "longitude": 68.77905
+    },
+    {
+      "id": "TZ-GN-160196",
+      "country_id": "TZ",
+      "name_en": "Dodoma",
+      "display_names": {},
+      "latitude": -6.17221,
+      "longitude": 35.73947
+    },
+    {
+      "id": "TL-GN-1645457",
+      "country_id": "TL",
+      "name_en": "Dili",
+      "display_names": {},
+      "latitude": -8.55861,
+      "longitude": 125.57361
+    },
+    {
+      "id": "TG-GN-2365267",
+      "country_id": "TG",
+      "name_en": "Lome",
+      "display_names": {},
+      "latitude": 6.12874,
+      "longitude": 1.22154
+    },
+    {
+      "id": "TT-GN-3573890",
+      "country_id": "TT",
+      "name_en": "Port of Spain",
+      "display_names": {},
+      "latitude": 10.66668,
+      "longitude": -61.51889
+    },
+    {
+      "id": "TN-GN-2464470",
+      "country_id": "TN",
+      "name_en": "Tunis",
+      "display_names": {},
+      "latitude": 36.81897,
+      "longitude": 10.16579
+    },
+    {
+      "id": "TM-GN-162183",
+      "country_id": "TM",
+      "name_en": "Ashgabat",
+      "display_names": {},
+      "latitude": 37.95,
+      "longitude": 58.38333
+    },
+    {
+      "id": "UG-GN-232422",
+      "country_id": "UG",
+      "name_en": "Kampala",
+      "display_names": {},
+      "latitude": 0.31628,
+      "longitude": 32.58219
+    },
+    {
+      "id": "UY-GN-3441575",
+      "country_id": "UY",
+      "name_en": "Montevideo",
+      "display_names": {},
+      "latitude": -34.90328,
+      "longitude": -56.18816
+    },
+    {
+      "id": "UZ-GN-1512569",
+      "country_id": "UZ",
+      "name_en": "Tashkent",
+      "display_names": {},
+      "latitude": 41.26465,
+      "longitude": 69.21627
+    },
+    {
+      "id": "VU-GN-2135171",
+      "country_id": "VU",
+      "name_en": "Port-Vila",
+      "display_names": {},
+      "latitude": -17.73648,
+      "longitude": 168.31366
+    },
+    {
+      "id": "VE-GN-3646738",
+      "country_id": "VE",
+      "name_en": "Caracas",
+      "display_names": {},
+      "latitude": 10.48801,
+      "longitude": -66.87919
+    },
+    {
+      "id": "EH-GN-2462881",
+      "country_id": "EH",
+      "name_en": "Laayoune",
+      "display_names": {},
+      "latitude": 27.1418,
+      "longitude": -13.18797
+    },
+    {
+      "id": "YE-GN-71137",
+      "country_id": "YE",
+      "name_en": "Sanaa",
+      "display_names": {},
+      "latitude": 15.35452,
+      "longitude": 44.20646
+    },
+    {
+      "id": "ZM-GN-909137",
+      "country_id": "ZM",
+      "name_en": "Lusaka",
+      "display_names": {},
+      "latitude": -15.40669,
+      "longitude": 28.28713
+    },
+    {
+      "id": "ZW-GN-890299",
+      "country_id": "ZW",
+      "name_en": "Harare",
+      "display_names": {},
+      "latitude": -17.82772,
+      "longitude": 31.05337
+    }
+  ],
+  "areas": [
+    {
+      "id": "92846060-a4bf-5155-8caf-9d3f4fc92c16",
+      "city_id": "IR-TEHRAN",
+      "category": "landmark",
+      "name_en": "Freedom Square",
+      "display_names": {
+        "fa": "میدان آزادی"
+      }
+    },
+    {
+      "id": "8690a591-baa4-55e9-8238-c745fb270847",
+      "city_id": "IR-TEHRAN",
+      "category": "landmark",
+      "name_en": "Milad Tower",
+      "display_names": {
+        "fa": "برج میلاد"
+      }
+    },
+    {
+      "id": "6c9f8816-74f0-5b4a-85f1-914d9d9fca7d",
+      "city_id": "IR-ISFAHAN",
+      "category": "landmark",
+      "name_en": "Naqsh-e Jahan Square",
+      "display_names": {
+        "fa": "میدان نقش جهان"
+      }
+    },
+    {
+      "id": "1d875eef-f7a4-5e7a-a221-a86c812f169d",
+      "city_id": "IR-SHIRAZ",
+      "category": "landmark",
+      "name_en": "Hafez Tomb",
+      "display_names": {
+        "fa": "حافظیه"
+      }
+    },
+    {
+      "id": "25740e3f-9410-5e7a-bb5f-c74af5e28832",
+      "city_id": "US-NEW-YORK",
+      "category": "landmark",
+      "name_en": "Times Square",
+      "display_names": {
+        "fa": "تایمز اسکوئر"
+      }
+    },
+    {
+      "id": "27b47dba-394c-56dd-a482-b44bef675ae4",
+      "city_id": "US-NEW-YORK",
+      "category": "landmark",
+      "name_en": "Central Park",
+      "display_names": {
+        "fa": "سنترال پارک"
+      }
+    },
+    {
+      "id": "cf781e65-dda0-5a2c-91a9-0d9b4e6e83be",
+      "city_id": "GB-LONDON",
+      "category": "landmark",
+      "name_en": "Tower Bridge",
+      "display_names": {
+        "fa": "پل تاور"
+      }
+    },
+    {
+      "id": "2f52c9a2-6c54-5d75-85d2-0bf9b56f189a",
+      "city_id": "JP-TOKYO",
+      "category": "landmark",
+      "name_en": "Shibuya Crossing",
+      "display_names": {
+        "fa": "چهارراه شیبویا"
+      }
+    }
+  ]
+}

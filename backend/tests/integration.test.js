@@ -85,10 +85,26 @@ test("PostgreSQL-backed API enforces hierarchy, status filters, location permiss
       const headers = { authorization: `Bearer ${token}` };
       const operatorHeaders = { authorization: `Bearer ${operatorToken}` };
 
-      const countries = await app.inject({ method: "GET", url: "/api/v1/countries", headers });
-      assert.equal(countries.statusCode, 200);
-      assert.equal(countries.json().data.length, 1);
-      assert.equal(countries.json().data[0].id.trim(), countryId);
+      let countryCursor = null;
+      let foundTestCountry = false;
+      do {
+        const countryUrl = "/api/v1/countries?limit=100" +
+          (countryCursor ? "&cursor=" + encodeURIComponent(countryCursor) : "");
+        const countries = await app.inject({ method: "GET", url: countryUrl, headers });
+        assert.equal(countries.statusCode, 200);
+        foundTestCountry ||= countries.json().data.some(country => country.id.trim() === countryId);
+        countryCursor = countries.json().page.next_cursor;
+      } while (countryCursor);
+      assert.ok(foundTestCountry, "Country listing must include the test country across its pages.");
+
+      const geography = await app.inject({ method: "GET", url: "/api/v1/geography", headers });
+      assert.equal(geography.statusCode, 200);
+      assert.ok(geography.json().data.countries.length >= 174, "Reference countries must be seeded.");
+      assert.ok(geography.json().data.countries.some(country => country.id === "IR" && country.numeric_code === "364"));
+      assert.ok(geography.json().data.cities.some(city => city.id === "IR-TEHRAN"));
+      const geographyTestCity = geography.json().data.cities.find(city => city.id === cityId);
+      assert.equal(geographyTestCity.camera_count, 3);
+      assert.ok(geography.json().data.areas.some(area => area.id === areaId));
 
       const cities = await app.inject({
         method: "GET", url: `/api/v1/countries/${countryId}/cities`, headers
