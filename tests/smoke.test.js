@@ -179,3 +179,7 @@ assert.ok(resetWorldBlock.includes('$("locationSearch").value = ""'), "Reset vie
 assert.ok(!html.includes('مدیریت نقاط +') && !html.includes('id="cameraManagerOverlay"') && !app.includes('const openCameraManager'), 'Low-value local point manager must be removed from the primary UI and runtime');
 assert.ok(html.includes('id="headerCameraViewBtn"') && app.includes('$("headerCameraViewBtn").addEventListener("click",openCameraView)'), 'Header Full View action is missing');
 assert.ok(app.includes('const closeCameraPreview = () =>') && app.includes('$("clearCameraSelection").addEventListener("click",closeCameraPreview)'), 'Closing the preview must not clear the selected camera');
+assert.ok(app.includes('$("headerCameraViewBtn").disabled=!(state.selectedCountry || state.selectedCity)'), "Full View must remain available after selecting a country or city");
+assert.ok(app.includes("if(!state.selectedCamera && !state.selectedCity && !state.selectedCountry)return"), "Geographic Full View must not require a selected camera");
+assert.ok(app.includes("cameraCountry(c)===state.selectedCountry.properties.name") && app.includes("state.selectedCity.id"), "Split view must scope cameras to the selected country or city");
+assert.ok(app.includes('scopeType+" MULTI-CAMERA VIEW"') && app.includes("NO REGISTERED CAMERAS IN THIS AREA"), "Geographic multi-view must identify its scope and handle empty inventories");
