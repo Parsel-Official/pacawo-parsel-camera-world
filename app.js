@@ -248,6 +248,26 @@
   };
   const cameraCity = (camera) => resolveCity(camera.cityId || camera.cityName || camera.city);
   const cameraCountry = (camera) => cameraCity(camera)?.country || "";
+  const cameraMatchesScope = (camera) => {
+    if (state.selectedCity) {
+      const city = cameraCity(camera);
+      return city?.id === state.selectedCity.id || city?.name === state.selectedCity.name || city?.nameEn === state.selectedCity.nameEn || camera.city === state.selectedCity.name || camera.cityName === state.selectedCity.nameEn || camera.cityName === state.selectedCity.name;
+    }
+    if (state.selectedCountry) {
+      const countryName = state.selectedCountry.properties.name;
+      const backendCountryId = state.selectedCountry.properties.backendCountryId;
+      return cameraCountry(camera) === countryName || Boolean(backendCountryId && camera.countryId === backendCountryId) || cameraCity(camera)?.country === countryName;
+    }
+    return false;
+  };
+  const syncHeaderCameraViewButton = () => {
+    const button = $("headerCameraViewBtn");
+    if (button) {
+      button.disabled = !(state.selectedCountry || state.selectedCity);
+      button.setAttribute("aria-disabled", String(button.disabled));
+      button.title = state.selectedCity ? "???? ????????? ?????????? ??? ??????????" : state.selectedCountry ? "???? ????????? ?????????? ???? ??????????" : "????? ?? ???? ?? ??? ?????? ????";
+    }
+  };
   const renderCameras = () => {
     const activeCity = state.selectedCity?.name;
     const citySource = state.backendConnected ? state.backendCities : cities;
@@ -388,7 +408,7 @@
   const clearCameraSelection = () => {
     state.selectedCamera = null;
     $("cameraPreview").classList.remove("camera-preview-selected");
-    $("cameraPreview").removeAttribute("data-selected-camera"); $("headerCameraViewBtn").disabled=!(state.selectedCountry || state.selectedCity); closeCameraView();
+    $("cameraPreview").removeAttribute("data-selected-camera"); syncHeaderCameraViewButton(); closeCameraView();
     $("previewName").textContent = "انتخاب دوربین";
     $("previewLocation").textContent = "برای مشاهده جزئیات، یک دوربین را انتخاب کنید.";
     $("previewCode").textContent = "NO SIGNAL SELECTED";
@@ -429,7 +449,7 @@
     requestAnimationFrame(() => {
       if (state.selectedCamera?.id === camera.id) preview.classList.add("camera-preview-selected");
     });
-    $("cameraPreview").dataset.selectedCamera = camera.id; $("headerCameraViewBtn").disabled=false; ensureCameraView();
+    $("cameraPreview").dataset.selectedCamera = camera.id; syncHeaderCameraViewButton(); ensureCameraView();
     $("stageLabel").textContent = "CAMERA / "+camera.id;
     renderCameras();
     log("CAMERA FOCUS: "+camera.id+" / "+camera.name, "success");
@@ -957,9 +977,38 @@
     const info = $("cameraPreview")?.querySelector(".preview-info");
     if (!$("cameraViewOverlay")) { const o=document.createElement("section"); o.id="cameraViewOverlay"; o.className="camera-view-overlay hidden"; o.innerHTML='<div class="camera-view-panel"><header><div><small>PACAWO / ADVANCED VIEWING</small><h2 id="cameraViewTitle">CAMERA FOCUS</h2><p id="cameraViewMeta"></p></div><span>NO LIVE STREAM</span><button id="closeCameraView" type="button">×</button></header><nav><button data-layout="focus" class="active">FOCUS</button><button data-layout="split2">SPLIT 2</button><button data-layout="split4">SPLIT 4</button><button data-layout="split9">SPLIT 9</button></nav><div id="cameraViewGrid" class="camera-view-grid focus"></div><footer>SIMULATED PREVIEW · REAL STREAM INTEGRATION PENDING</footer></div>'; document.body.appendChild(o); o.querySelector("#closeCameraView").addEventListener("click",closeCameraView); o.addEventListener("click",e=>{if(e.target===o)closeCameraView();}); o.querySelectorAll("[data-layout]").forEach(b=>b.addEventListener("click",()=>{cameraViewMode.value=b.dataset.layout;renderCameraView();})); }
   };
-  const openCameraView = () => { ensureCameraView(); if(!state.selectedCamera && !state.selectedCity && !state.selectedCountry)return; $("cameraViewOverlay").classList.remove("hidden"); renderCameraView(); };
+  const openCameraView = () => { syncHeaderCameraViewButton(); if (!state.selectedCountry && !state.selectedCity) { notify("????? ?? ???? ?? ??? ?? ?????? ????"); return; } ensureCameraView(); cameraViewMode.value = cameraViewMode.value || "split2"; $("cameraViewOverlay").classList.remove("hidden"); renderCameraView(); };
   const closeCameraView = () => { if($("cameraViewOverlay"))$("cameraViewOverlay").classList.add("hidden"); };
-  const renderCameraView = () => { const n=cameraViewMode.value==="focus"?1:Number(cameraViewMode.value.slice(5)); let scoped=[]; let scopeLabel="GLOBAL"; if(state.selectedCity){scoped=state.cameras.filter(c=>c.cityId===state.selectedCity.id || c.city===state.selectedCity.name || c.cityName===state.selectedCity.nameEn || c.cityName===state.selectedCity.name);scopeLabel=state.selectedCity.name;} else if(state.selectedCountry){scoped=state.cameras.filter(c=>cameraCountry(c)===state.selectedCountry.properties.name || c.countryId===state.selectedCountry.properties.backendCountryId);scopeLabel=displayCountry(state.selectedCountry.properties.name);} else if(state.selectedCamera){scoped=state.cameras.filter(c=>c.city===state.selectedCamera.city);scopeLabel=state.selectedCamera.city;} const candidates=state.selectedCamera?[state.selectedCamera,...scoped.filter(c=>c.id!==state.selectedCamera.id)]:scoped; const pool=candidates.slice(0,n); const grid=$("cameraViewGrid"); grid.className="camera-view-grid "+(n===1?"focus":"split-"+n); grid.replaceChildren(); pool.forEach(c=>{const tile=document.createElement("article");tile.className="camera-view-tile";tile.innerHTML='<div class="camera-view-screen"><span>SIMULATED PREVIEW / NO LIVE FEED</span><b>+</b></div>';const meta=document.createElement("div");meta.className="camera-view-meta";const name=document.createElement("strong");name.textContent=c.name;const id=document.createElement("small");id.textContent=c.id+" / "+c.city;meta.append(name,id);tile.append(meta);grid.append(tile);}); if(!pool.length){const empty=document.createElement("div");empty.className="camera-view-empty";empty.textContent="NO REGISTERED CAMERAS IN THIS AREA / دوربینی در این محدوده ثبت نشده است";grid.append(empty);} const scopeType=state.selectedCity?"CITY":state.selectedCountry?"COUNTRY":"CAMERA"; $("cameraViewTitle").textContent=n===1?"CAMERA FOCUS":scopeType+" MULTI-CAMERA VIEW";$("cameraViewMeta").textContent=scopeLabel+(state.selectedCamera?" / "+state.selectedCamera.id:" / "+scoped.length+" CAMERAS"); $("cameraViewOverlay").querySelectorAll("[data-layout]").forEach(b=>b.classList.toggle("active",b.dataset.layout===cameraViewMode.value)); };
+  const renderCameraView = () => {
+    const n = cameraViewMode.value === "focus" ? 1 : Number(cameraViewMode.value.slice(5));
+    const scoped = state.cameras.filter(cameraMatchesScope);
+    const candidates = state.selectedCamera && scoped.some(c => c.id === state.selectedCamera.id)
+      ? [state.selectedCamera, ...scoped.filter(c => c.id !== state.selectedCamera.id)]
+      : scoped;
+    const pool = candidates.slice(0, n);
+    const grid = $("cameraViewGrid");
+    grid.className = "camera-view-grid " + (n === 1 ? "focus" : "split-" + n);
+    grid.replaceChildren();
+    pool.forEach(camera => {
+      const tile = document.createElement("article");
+      tile.className = "camera-view-tile";
+      tile.innerHTML = '<div class="camera-view-screen"><span>SIMULATED PREVIEW / NO LIVE FEED</span><b>+</b></div>';
+      const meta = document.createElement("div"); meta.className = "camera-view-meta";
+      const name = document.createElement("strong"); name.textContent = camera.name;
+      const id = document.createElement("small"); id.textContent = camera.id + " / " + (camera.cityName || camera.city || "LOCATION UNKNOWN");
+      meta.append(name, id); tile.append(meta); grid.append(tile);
+    });
+    if (!pool.length) {
+      const empty = document.createElement("div"); empty.className = "camera-view-empty";
+      empty.textContent = "NO REGISTERED CAMERAS IN THIS AREA / ?? ??? ?????? ?????? ?????????? ???? ?????";
+      grid.append(empty);
+    }
+    const scopeType = state.selectedCity ? "CITY" : "COUNTRY";
+    const scopeLabel = state.selectedCity ? state.selectedCity.name : displayCountry(state.selectedCountry.properties.name);
+    $("cameraViewTitle").textContent = scopeType + " MULTI-CAMERA VIEW";
+    $("cameraViewMeta").textContent = scopeLabel + " / " + scoped.length + " REGISTERED CAMERAS";
+    $("cameraViewOverlay").querySelectorAll("[data-layout]").forEach(button => button.classList.toggle("active", button.dataset.layout === cameraViewMode.value));
+  };
   ensureCameraView();
   const commands = {
     HELP: () => ["AVAILABLE COMMANDS:","HELP                 show this help","COUNTRIES            list loaded countries","CITIES               list cities in selected country","GO <country>         fly to a country","CITY <city>          zoom to a sample city","CAMERAS              list camera demo points","CAM <camera-id>      focus a camera point","FAV <camera-id>      toggle camera favorite","FAVORITES            list favorite cameras","MULTIVIEW            open favorite camera grid","CLOSEVIEW            close multi-view","HOME                 reset globe to world view","FILTER COUNTRY <name> filter camera points by country","FILTER CITY <name>    filter camera points by city","FILTER RESET         clear geographic filters","STATUS               show current selection"],
