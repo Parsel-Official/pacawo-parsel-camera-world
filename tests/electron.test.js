@@ -76,3 +76,8 @@ assert.equal(pkg.scripts["dist:win"], "electron-builder --win --publish never", 
 assert.equal(pkg.build.nsis.differentialPackage, false, "Use a non-differential NSIS package when ZIP payloads are selected");
 assert.equal(pkg.build.nsis.useZip, true, "Installer packaging must avoid high-memory 7-Zip LZMA compression");
 assert.equal(pkg.build.portable.useZip, true, "Portable packaging must avoid high-memory 7-Zip LZMA compression");
+
+assert.ok(preload.includes('ipcRenderer.invoke("worldview:backend:import-cameras"'), "Bulk camera import must use a narrow preload bridge");
+assert.ok(main.includes('"/api/v1/cameras/bulk"') && main.includes("items.length > 100"), "Main process must enforce a bounded authenticated bulk-import request");
+assert.ok(rendererUi.includes("parseInventoryCsv") && rendererUi.includes("DOWNLOAD CSV TEMPLATE"), "Inventory admin must provide CSV template and parser");
+assert.ok(rendererUi.includes("bridge.importCameras(items)") && rendererUi.includes("All rows are validated together"), "CSV import must use the secure bridge and confirm all-or-nothing import");

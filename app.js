@@ -655,6 +655,110 @@
     managerOverlay.setAttribute("aria-hidden", "true");
     managerOverlay.innerHTML = '<section class="backend-dialog backend-inventory-dialog" role="dialog" aria-modal="true" aria-labelledby="backendInventoryTitle"><h2 id="backendInventoryTitle">ORGANIZATION CAMERA INVENTORY</h2><p>Manage camera metadata only. This panel does not configure credentials or open live video streams.</p><form id="backendInventoryForm"><label for="backendCameraCity">CITY</label><select id="backendCameraCity" required></select><label for="backendCameraArea">AREA / PLACE</label><select id="backendCameraArea"><option value="">No area assigned</option></select><label for="backendCameraName">CAMERA NAME (ENGLISH)</label><input id="backendCameraName" maxlength="160" minlength="2" required><label for="backendCameraSource">SOURCE TYPE</label><select id="backendCameraSource"><option value="managed">Managed</option><option value="partner">Partner</option></select><label for="backendCameraReference">SOURCE REFERENCE</label><input id="backendCameraReference" maxlength="200" required><div class="backend-inventory-coordinates"><div><label for="backendCameraLat">LATITUDE</label><input id="backendCameraLat" type="number" min="-90" max="90" step="any"></div><div><label for="backendCameraLng">LONGITUDE</label><input id="backendCameraLng" type="number" min="-180" max="180" step="any"></div></div><label for="backendCameraOperational">OPERATIONAL STATUS</label><select id="backendCameraOperational"><option value="active">Active</option><option value="maintenance">Maintenance</option><option value="inactive">Inactive</option></select><label for="backendCameraConnectivity">CONNECTIVITY STATUS</label><select id="backendCameraConnectivity"><option value="unknown">Unknown</option><option value="online">Online</option><option value="offline">Offline</option></select><p id="backendInventoryError" class="backend-dialog-status" role="alert" aria-live="polite"></p><div class="backend-dialog-actions"><button type="button" id="backendInventoryClose">CLOSE</button><button type="button" id="backendInventoryCancel" hidden>CANCEL EDIT</button><button type="submit" id="backendInventorySave">CREATE CAMERA</button></div></form><div class="managed-camera-heading"><h3>REGISTERED CAMERAS</h3><span id="backendInventoryCount" class="count">0</span></div><div id="backendInventoryList" class="managed-camera-list"></div></section>';
     document.body.appendChild(managerOverlay);
+    const importToolbar = document.createElement("div");
+    importToolbar.className = "inventory-import-toolbar";
+    const templateButton = document.createElement("button");
+    templateButton.type = "button";
+    templateButton.textContent = "DOWNLOAD CSV TEMPLATE";
+    const importButton = document.createElement("button");
+    importButton.type = "button";
+    importButton.textContent = "IMPORT CSV (MAX 100)";
+    const importFile = document.createElement("input");
+    importFile.type = "file";
+    importFile.accept = ".csv,text/csv";
+    importFile.hidden = true;
+    const importStatus = document.createElement("p");
+    importStatus.className = "inventory-import-status";
+    importStatus.setAttribute("role", "status");
+    importStatus.setAttribute("aria-live", "polite");
+    importToolbar.append(templateButton, importButton, importFile, importStatus);
+    managerOverlay.querySelector(".backend-inventory-dialog").insertBefore(importToolbar, managerOverlay.querySelector(".managed-camera-heading"));
+    templateButton.addEventListener("click", () => {
+      const csv = "\uFEFFcity_id,area_id,name_en,source_type,source_reference,latitude,longitude,operational_status,connectivity_status,name_fa\r\n";
+      const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "pacawo-camera-inventory-template.csv";
+      link.click();
+      URL.revokeObjectURL(url);
+    });
+    importButton.addEventListener("click", () => {
+      if (!state.backendConnected || !state.backendCanWrite) return;
+      importFile.click();
+    });
+    const parseInventoryCsv = (source) => {
+      const rows = [];
+      let row = [], field = "", quoted = false;
+      const input = source.replace(/^\uFEFF/, "");
+      for (let index = 0; index < input.length; index += 1) {
+        const char = input[index];
+        if (quoted) {
+          if (char === '"' && input[index + 1] === '"') { field += '"'; index += 1; }
+          else if (char === '"') quoted = false;
+          else field += char;
+        } else if (char === '"' && field.length === 0) quoted = true;
+        else if (char === ",") { row.push(field); field = ""; }
+        else if (char === "\n" || char === "\r") {
+          if (char === "\r" && input[index + 1] === "\n") index += 1;
+          row.push(field); field = "";
+          if (row.some(value => value.trim() !== "")) rows.push(row);
+          row = [];
+        } else field += char;
+      }
+      if (quoted) throw new Error("CSV contains an unclosed quoted field.");
+      row.push(field);
+      if (row.some(value => value.trim() !== "")) rows.push(row);
+      if (rows.length < 2) throw new Error("CSV must contain a header and at least one camera row.");
+      const headers = rows.shift().map(value => value.trim().toLowerCase());
+      if (new Set(headers).size !== headers.length) throw new Error("CSV contains duplicate column names.");
+      const required = ["city_id", "name_en", "source_type", "source_reference"];
+      for (const key of required) if (!headers.includes(key)) throw new Error("Missing required CSV column: " + key);
+      if (rows.length > 100) throw new Error("A single import is limited to 100 camera records.");
+      return rows.map((values, index) => {
+        if (values.length !== headers.length) throw new Error("CSV row " + (index + 2) + " has a different number of columns than the header.");
+        const record = Object.fromEntries(headers.map((key, column) => [key, (values[column] || "").trim()]));
+        const cityId = record.city_id;
+        if (!state.backendCities.some(city => city.id === cityId)) throw new Error("Unknown city_id on CSV row " + (index + 2) + ": " + cityId);
+        if (record.area_id && !state.backendAreas.some(area => area.id === record.area_id && area.city_id === cityId && area.status === "active")) throw new Error("Area does not belong to the selected city on CSV row " + (index + 2) + ".");
+        if (record.source_type !== "managed" && record.source_type !== "partner") throw new Error("source_type must be managed or partner on CSV row " + (index + 2) + ".");
+        if (record.name_en.length < 2 || record.name_en.length > 160 || !record.source_reference || record.source_reference.length > 200) throw new Error("Invalid name_en or source_reference on CSV row " + (index + 2) + ".");
+        const latitude = record.latitude === "" ? null : Number(record.latitude);
+        const longitude = record.longitude === "" ? null : Number(record.longitude);
+        if ((latitude === null) !== (longitude === null) || (latitude !== null && (!Number.isFinite(latitude) || latitude < -90 || latitude > 90 || !Number.isFinite(longitude) || longitude < -180 || longitude > 180))) throw new Error("Invalid coordinate pair on CSV row " + (index + 2) + ".");
+        const operational = record.operational_status || "active";
+        const connectivity = record.connectivity_status || "unknown";
+        if (!["active", "inactive", "maintenance"].includes(operational) || !["online", "offline", "unknown"].includes(connectivity)) throw new Error("Invalid status on CSV row " + (index + 2) + ".");
+        const displayNames = record.name_fa ? { fa: record.name_fa } : {};
+        return { city_id: cityId, area_id: record.area_id || null, name_en: record.name_en, source_type: record.source_type, source_reference: record.source_reference, latitude, longitude, operational_status: operational, connectivity_status: connectivity, display_names: displayNames };
+      });
+    };
+    importFile.addEventListener("change", async () => {
+      const file = importFile.files?.[0];
+      importFile.value = "";
+      if (!file) return;
+      importButton.disabled = true;
+      templateButton.disabled = true;
+      importStatus.textContent = "READING CSV...";
+      try {
+        const items = parseInventoryCsv(await file.text());
+        const preview = items.slice(0, 5).map((item, index) => (index + 1) + ". " + item.name_en + " / " + item.city_id).join("\n");
+        const remaining = items.length > 5 ? "\n... and " + (items.length - 5) + " more records." : "";
+        const approved = window.confirm("CSV IMPORT PREVIEW (" + items.length + " RECORDS)\n\n" + preview + remaining + "\n\nAll rows are validated together. If any row conflicts or is invalid, no rows are committed. No video streams are configured by this import.");
+        if (!approved) { importStatus.textContent = "Import cancelled."; return; }
+        importStatus.textContent = "IMPORTING " + items.length + " RECORDS...";
+        const result = await bridge.importCameras(items);
+        await synchronize();
+        renderBackendManager();
+        resetBackendManagerForm();
+        importStatus.textContent = "IMPORTED " + (result.meta?.imported ?? result.data?.length ?? items.length) + " RECORDS. INVENTORY SYNCHRONIZED.";
+        notify("Camera inventory imported");
+      } catch (failure) {
+        importStatus.textContent = failure.message;
+      } finally {
+        importButton.disabled = false;
+        templateButton.disabled = false;
+      }
+    });
     const managerForm = managerOverlay.querySelector("#backendInventoryForm");
     const managerCity = managerOverlay.querySelector("#backendCameraCity");
     const managerArea = managerOverlay.querySelector("#backendCameraArea");

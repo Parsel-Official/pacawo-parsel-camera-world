@@ -28,9 +28,11 @@ test("PostgreSQL-backed API enforces hierarchy, status filters, location permiss
     const maintenanceCameraId = randomUUID();
     const otherOrgCameraId = randomUUID();
     const cameraIds = [activeCameraId, inactiveCameraId, maintenanceCameraId, otherOrgCameraId];
+    const bulkCameraIds = [];
     const token = randomBytes(32).toString("base64url");
     const operatorToken = randomBytes(32).toString("base64url");
     let countryId;
+    let bulkSource = null;
     let app;
 
     try {
@@ -190,6 +192,34 @@ test("PostgreSQL-backed API enforces hierarchy, status filters, location permiss
       assert.equal(deactivatedManagedCamera.statusCode, 200);
       assert.equal(deactivatedManagedCamera.json().data.operational_status, "inactive");
 
+      bulkSource = "integration-bulk:" + randomUUID();
+      const bulkImport = await app.inject({
+        method: "POST", url: "/api/v1/cameras/bulk", headers: operatorHeaders,
+        payload: { items: [
+          { city_id: cityId, area_id: areaId, name_en: "Bulk Camera One", source_type: "managed", source_reference: bulkSource + ":1", latitude: 35.75, longitude: 51.46 },
+          { city_id: cityId, area_id: areaId, name_en: "Bulk Camera Two", source_type: "partner", source_reference: bulkSource + ":2" }
+        ] }
+      });
+      assert.equal(bulkImport.statusCode, 201);
+      assert.equal(bulkImport.json().meta.imported, 2);
+      bulkCameraIds.push(...bulkImport.json().data.map(camera => camera.id));
+      const bulkAudit = await pool.query("SELECT count(*)::int AS count FROM inventory_audit_events WHERE entity_id = ANY($1::uuid[])", [bulkCameraIds]);
+      assert.equal(bulkAudit.rows[0].count, 2, "Every imported camera must have an audit event.");
+      const duplicateImport = await app.inject({
+        method: "POST", url: "/api/v1/cameras/bulk", headers: operatorHeaders,
+        payload: { items: [{ city_id: cityId, name_en: "Duplicate Ref", source_type: "managed", source_reference: bulkSource + ":1" }] }
+      });
+      assert.equal(duplicateImport.statusCode, 409);
+      const invalidBatch = await app.inject({
+        method: "POST", url: "/api/v1/cameras/bulk", headers: operatorHeaders,
+        payload: { items: [
+          { city_id: cityId, name_en: "Would Roll Back", source_type: "managed", source_reference: bulkSource + ":rollback" },
+          { city_id: countryId + "-MISSING", name_en: "Invalid City", source_type: "managed", source_reference: bulkSource + ":invalid" }
+        ] }
+      });
+      assert.equal(invalidBatch.statusCode, 422);
+      const rolledBack = await pool.query("SELECT count(*)::int AS count FROM cameras WHERE organization_id = $1 AND source_reference = $2", [orgId, bulkSource + ":rollback"]);
+      assert.equal(rolledBack.rows[0].count, 0, "Bulk import must roll back every row when any city is invalid.");
       const auditEvents = await pool.query(
         "SELECT action FROM inventory_audit_events WHERE entity_id = $1 ORDER BY created_at ASC",
         [managedCameraId]);
@@ -197,7 +227,8 @@ test("PostgreSQL-backed API enforces hierarchy, status filters, location permiss
         ["camera.created", "camera.updated", "camera.deactivated"]);
     } finally {
       if (app) await app.close();
-      await pool.query("DELETE FROM cameras WHERE id = ANY($1::uuid[])", [cameraIds]).catch(() => {});
+      await pool.query("DELETE FROM cameras WHERE id = ANY($1::uuid[])", [[...cameraIds, ...bulkCameraIds]]).catch(() => {});
+      if (bulkSource) await pool.query("DELETE FROM cameras WHERE organization_id = $1 AND source_reference LIKE $2", [orgId, bulkSource + "%"]).catch(() => {});
       await pool.query("DELETE FROM organizations WHERE id = ANY($1::uuid[])", [[orgId, otherOrgId]]).catch(() => {});
       await pool.query("DELETE FROM app_users WHERE id = ANY($1::uuid[])", [[userId, otherUserId, operatorUserId]]).catch(() => {});
       await pool.query("DELETE FROM areas WHERE id = $1", [areaId]).catch(() => {});

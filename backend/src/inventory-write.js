@@ -64,6 +64,10 @@ export function registerInventoryWriteRoutes(app, pool) {
         const area = await client.query("SELECT id FROM areas WHERE id = $1 AND city_id = $2 AND status = 'active' FOR SHARE", [body.area_id, body.city_id]);
         if (!area.rowCount) return { missing: "area" };
       }
+      const duplicate = await client.query(
+        "SELECT id FROM cameras WHERE organization_id = $1 AND source_type = $2 AND lower(source_reference) = lower($3) LIMIT 1",
+        [request.auth.organizationId, body.source_type, body.source_reference.trim()]);
+      if (duplicate.rowCount) return { duplicate: true };
       const inserted = await client.query(
         "INSERT INTO cameras (organization_id,city_id,area_id,name_en,display_names,latitude,longitude,operational_status,connectivity_status,source_type,source_reference) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING " + CAMERA_SELECT,
         [request.auth.organizationId, body.city_id, body.area_id ?? null, body.name_en.trim(),
@@ -76,11 +80,58 @@ export function registerInventoryWriteRoutes(app, pool) {
         [request.auth.organizationId, request.auth.userId, camera.id, request.id, camera]);
       return { camera };
     });
+    if (result.duplicate) return sendError(reply, 409, "DUPLICATE_SOURCE_REFERENCE", "A source reference already exists in this organization.", request.id);
     if (result.missing === "city") return sendError(reply, 404, "CITY_NOT_FOUND", "The selected city does not exist or is inactive.", request.id);
     if (result.missing === "area") return sendError(reply, 404, "AREA_NOT_FOUND", "The selected area does not belong to the selected city or is inactive.", request.id);
     return reply.code(201).send({ data: result.camera, meta: { request_id: request.id } });
   });
 
+  app.post("/api/v1/cameras/bulk", {
+    preHandler: requireWrite,
+    schema: { body: { type: "object", additionalProperties: false, required: ["items"], properties: {
+      items: { type: "array", minItems: 1, maxItems: 100, items: {
+        type: "object", additionalProperties: false, required: ["city_id", "name_en", "source_type", "source_reference"], properties
+      }
+    } } } }
+  }, async (request, reply) => {
+    const items = request.body.items;
+    const seen = new Set();
+    for (const [index, item] of items.entries()) {
+      if (!coordinatesValid(item) || item.name_en.trim().length < 2 || !item.source_reference.trim()) {
+        return sendError(reply, 400, "VALIDATION_ERROR", "Invalid camera metadata or coordinate pair at row " + (index + 2) + ".", request.id);
+      }
+      const key = item.source_type + ":" + item.source_reference.trim().toLowerCase();
+      if (seen.has(key)) return sendError(reply, 409, "DUPLICATE_SOURCE_REFERENCE", "The import contains a duplicate source reference.", request.id);
+      seen.add(key);
+    }
+    try {
+      const result = await transaction(pool, async (client) => {
+        const insertedRows = [];
+        for (const item of items) {
+          const city = await client.query("SELECT id FROM cities WHERE id = $1 AND status = 'active' FOR SHARE", [item.city_id]);
+          if (!city.rowCount) throw Object.assign(new Error("Missing city."), { code: "PACAWO_CITY_NOT_FOUND" });
+          if (item.area_id) {
+            const area = await client.query("SELECT id FROM areas WHERE id = $1 AND city_id = $2 AND status = 'active' FOR SHARE", [item.area_id, item.city_id]);
+            if (!area.rowCount) throw Object.assign(new Error("Missing area."), { code: "PACAWO_AREA_NOT_FOUND" });
+          }
+          const duplicate = await client.query("SELECT id FROM cameras WHERE organization_id = $1 AND source_type = $2 AND lower(source_reference) = lower($3) LIMIT 1", [request.auth.organizationId, item.source_type, item.source_reference.trim()]);
+          if (duplicate.rowCount) throw Object.assign(new Error("Duplicate source reference."), { code: "PACAWO_DUPLICATE_SOURCE_REFERENCE" });
+          const inserted = await client.query("INSERT INTO cameras (organization_id,city_id,area_id,name_en,display_names,latitude,longitude,operational_status,connectivity_status,source_type,source_reference) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING " + CAMERA_SELECT,
+            [request.auth.organizationId, item.city_id, item.area_id ?? null, item.name_en.trim(), item.display_names ?? {}, item.latitude ?? null, item.longitude ?? null, item.operational_status ?? "active", item.connectivity_status ?? "unknown", item.source_type, item.source_reference.trim()]);
+          const camera = inserted.rows[0];
+          await client.query("INSERT INTO inventory_audit_events (organization_id,actor_user_id,action,entity_type,entity_id,request_id,after_data) VALUES ($1,$2,'camera.created','camera',$3,$4,$5)", [request.auth.organizationId, request.auth.userId, camera.id, request.id, camera]);
+          insertedRows.push(camera);
+        }
+        return { cameras: insertedRows };
+      });
+      return reply.code(201).send({ data: result.cameras, meta: { request_id: request.id, imported: result.cameras.length } });
+    } catch (error) {
+      if (error.code === "PACAWO_CITY_NOT_FOUND") return sendError(reply, 422, "CITY_NOT_FOUND", "One or more rows reference a missing or inactive city; no records were imported.", request.id);
+      if (error.code === "PACAWO_AREA_NOT_FOUND") return sendError(reply, 422, "AREA_NOT_FOUND", "One or more rows reference an area outside its city or inactive; no records were imported.", request.id);
+      if (error.code === "PACAWO_DUPLICATE_SOURCE_REFERENCE" || error.code === "23505") return sendError(reply, 409, "DUPLICATE_SOURCE_REFERENCE", "A source reference already exists in this organization; no records were imported.", request.id);
+      throw error;
+    }
+  });
   const editable = Object.fromEntries(Object.entries(properties).filter(([key]) =>
     !["city_id", "source_type", "source_reference"].includes(key)));
 

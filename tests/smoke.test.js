@@ -191,3 +191,7 @@ assert.ok(app.includes("const syncHeaderCameraViewButton = () =>") && app.includ
 assert.ok(app.includes("const openCameraView = () =>") && app.includes("if (!state.selectedCountry && !state.selectedCity)"), "Geographic Full View must open without selecting a camera");
 assert.ok(app.includes("const cameraMatchesScope = (camera) =>") && app.includes("city?.id === state.selectedCity.id") && app.includes("cameraCountry(camera) === countryName"), "Split view must scope cameras robustly to the selected country or city");
 assert.ok(app.includes("scopeType + \" MULTI-CAMERA VIEW\"") && app.includes("NO REGISTERED CAMERAS IN THIS AREA"), "Geographic multi-view must identify its scope and handle empty inventories");
+
+assert.ok(app.includes("parseInventoryCsv") && app.includes("IMPORT CSV (MAX 100)"), "Organization inventory CSV import UI is missing");
+assert.ok(app.includes("pacawo-camera-inventory-template.csv") && app.includes("city_id,area_id,name_en"), "Camera inventory CSV template is missing");
+assert.ok(app.includes("state.backendAreas.some(area => area.id === record.area_id && area.city_id === cityId"), "CSV area references must be checked against the selected city");

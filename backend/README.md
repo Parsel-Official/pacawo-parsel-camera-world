@@ -96,11 +96,12 @@ The API also exposes organization-scoped metadata management for principals with
 `inventory:write`:
 
 - `POST /api/v1/cameras` creates managed/partner camera metadata with required source provenance.
+- `POST /api/v1/cameras/bulk` imports 1-100 records atomically; any invalid city/area or duplicate source reference rolls back the entire batch.
 - `PATCH /api/v1/cameras/:cameraId` updates allowed metadata and status fields.
 - `DELETE /api/v1/cameras/:cameraId` performs soft deactivation, not physical deletion.
 
-Writes validate city/area relationships and coordinate pairs, execute transactionally, and append
+Writes validate city/area relationships and coordinate pairs, enforce organization-scoped case-insensitive source-reference uniqueness, execute transactionally, and append
 actor- and request-scoped before/after audit events. Creation does not automatically mark a record
 as verified. The API does not accept demo records through the managed-write route.
 
-The Electron main/preload bridge and permission-gated INVENTORY ADMIN panel expose these operations. The API re-checks authorization on every write.
+The Electron main/preload bridge and permission-gated INVENTORY ADMIN panel expose these operations. The panel can download a blank CSV template and import up to 100 operator-supplied records after local validation and explicit confirmation; imports are atomic and fully audited. The API re-checks authorization on every write.

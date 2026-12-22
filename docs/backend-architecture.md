@@ -34,12 +34,13 @@ The migrations define organizations, users, memberships, roles, permissions, has
 - `GET /api/v1/cities/:cityId/areas`
 - `GET /api/v1/cities/:cityId/cameras`
 - `GET /api/v1/cameras/:cameraId`
+- `POST /api/v1/cameras/bulk` (atomic, permission-gated import of up to 100 records)
 
-Inventory reads and writes are organization-scoped and parameterized. Cursor pagination is bounded. The development-only bootstrap provisions a local administrator and rotates a 30-day token. Managed camera metadata create/update/soft-deactivation and before/after audit event persistence are implemented. Production token lifecycle, external identity integration, and stream-session brokering remain out of scope.
+Inventory reads and writes are organization-scoped and parameterized. Cursor pagination is bounded. The development-only bootstrap provisions a local administrator and rotates a 30-day token. Managed camera metadata create/update/soft-deactivation, atomic bulk import (up to 100 records), organization-scoped unique source references, and audit event persistence are implemented. Production token lifecycle, external identity integration, and stream-session brokering remain out of scope.
 
 ## Local development
 
-A local PostgreSQL 16 container is configured in `backend/compose.yaml` with a named persistent volume and loopback-only port binding. Migrations 001-004 and the idempotent reference-geography seed were applied. The database contains 174 countries/territories, 193 cities, and 8 named places; no camera inventory is seeded. PostgreSQL was restarted and returned healthy with the seeded records intact. The API is managed by `backend/scripts/start-api.ps1` and `stop-api.ps1`; liveness/readiness and authenticated geography requests were verified. Root smoke/Electron tests, 16 backend unit tests, and the PostgreSQL integration test passed. Repeatable setup instructions are in `backend/README.md`.
+A local PostgreSQL 16 container is configured in `backend/compose.yaml` with a named persistent volume and loopback-only port binding. Migrations 001-005 and the idempotent reference-geography seed were applied. The database contains 174 countries/territories, 193 cities, and 8 named places; no camera inventory is seeded. PostgreSQL was restarted and returned healthy with the seeded records intact. The API is managed by `backend/scripts/start-api.ps1` and `stop-api.ps1`; liveness/readiness and authenticated geography requests were verified. Root smoke/Electron tests, 19 backend unit tests, and the PostgreSQL integration test passed, including atomic multi-record import, rollback, duplicate-reference rejection, and audit persistence. Repeatable setup instructions are in `backend/README.md`.
 
 Do not put production secrets in the repository. The backend environment file is ignored by Git.
 

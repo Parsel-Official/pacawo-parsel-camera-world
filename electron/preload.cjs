@@ -8,6 +8,7 @@ contextBridge.exposeInMainWorld("worldViewDesktop", Object.freeze({
     connect: (baseUrl, token) => ipcRenderer.invoke("worldview:backend:connect", { baseUrl, token }),
     sync: () => ipcRenderer.invoke("worldview:backend:sync"),
     createCamera: (input) => ipcRenderer.invoke("worldview:backend:create-camera", input),
+    importCameras: (items) => ipcRenderer.invoke("worldview:backend:import-cameras", items),
     updateCamera: (cameraId, input) => ipcRenderer.invoke("worldview:backend:update-camera", cameraId, input),
     deactivateCamera: (cameraId) => ipcRenderer.invoke("worldview:backend:deactivate-camera", cameraId),
     disconnect: () => ipcRenderer.invoke("worldview:backend:disconnect")

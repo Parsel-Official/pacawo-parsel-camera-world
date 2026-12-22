@@ -413,3 +413,8 @@ html,body{width:100%;height:100%;min-height:0;overflow:hidden}
 .camera-empty-state p{margin:0;color:#8aa3b1;font-size:10px;line-height:1.7}
 .camera-empty-action{min-height:28px;padding:0 9px;border:1px solid #367986;background:#10303a;color:#c5fbff;font:8px var(--mono);letter-spacing:.5px;cursor:pointer}
 .camera-empty-action:hover{border-color:var(--cyan);color:#fff}
+/* Organization inventory CSV import */
+.inventory-import-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #203744;margin-bottom:12px}
+.inventory-import-toolbar button{min-height:30px;padding:0 10px;border:1px solid #315665;background:#0d202b;color:#c7f4f6;font:8px var(--mono);letter-spacing:.4px;cursor:pointer}
+.inventory-import-toolbar button:disabled{opacity:.5;cursor:wait}
+.inventory-import-status{flex-basis:100%;margin:0;color:#8da8b5;font:9px var(--mono);line-height:1.6;overflow-wrap:anywhere}

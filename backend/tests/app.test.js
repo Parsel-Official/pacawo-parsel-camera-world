@@ -176,6 +176,37 @@ test("camera write validation rejects malformed coordinates before database acce
   await app.close();
 });
 
+test("bulk camera import rejects duplicate source references before opening a transaction", async () => {
+  const pool = fakePool({ permissions: ["inventory:read", "inventory:write"] });
+  const app = await buildApp({ pool, logger: false });
+  const item = { city_id: "IR-TEHRAN", name_en: "Bulk Camera", source_type: "managed", source_reference: "provider-001" };
+  const response = await app.inject({ method: "POST", url: "/api/v1/cameras/bulk", headers: authHeaders, payload: { items: [item, { ...item, name_en: "Second Camera" }] } });
+  assert.equal(response.statusCode, 409);
+  assert.equal(response.json().error.code, "DUPLICATE_SOURCE_REFERENCE");
+  assert.equal(pool.calls.length, 1, "Duplicate payloads must be rejected before database writes.");
+  await app.close();
+});
+
+test("bulk camera import validates coordinate pairs before database writes", async () => {
+  const pool = fakePool({ permissions: ["inventory:read", "inventory:write"] });
+  const app = await buildApp({ pool, logger: false });
+  const response = await app.inject({ method: "POST", url: "/api/v1/cameras/bulk", headers: authHeaders, payload: { items: [{ city_id: "IR-TEHRAN", name_en: "Bulk Camera", source_type: "managed", source_reference: "provider-002", latitude: 35.7 }] } });
+  assert.equal(response.statusCode, 400);
+  assert.equal(response.json().error.code, "VALIDATION_ERROR");
+  assert.equal(pool.calls.length, 1, "Invalid coordinate pairs must be rejected before database writes.");
+  await app.close();
+});
+
+test("bulk camera import enforces the 100-record request limit", async () => {
+  const pool = fakePool({ permissions: ["inventory:read", "inventory:write"] });
+  const app = await buildApp({ pool, logger: false });
+  const item = { city_id: "IR-TEHRAN", name_en: "Bulk Camera", source_type: "managed", source_reference: "provider-" };
+  const items = Array.from({ length: 101 }, (_, index) => ({ ...item, source_reference: item.source_reference + index }));
+  const response = await app.inject({ method: "POST", url: "/api/v1/cameras/bulk", headers: authHeaders, payload: { items } });
+  assert.equal(response.statusCode, 400);
+  assert.equal(pool.calls.length, 0, "Oversized imports must be rejected before authentication or database access.");
+  await app.close();
+});
 test("security headers are present on API responses", async () => {
   const app = await buildApp({ pool: fakePool(), logger: false });
   const response = await app.inject({ method: "GET", url: "/health/live" });
@@ -215,6 +246,8 @@ test("schema migrations enforce organization, role, geographic integrity and wri
   assert.match(auditMigration, /CREATE TABLE inventory_audit_events/);
   assert.match(auditMigration, /camera\.created/);
   assert.match(auditMigration, /request_id text NOT NULL/);
+  const sourceReferenceMigration = await readFile(new URL("../migrations/005_camera_source_reference_unique.sql", import.meta.url), "utf8");
+  assert.match(sourceReferenceMigration, /CREATE UNIQUE INDEX cameras_org_source_reference_unique_idx/);
 });
 
 

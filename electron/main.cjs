@@ -178,6 +178,13 @@ function registerBackendIpc() {
     return apiRequest(connection, "/api/v1/cameras", { method: "POST", body: input });
   });
 
+  ipcMain.handle("worldview:backend:import-cameras", async (event, items) => {
+    assertTrustedSender(event);
+    if (!Array.isArray(items) || items.length < 1 || items.length > 100) throw new Error("Import must contain between 1 and 100 camera records.");
+    const connection = await readConnection();
+    if (!connection) throw new Error("Connect to a backend before managing inventory.");
+    return apiRequest(connection, "/api/v1/cameras/bulk", { method: "POST", body: { items } });
+  });
   ipcMain.handle("worldview:backend:update-camera", async (event, cameraId, input) => {
     assertTrustedSender(event);
     if (typeof cameraId !== "string" || !/^[0-9a-f-]{36}$/i.test(cameraId)) throw new Error("Invalid camera identifier.");
