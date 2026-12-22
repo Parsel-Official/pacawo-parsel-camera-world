@@ -48,3 +48,29 @@ assert.ok(renderer.includes("applyBackendInventory"), "Backend inventory must be
 assert.ok(!renderer.includes("Authorization: \"Bearer"), "Renderer must never construct authenticated API requests");
 
 console.log("Pacawo Electron packaging tests passed.");
+
+assert.ok(main.includes('method: options.method || "GET"'), "Backend IPC must support controlled metadata write methods");
+assert.ok(main.includes('"/api/v1/session"'), "Desktop sync must retrieve the authenticated permission set");
+assert.ok(preload.includes('ipcRenderer.invoke("worldview:backend:create-camera"'), "Camera creation must use the narrow preload bridge");
+assert.ok(preload.includes('ipcRenderer.invoke("worldview:backend:update-camera"'), "Camera updates must use the narrow preload bridge");
+assert.ok(preload.includes('ipcRenderer.invoke("worldview:backend:deactivate-camera"'), "Camera deactivation must use the narrow preload bridge");
+
+const rendererUi = fs.readFileSync("app.js", "utf8");
+assert.ok(rendererUi.includes('id = "backendManageButton"'), "Organization inventory manager control must be present");
+assert.ok(rendererUi.includes('state.backendCanWrite = payload.permissions?.includes("inventory:write") === true'), "Inventory manager visibility must use the API permission set");
+assert.ok(rendererUi.includes('bridge.createCamera(input)'), "Inventory UI must create cameras through the preload bridge");
+assert.ok(rendererUi.includes('bridge.updateCamera(editingCameraId, input)'), "Inventory UI must update cameras through the preload bridge");
+assert.ok(rendererUi.includes('bridge.deactivateCamera(camera.id)'), "Inventory UI must soft-deactivate cameras through the preload bridge");
+assert.ok(rendererUi.includes('managerOverlay.hidden = false'), "Inventory manager must expose an accessible dialog");
+assert.ok(rendererUi.includes('area_id: managerArea.value || null'), "Inventory manager must preserve the selected area relationship");
+
+assert.ok(main.includes('operational_status=inactive') && main.includes('operational_status=maintenance'), "Backend sync must retrieve non-active records for inventory administration");
+assert.ok(main.includes('const separator = endpoint.includes("?") ? "&" : "?"'), "Filtered collection pagination must preserve existing query parameters");
+assert.ok(renderer.includes("state.backendAllCameras = backendAllCameras"), "All operational states must remain available to the management panel");
+assert.ok(renderer.includes('state.backendAllCameras.filter(camera => camera.source === "backend")'), "Inventory manager must list inactive and maintenance records as well as active records");
+assert.ok(renderer.includes('document.querySelector(".backend-inventory-overlay:not([hidden])")'), "Escape must close the organization inventory dialog");
+
+assert.equal(pkg.scripts["dist:win"], "electron-builder --win --publish never", "Windows build must honor both configured targets");
+assert.equal(pkg.build.nsis.differentialPackage, false, "Use a non-differential NSIS package when ZIP payloads are selected");
+assert.equal(pkg.build.nsis.useZip, true, "Installer packaging must avoid high-memory 7-Zip LZMA compression");
+assert.equal(pkg.build.portable.useZip, true, "Portable packaging must avoid high-memory 7-Zip LZMA compression");

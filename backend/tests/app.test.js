@@ -7,7 +7,7 @@ const ORG_ID = "11111111-1111-4111-8111-111111111111";
 const USER_ID = "22222222-2222-4222-8222-222222222222";
 const TOKEN = "T".repeat(40);
 
-function fakePool({ fail = false, rows = [] } = {}) {
+function fakePool({ fail = false, rows = [], permissions = ["inventory:read"] } = {}) {
   const calls = [];
   return {
     calls,
@@ -16,8 +16,10 @@ function fakePool({ fail = false, rows = [] } = {}) {
       if (fail) throw new Error("database unavailable");
       if (sql.includes("FROM api_tokens")) {
         return {
-          rowCount: 1,
-          rows: [{ user_id: USER_ID, organization_id: ORG_ID, permission_key: "inventory:read" }]
+          rowCount: permissions.length,
+          rows: permissions.map((permission_key) => ({
+            user_id: USER_ID, organization_id: ORG_ID, permission_key
+          }))
         };
       }
       return { rowCount: rows.length, rows };
@@ -65,7 +67,7 @@ test("country listing uses bounded cursor pagination", async () => {
   assert.equal(response.json().data.length, 1);
   assert.equal(response.json().data[0].id, "IR");
   assert.ok(response.json().page.next_cursor);
-  assert.equal(pool.calls[1].params[2], ORG_ID);
+  assert.equal(pool.calls[1].params[2], 2);
   await app.close();
 });
 
@@ -105,6 +107,35 @@ test("invalid camera identifiers are rejected before database lookup", async () 
   await app.close();
 });
 
+test("inventory reader cannot create cameras", async () => {
+  const pool = fakePool();
+  const app = await buildApp({ pool, logger: false });
+  const response = await app.inject({
+    method: "POST", url: "/api/v1/cameras", headers: authHeaders,
+    payload: { city_id: "IR-TEHRAN", name_en: "Test Camera",
+      source_type: "managed", source_reference: "inventory-record-1" }
+  });
+  assert.equal(response.statusCode, 403);
+  assert.equal(response.json().error.code, "FORBIDDEN");
+  assert.equal(pool.calls.length, 1);
+  await app.close();
+});
+
+test("camera write validation rejects malformed coordinates before database access", async () => {
+  const pool = fakePool({ permissions: ["inventory:read", "inventory:write"] });
+  const app = await buildApp({ pool, logger: false });
+  const response = await app.inject({
+    method: "POST", url: "/api/v1/cameras", headers: authHeaders,
+    payload: { city_id: "IR-TEHRAN", name_en: "Test Camera",
+      source_type: "managed", source_reference: "inventory-record-1",
+      latitude: 45 }
+  });
+  assert.equal(response.statusCode, 400);
+  assert.equal(response.json().error.code, "VALIDATION_ERROR");
+  assert.equal(pool.calls.length, 1);
+  await app.close();
+});
+
 test("security headers are present on API responses", async () => {
   const app = await buildApp({ pool: fakePool(), logger: false });
   const response = await app.inject({ method: "GET", url: "/health/live" });
@@ -125,7 +156,7 @@ test("rate limiting returns the documented error envelope", async () => {
   await app.close();
 });
 
-test("initial schema enforces organization, role, status and geographic integrity", async () => {
+test("schema migrations enforce organization, role, geographic integrity and write audit", async () => {
   const sql = await readFile(new URL("../migrations/001_initial_schema.sql", import.meta.url), "utf8");
   assert.match(sql, /CREATE TABLE organizations/);
   assert.match(sql, /CREATE TABLE organization_memberships/);
@@ -137,4 +168,84 @@ test("initial schema enforces organization, role, status and geographic integrit
   const locationMigration = await readFile(new URL("../migrations/002_camera_location_permission.sql", import.meta.url), "utf8");
   assert.match(locationMigration, /inventory:read:location/);
   assert.match(locationMigration, /IN \('operator', 'administrator'\)/);
+  const auditMigration = await readFile(new URL("../migrations/003_inventory_audit_events.sql", import.meta.url), "utf8");
+  assert.match(auditMigration, /CREATE TABLE inventory_audit_events/);
+  assert.match(auditMigration, /camera\.created/);
+  assert.match(auditMigration, /request_id text NOT NULL/);
+});
+
+
+test("operator can create, update and soft-deactivate a camera with audit records", async () => {
+  const cameraId = "33333333-3333-4333-8333-333333333333";
+  let camera = {
+    id: cameraId, organization_id: ORG_ID, city_id: "IR-TEHRAN", area_id: null,
+    name_en: "Managed Camera", display_names: {}, latitude: null, longitude: null,
+    operational_status: "active", connectivity_status: "unknown", source_type: "managed",
+    source_reference: "source-record-01", verified_at: null, created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString()
+  };
+  const statements = [];
+  const pool = {
+    async query(sql) {
+      statements.push(sql);
+      return { rowCount: 2, rows: [
+        { user_id: USER_ID, organization_id: ORG_ID, permission_key: "inventory:read" },
+        { user_id: USER_ID, organization_id: ORG_ID, permission_key: "inventory:write" }
+      ] };
+    },
+    async connect() {
+      return {
+        async query(sql, params = []) {
+          statements.push(sql);
+          if (sql === "SELECT id FROM cities WHERE id = $1 AND status = 'active' FOR SHARE") {
+            return { rowCount: 1, rows: [{ id: params[0] }] };
+          }
+          if (sql.startsWith("INSERT INTO cameras")) {
+            return { rowCount: 1, rows: [camera] };
+          }
+          if (sql.startsWith("SELECT id, organization_id, city_id")) {
+            return { rowCount: 1, rows: [camera] };
+          }
+          if (sql.startsWith("UPDATE cameras SET")) {
+            camera = { ...camera, name_en: params[0] || camera.name_en,
+              operational_status: sql.includes("operational_status = 'inactive'") ? "inactive" : camera.operational_status };
+            return { rowCount: 1, rows: [camera] };
+          }
+          if (sql.startsWith("INSERT INTO inventory_audit_events")) return { rowCount: 1, rows: [] };
+          return { rowCount: 0, rows: [] };
+        },
+        release() {}
+      };
+    }
+  };
+  const app = await buildApp({ pool, logger: false });
+  const created = await app.inject({
+    method: "POST", url: "/api/v1/cameras", headers: authHeaders,
+    payload: { city_id: "IR-TEHRAN", name_en: "Managed Camera",
+      source_type: "managed", source_reference: "source-record-01" }
+  });
+  assert.equal(created.statusCode, 201);
+  assert.equal(created.json().data.verified_at, null);
+  const updated = await app.inject({
+    method: "PATCH", url: "/api/v1/cameras/" + cameraId, headers: authHeaders,
+    payload: { name_en: "Renamed Camera" }
+  });
+  assert.equal(updated.statusCode, 200);
+  const deactivated = await app.inject({
+    method: "DELETE", url: "/api/v1/cameras/" + cameraId, headers: authHeaders
+  });
+  assert.equal(deactivated.statusCode, 200);
+  assert.equal(deactivated.json().data.operational_status, "inactive");
+  assert.equal(statements.filter((sql) => sql.startsWith("INSERT INTO inventory_audit_events")).length, 3);
+  await app.close();
+});
+
+test("session endpoint exposes only the authenticated principal permission set", async () => {
+  const pool = fakePool({ permissions: ["inventory:read", "inventory:write"] });
+  const app = await buildApp({ pool, logger: false });
+  const response = await app.inject({ method: "GET", url: "/api/v1/session", headers: authHeaders });
+  assert.equal(response.statusCode, 200);
+  assert.deepEqual(response.json().data.permissions, ["inventory:read", "inventory:write"]);
+  assert.equal(response.json().data.organization_id, ORG_ID);
+  await app.close();
 });

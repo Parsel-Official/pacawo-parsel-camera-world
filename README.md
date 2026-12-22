@@ -57,7 +57,7 @@ The GitHub Actions workflow also builds both Windows x64 packages and publishes 
 - Local development accepts `http://127.0.0.1:4317`; non-local backend URLs must use HTTPS.
 - The bearer token is stored only in OS-backed encrypted storage by Electron main. It is not persisted by the renderer.
 - Click the control to refresh inventory. Shift-click and confirm to disconnect and restore local demo data.
-- The backend inventory is read-only in this integration phase. Camera previews remain simulated and do not open real streams.
+- The API supports organization-scoped camera metadata create, update, and soft-deactivation for authorized operators and administrators. The permission-gated INVENTORY ADMIN panel lets authorized operators and administrators create, edit, and soft-deactivate organization camera metadata. Camera previews remain simulated and do not open real streams.
 - Setup and troubleshooting: `docs/desktop-backend-integration.md`.
 
 ## Local camera point management
@@ -114,4 +114,4 @@ Pacawo can switch between individual camera markers and an interactive H3 hex-bi
 
 ## Backend integration contract
 
-The v1 country, city, area/place, and camera API contract is documented in [`docs/camera-data-api-contract.md`](docs/camera-data-api-contract.md). The initial independent Fastify/PostgreSQL service, schema migration, organization-scoped read API, bearer-token authorization, and backend tests are under [`backend/`](backend/). Architecture and local setup decisions are documented in [`docs/backend-architecture.md`](docs/backend-architecture.md). The API is not deployed and the Electron desktop app is not connected to it yet; database migrations and live integration tests remain pending a running PostgreSQL instance.
+The v1 country, city, area/place, and camera API contract is documented in [`docs/camera-data-api-contract.md`](docs/camera-data-api-contract.md). The initial independent Fastify/PostgreSQL service, schema migration, organization-scoped read API, bearer-token authorization, and backend tests are under [`backend/`](backend/). Architecture and local setup decisions are documented in [`docs/backend-architecture.md`](docs/backend-architecture.md). The API is not deployed. The desktop IPC connection and inventory-management UI are implemented, but live database integration tests and migration execution remain pending a running PostgreSQL instance.

@@ -140,7 +140,45 @@ test("PostgreSQL-backed API enforces hierarchy, status filters, location permiss
       const otherTenantCamera = await app.inject({
         method: "GET", url: `/api/v1/cameras/${otherOrgCameraId}`, headers
       });
+
       assert.equal(otherTenantCamera.statusCode, 404);
+
+      const readerWrite = await app.inject({
+        method: "POST", url: "/api/v1/cameras", headers,
+        payload: { city_id: cityId, area_id: areaId, name_en: "Unauthorized Camera",
+          source_type: "managed", source_reference: "integration:reader-denied" }
+      });
+      assert.equal(readerWrite.statusCode, 403, "Inventory readers must not create camera records");
+
+      const createdManagedCamera = await app.inject({
+        method: "POST", url: "/api/v1/cameras", headers: operatorHeaders,
+        payload: { city_id: cityId, area_id: areaId, name_en: "Managed Integration Camera",
+          source_type: "managed", source_reference: "integration:" + randomUUID(),
+          latitude: 35.74, longitude: 51.45 }
+      });
+      assert.equal(createdManagedCamera.statusCode, 201);
+      const managedCameraId = createdManagedCamera.json().data.id;
+      cameraIds.push(managedCameraId);
+
+      const updatedManagedCamera = await app.inject({
+        method: "PATCH", url: `/api/v1/cameras/${managedCameraId}`, headers: operatorHeaders,
+        payload: { name_en: "Updated Integration Camera", operational_status: "maintenance" }
+      });
+      assert.equal(updatedManagedCamera.statusCode, 200);
+      assert.equal(updatedManagedCamera.json().data.name_en, "Updated Integration Camera");
+      assert.equal(updatedManagedCamera.json().data.operational_status, "maintenance");
+
+      const deactivatedManagedCamera = await app.inject({
+        method: "DELETE", url: `/api/v1/cameras/${managedCameraId}`, headers: operatorHeaders
+      });
+      assert.equal(deactivatedManagedCamera.statusCode, 200);
+      assert.equal(deactivatedManagedCamera.json().data.operational_status, "inactive");
+
+      const auditEvents = await pool.query(
+        "SELECT action FROM inventory_audit_events WHERE entity_id = $1 ORDER BY created_at ASC",
+        [managedCameraId]);
+      assert.deepEqual(auditEvents.rows.map(row => row.action),
+        ["camera.created", "camera.updated", "camera.deactivated"]);
     } finally {
       if (app) await app.close();
       await pool.query("DELETE FROM cameras WHERE id = ANY($1::uuid[])", [cameraIds]).catch(() => {});

@@ -160,9 +160,27 @@ Expected codes include `UNAUTHENTICATED`, `FORBIDDEN`, `COUNTRY_NOT_FOUND`, `CIT
 3. Implement authenticated, read-only country/city/area/camera endpoints.
 4. Add organization-scoped authorization, audit logging, and automated API tests.
 5. Connect the desktop app through a narrow preload/API client boundary; keep secrets server-side.
-6. Add managed inventory writes only after the read path and authorization tests are stable.
+6. Add managed inventory writes after the read path and authorization tests are stable (backend API, audit migration, and permission-gated desktop UI implemented; live database integration test pending).
 7. Treat live viewing as a separate, explicitly authorized integration phase.
 
 ## 11. Current implementation boundary
 
 The current Pacawo desktop application remains a prototype. Its camera positions, statuses, and previews are illustrative or locally managed metadata unless the user explicitly connects a backend inventory. An independent API service and PostgreSQL schema exist under `backend/`; the desktop now connects through a narrow Electron main/preload IPC bridge with OS-encrypted token storage. The API is not deployed, the local database is empty, and no verified operational camera inventory or live stream is present.
+
+## Managed camera inventory writes
+
+The API now supports organization-scoped camera metadata writes for principals with
+`inventory:write` (operator and administrator roles):
+
+- `POST /api/v1/cameras`: create a managed or partner camera record.
+- `PATCH /api/v1/cameras/{cameraId}`: update editable metadata and operational/connectivity status.
+- `DELETE /api/v1/cameras/{cameraId}`: soft-deactivate the record; IDs and history are retained.
+
+Camera creation requires a city, canonical English name, source type, and source reference.
+Area assignment is checked against the selected city. Coordinates must be supplied as a
+valid latitude/longitude pair. Demo records cannot be created through this managed-write API.
+Every write is performed in a database transaction and creates an organization-scoped audit
+event with actor, action, target, request ID, and before/after metadata. Camera verification
+timestamps are not inferred from record creation.
+
+The Electron main/preload IPC bridge and permission-gated INVENTORY ADMIN panel expose these write operations. Live database integration remains pending a running PostgreSQL instance.

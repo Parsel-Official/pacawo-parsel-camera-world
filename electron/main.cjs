@@ -66,10 +66,11 @@ async function saveConnection(baseUrl, token) {
   await fs.rename(temporary, target);
 }
 
-async function apiRequest(connection, endpoint) {
+async function apiRequest(connection, endpoint, options = {}) {
   const response = await fetch(connection.baseUrl + endpoint, {
-    method: "GET",
-    headers: { authorization: "Bearer " + connection.token, accept: "application/json" },
+    method: options.method || "GET",
+    headers: { authorization: "Bearer " + connection.token, accept: "application/json", ...(options.body ? { "content-type": "application/json" } : {}) },
+    body: options.body ? JSON.stringify(options.body) : undefined,
     redirect: "error",
     signal: AbortSignal.timeout(10000)
   });
@@ -78,7 +79,7 @@ async function apiRequest(connection, endpoint) {
   if (!response.ok) {
     const code = payload?.error?.code;
     if (response.status === 401) throw new Error("Backend authentication failed. Check the API token.");
-    if (response.status === 403) throw new Error("This account does not have permission to read inventory.");
+    if (response.status === 403) throw new Error("This account does not have the required inventory permission.");
     if (response.status === 429) throw new Error("Backend rate limit reached. Try again shortly.");
     throw new Error("Backend request failed (" + response.status + (typeof code === "string" ? ", " + code : "") + ").");
   }
@@ -91,7 +92,8 @@ async function getAllPages(connection, endpoint) {
   for (let page = 0; page < 1000; page += 1) {
     const query = new URLSearchParams({ limit: "100" });
     if (cursor) query.set("cursor", cursor);
-    const result = await apiRequest(connection, endpoint + "?" + query.toString());
+    const separator = endpoint.includes("?") ? "&" : "?";
+    const result = await apiRequest(connection, endpoint + separator + query.toString());
     if (!Array.isArray(result.data) || !result.page) throw new Error("Backend returned an invalid collection.");
     rows.push(...result.data);
     cursor = result.page.next_cursor;
@@ -101,33 +103,41 @@ async function getAllPages(connection, endpoint) {
 }
 
 async function syncInventory(connection) {
+  const session = await apiRequest(connection, "/api/v1/session");
   const countries = await getAllPages(connection, "/api/v1/countries");
   const cities = [];
   const areas = [];
   const cameras = [];
+  const allCameras = [];
   for (const country of countries) {
     const countryCities = await getAllPages(connection,
       "/api/v1/countries/" + encodeURIComponent(country.id) + "/cities");
     for (const city of countryCities) {
       cities.push({ ...city, country_id: country.id, country_name_en: country.name_en,
         country_display_names: country.display_names || {} });
-      const [cityAreas, cityCameras] = await Promise.all([
+      const [cityAreas, activeCameras, inactiveCameras, maintenanceCameras] = await Promise.all([
         getAllPages(connection, "/api/v1/cities/" + encodeURIComponent(city.id) + "/areas"),
-        getAllPages(connection, "/api/v1/cities/" + encodeURIComponent(city.id) + "/cameras")
+        getAllPages(connection, "/api/v1/cities/" + encodeURIComponent(city.id) + "/cameras"),
+        getAllPages(connection, "/api/v1/cities/" + encodeURIComponent(city.id) + "/cameras?operational_status=inactive"),
+        getAllPages(connection, "/api/v1/cities/" + encodeURIComponent(city.id) + "/cameras?operational_status=maintenance")
       ]);
       areas.push(...cityAreas);
-      cameras.push(...cityCameras.map(camera => ({ ...camera, country_id: country.id,
+      const enrichCamera = camera => ({ ...camera, country_id: country.id,
         country_name_en: country.name_en, city_name_en: city.name_en,
-        city_display_names: city.display_names || {} })));
+        city_display_names: city.display_names || {} });
+      cameras.push(...activeCameras.map(enrichCamera));
+      allCameras.push(...[...activeCameras, ...inactiveCameras, ...maintenanceCameras].map(enrichCamera));
     }
   }
   return {
     source: "backend",
+    permissions: Array.isArray(session.data?.permissions) ? session.data.permissions : [],
     fetched_at: new Date().toISOString(),
     countries,
     cities,
     areas,
-    cameras
+    cameras,
+    all_cameras: allCameras
   };
 }
 
@@ -170,6 +180,29 @@ function registerBackendIpc() {
     const connection = await readConnection();
     if (!connection) throw new Error("Connect to a backend before synchronizing inventory.");
     return syncInventory(connection);
+  });
+
+  ipcMain.handle("worldview:backend:create-camera", async (event, input) => {
+    assertTrustedSender(event);
+    const connection = await readConnection();
+    if (!connection) throw new Error("Connect to a backend before managing inventory.");
+    return apiRequest(connection, "/api/v1/cameras", { method: "POST", body: input });
+  });
+
+  ipcMain.handle("worldview:backend:update-camera", async (event, cameraId, input) => {
+    assertTrustedSender(event);
+    if (typeof cameraId !== "string" || !/^[0-9a-f-]{36}$/i.test(cameraId)) throw new Error("Invalid camera identifier.");
+    const connection = await readConnection();
+    if (!connection) throw new Error("Connect to a backend before managing inventory.");
+    return apiRequest(connection, "/api/v1/cameras/" + encodeURIComponent(cameraId), { method: "PATCH", body: input });
+  });
+
+  ipcMain.handle("worldview:backend:deactivate-camera", async (event, cameraId) => {
+    assertTrustedSender(event);
+    if (typeof cameraId !== "string" || !/^[0-9a-f-]{36}$/i.test(cameraId)) throw new Error("Invalid camera identifier.");
+    const connection = await readConnection();
+    if (!connection) throw new Error("Connect to a backend before managing inventory.");
+    return apiRequest(connection, "/api/v1/cameras/" + encodeURIComponent(cameraId), { method: "DELETE" });
   });
 
   ipcMain.handle("worldview:backend:disconnect", async (event) => {

@@ -4,7 +4,7 @@
 
 The Electron desktop application now has a narrow backend bridge:
 
-- Renderer calls only four allow-listed methods exposed by preload.cjs.
+- Renderer calls only allow-listed methods exposed by preload.cjs.
 - main.cjs owns HTTP requests and bearer-token handling.
 - The token is encrypted with Electron safeStorage (Windows OS-backed secure storage) and stored under the application's user-data directory.
 - The raw token is never written to renderer storage, application logs, the installer, or the repository.
@@ -33,6 +33,12 @@ The token is rotated by npm run bootstrap:dev; if it is rotated, reconnect with 
 
 The local development database is currently empty. A successful connection therefore returns zero countries, cities, areas, and cameras. This is expected and prevents the sample camera seed from being presented as verified organizational inventory.
 
-The current API provides read-only inventory routes. It does not yet provide organization administration, user login/SSO, camera create/update/delete APIs, audit-event storage, camera stream grants, or real video feeds. The desktop preview and multi-view remain explicitly simulated.
+The API supports authenticated reads and organization-scoped camera metadata create, update, and soft-deactivation. The Electron main/preload bridge and permission-gated INVENTORY ADMIN panel expose these operations to principals with inventory:write. The desktop preview and multi-view remain simulated.
 
 The development token is a local bootstrap credential, not a production identity workflow. Before a public deployment, replace it with a production identity provider and managed token issuance/revocation, deploy the API behind TLS, configure monitoring/backups, and use a shared rate-limit store if multiple API instances are deployed.
+
+## Organization inventory management
+
+The Electron main process and narrow preload bridge expose authenticated camera create, update, and soft-deactivation operations. Requests use the encrypted backend connection and are authorized again by the API; renderer code never handles bearer tokens.
+
+The visible inventory-management panel is available to authorized operators and administrators. The write API manages metadata only: it does not accept stream URLs or camera credentials and does not initiate live video sessions. New records remain unverified until a separate authorized verification process updates their provenance.

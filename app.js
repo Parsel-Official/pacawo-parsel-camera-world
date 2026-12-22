@@ -3,7 +3,7 @@
 
   const $ = (id) => document.getElementById(id);
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>"\']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","\'":"&#39;"}[char]));
-  const state = { countries: [], selectedCountry: null, selectedCity: null, selectedCamera: null, cameras: [], demoCameras: [], backendConnected: false, backendCountries: [], backendCountryFeatures: [], backendCities: [], backendAreas: [], globe: null, polygons: [], audio: false, favorites: [], commandHistory: [], autocompleteIndex: 0, cameraFilter: "all", cameraQuery: "", geoCountryFilter: "", geoCityFilter: "", editingCameraId: null, navigationSequence: 0, hoveredCameraId: null, showDensity: false, countryPage: 0, cameraPage: 0 };
+  const state = { countries: [], selectedCountry: null, selectedCity: null, selectedCamera: null, cameras: [], demoCameras: [], backendConnected: false, backendCountries: [], backendCountryFeatures: [], backendCities: [], backendAreas: [], backendAllCameras: [], backendCanWrite: false, globe: null, polygons: [], audio: false, favorites: [], commandHistory: [], autocompleteIndex: 0, cameraFilter: "all", cameraQuery: "", geoCountryFilter: "", geoCityFilter: "", editingCameraId: null, navigationSequence: 0, hoveredCameraId: null, showDensity: false, countryPage: 0, cameraPage: 0 };
   try {
     const saved = JSON.parse(localStorage.getItem("worldview:favorites") || "[]");
     state.favorites = Array.isArray(saved) ? saved.filter(id => typeof id === "string") : [];
@@ -650,7 +650,7 @@
     });
     const cityById = new Map(backendCities.map(city => [city.id, city]));
     const areaById = new Map(payload.areas.map(area => [area.id, area]));
-    const backendCameras = payload.cameras.map(camera => {
+    const mapBackendCamera = camera => {
       const city = cityById.get(camera.city_id);
       const area = camera.area_id ? areaById.get(camera.area_id) : null;
       return {
@@ -671,12 +671,16 @@
         areaCategory: area?.category || "",
         source: "backend"
       };
-    });
+    };
+    const backendCameras = payload.cameras.map(mapBackendCamera);
+    const backendAllCameras = (payload.all_cameras || payload.cameras).map(mapBackendCamera);
 
     state.backendCountries = payload.countries;
     state.backendCountryFeatures = features;
     state.backendCities = backendCities;
     state.backendAreas = payload.areas;
+    state.backendAllCameras = backendAllCameras;
+    state.backendCanWrite = payload.permissions?.includes("inventory:write") === true;
     state.backendConnected = true;
     state.cameras = backendCameras;
     state.selectedCountry = null;
@@ -717,12 +721,22 @@
       button.dataset.connected = String(Boolean(status.connected));
       button.textContent = status.connected ? "API CONNECTED" : status.configured ? "API OFFLINE" : "API / DEMO";
     };
+    const manageButton = document.createElement("button");
+    manageButton.type = "button";
+    manageButton.id = "backendManageButton";
+    manageButton.className = "backend-connect-btn";
+    manageButton.textContent = "INVENTORY ADMIN";
+    manageButton.hidden = true;
+    manageButton.title = "Manage organization camera metadata.";
+    document.querySelector(".top-actions").prepend(manageButton);
+
     const synchronize = async () => {
       button.disabled = true;
       button.classList.add("busy");
       try {
         const payload = await bridge.sync();
         applyBackendInventory(payload);
+        manageButton.hidden = !state.backendCanWrite;
         setButtonState({ configured: true, connected: true });
         notify("Backend inventory synchronized");
       } catch (error) {
@@ -734,6 +748,171 @@
         button.classList.remove("busy");
       }
     };
+
+
+    const managerOverlay = document.createElement("div");
+    managerOverlay.className = "backend-dialog-overlay backend-inventory-overlay";
+    managerOverlay.hidden = true;
+    managerOverlay.setAttribute("aria-hidden", "true");
+    managerOverlay.innerHTML = '<section class="backend-dialog backend-inventory-dialog" role="dialog" aria-modal="true" aria-labelledby="backendInventoryTitle"><h2 id="backendInventoryTitle">ORGANIZATION CAMERA INVENTORY</h2><p>Manage camera metadata only. This panel does not configure credentials or open live video streams.</p><form id="backendInventoryForm"><label for="backendCameraCity">CITY</label><select id="backendCameraCity" required></select><label for="backendCameraArea">AREA / PLACE</label><select id="backendCameraArea"><option value="">No area assigned</option></select><label for="backendCameraName">CAMERA NAME (ENGLISH)</label><input id="backendCameraName" maxlength="160" minlength="2" required><label for="backendCameraSource">SOURCE TYPE</label><select id="backendCameraSource"><option value="managed">Managed</option><option value="partner">Partner</option></select><label for="backendCameraReference">SOURCE REFERENCE</label><input id="backendCameraReference" maxlength="200" required><div class="backend-inventory-coordinates"><div><label for="backendCameraLat">LATITUDE</label><input id="backendCameraLat" type="number" min="-90" max="90" step="any"></div><div><label for="backendCameraLng">LONGITUDE</label><input id="backendCameraLng" type="number" min="-180" max="180" step="any"></div></div><label for="backendCameraOperational">OPERATIONAL STATUS</label><select id="backendCameraOperational"><option value="active">Active</option><option value="maintenance">Maintenance</option><option value="inactive">Inactive</option></select><label for="backendCameraConnectivity">CONNECTIVITY STATUS</label><select id="backendCameraConnectivity"><option value="unknown">Unknown</option><option value="online">Online</option><option value="offline">Offline</option></select><p id="backendInventoryError" class="backend-dialog-status" role="alert" aria-live="polite"></p><div class="backend-dialog-actions"><button type="button" id="backendInventoryClose">CLOSE</button><button type="button" id="backendInventoryCancel" hidden>CANCEL EDIT</button><button type="submit" id="backendInventorySave">CREATE CAMERA</button></div></form><div class="managed-camera-heading"><h3>REGISTERED CAMERAS</h3><span id="backendInventoryCount" class="count">0</span></div><div id="backendInventoryList" class="managed-camera-list"></div></section>';
+    document.body.appendChild(managerOverlay);
+    const managerForm = managerOverlay.querySelector("#backendInventoryForm");
+    const managerCity = managerOverlay.querySelector("#backendCameraCity");
+    const managerArea = managerOverlay.querySelector("#backendCameraArea");
+    let editingCameraId = null;
+    const fillBackendAreas = (cityId, selected = "") => {
+      managerArea.replaceChildren(new Option("No area assigned", ""));
+      state.backendAreas.filter(area => area.city_id === cityId && area.status === "active")
+        .forEach(area => managerArea.add(new Option(area.display_names?.en || area.display_names?.fa || area.name_en, area.id)));
+      managerArea.value = selected;
+    };
+    const resetBackendManagerForm = () => {
+      editingCameraId = null;
+      managerForm.reset();
+      managerCity.disabled = false;
+      managerForm.querySelector("#backendCameraSource").disabled = false;
+      managerForm.querySelector("#backendCameraReference").disabled = false;
+      managerForm.querySelector("#backendInventorySave").textContent = "CREATE CAMERA";
+      managerForm.querySelector("#backendInventoryCancel").hidden = true;
+      managerForm.querySelector("#backendInventoryError").textContent = "";
+      fillBackendAreas(managerCity.value);
+    };
+    const renderBackendManager = () => {
+      managerCity.replaceChildren();
+      state.backendCities.forEach(city => managerCity.add(new Option(city.nameEn + " / " + city.id, city.id)));
+      if (!managerCity.value && managerCity.options.length) managerCity.selectedIndex = 0;
+      fillBackendAreas(managerCity.value);
+      const list = managerOverlay.querySelector("#backendInventoryList");
+      list.replaceChildren();
+      const cameras = state.backendAllCameras.filter(camera => camera.source === "backend");
+      managerOverlay.querySelector("#backendInventoryCount").textContent = String(cameras.length);
+      if (!cameras.length) {
+        const empty = document.createElement("p");
+        empty.className = "managed-empty";
+        empty.textContent = "No camera records are registered in this organization.";
+        list.appendChild(empty);
+      }
+      cameras.forEach(camera => {
+        const row = document.createElement("div");
+        row.className = "managed-camera-row";
+        const info = document.createElement("div");
+        const name = document.createElement("strong");
+        name.textContent = camera.nameEn || camera.name;
+        const meta = document.createElement("small");
+        meta.textContent = [camera.id, camera.cityName || camera.city, camera.operationalStatus, camera.connectivityStatus].join(" / ");
+        info.append(name, meta);
+        const actions = document.createElement("div");
+        actions.className = "managed-camera-actions";
+        const edit = document.createElement("button");
+        edit.type = "button";
+        edit.textContent = "EDIT";
+        edit.addEventListener("click", () => {
+          editingCameraId = camera.id;
+          managerCity.value = camera.cityId;
+          fillBackendAreas(camera.cityId, camera.areaId || "");
+          managerForm.querySelector("#backendCameraName").value = camera.nameEn || camera.name;
+          managerForm.querySelector("#backendCameraSource").disabled = true;
+          managerForm.querySelector("#backendCameraReference").disabled = true;
+          managerCity.disabled = true;
+          managerForm.querySelector("#backendCameraLat").value = Number.isFinite(camera.lat) ? String(camera.lat) : "";
+          managerForm.querySelector("#backendCameraLng").value = Number.isFinite(camera.lng) ? String(camera.lng) : "";
+          managerForm.querySelector("#backendCameraOperational").value = camera.operationalStatus || "active";
+          managerForm.querySelector("#backendCameraConnectivity").value = camera.connectivityStatus || "unknown";
+          managerForm.querySelector("#backendInventorySave").textContent = "SAVE CHANGES";
+          managerForm.querySelector("#backendInventoryCancel").hidden = false;
+          managerForm.querySelector("#backendInventoryError").textContent = "";
+          managerForm.querySelector("#backendCameraName").focus();
+        });
+        const deactivate = document.createElement("button");
+        deactivate.type = "button";
+        deactivate.className = "danger";
+        deactivate.textContent = "DEACTIVATE";
+        deactivate.disabled = camera.operationalStatus === "inactive";
+        deactivate.addEventListener("click", async () => {
+          if (!window.confirm("Deactivate this camera record? Its audit history will be retained.")) return;
+          deactivate.disabled = true;
+          try {
+            await bridge.deactivateCamera(camera.id);
+            await synchronize();
+            renderBackendManager();
+          } catch (failure) {
+            managerForm.querySelector("#backendInventoryError").textContent = failure.message;
+            deactivate.disabled = false;
+          }
+        });
+        actions.append(edit, deactivate);
+        row.append(info, actions);
+        list.appendChild(row);
+      });
+    };
+    managerCity.addEventListener("change", () => fillBackendAreas(managerCity.value));
+    managerForm.querySelector("#backendInventoryCancel").addEventListener("click", resetBackendManagerForm);
+    managerOverlay.querySelector("#backendInventoryClose").addEventListener("click", () => {
+      managerOverlay.hidden = true;
+      managerOverlay.setAttribute("aria-hidden", "true");
+      resetBackendManagerForm();
+      manageButton.focus();
+    });
+    managerOverlay.addEventListener("click", event => {
+      if (event.target === managerOverlay) {
+        managerOverlay.hidden = true;
+        resetBackendManagerForm();
+      }
+    });
+    managerForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!state.backendConnected || !state.backendCanWrite) return;
+      const error = managerForm.querySelector("#backendInventoryError");
+      const latText = managerForm.querySelector("#backendCameraLat").value.trim();
+      const lngText = managerForm.querySelector("#backendCameraLng").value.trim();
+      if (Boolean(latText) !== Boolean(lngText)) {
+        error.textContent = "Enter both coordinates, or leave both empty.";
+        return;
+      }
+      const input = {
+        name_en: managerForm.querySelector("#backendCameraName").value.trim(),
+        area_id: managerArea.value || null,
+        latitude: latText ? Number(latText) : null,
+        longitude: lngText ? Number(lngText) : null,
+        operational_status: managerForm.querySelector("#backendCameraOperational").value,
+        connectivity_status: managerForm.querySelector("#backendCameraConnectivity").value
+      };
+      if (input.name_en.length < 2 || (latText && (!Number.isFinite(input.latitude) || input.latitude < -90 || input.latitude > 90 ||
+          !Number.isFinite(input.longitude) || input.longitude < -180 || input.longitude > 180))) {
+        error.textContent = "Check the camera name and coordinate pair.";
+        return;
+      }
+      const save = managerForm.querySelector("#backendInventorySave");
+      save.disabled = true;
+      error.textContent = "SAVING...";
+      try {
+        if (editingCameraId) {
+          await bridge.updateCamera(editingCameraId, input);
+        } else {
+          input.city_id = managerCity.value;
+          input.source_type = managerForm.querySelector("#backendCameraSource").value;
+          input.source_reference = managerForm.querySelector("#backendCameraReference").value.trim();
+          if (!input.city_id || !input.source_reference) throw new Error("Select a city and enter the source reference.");
+          await bridge.createCamera(input);
+        }
+        await synchronize();
+        renderBackendManager();
+        resetBackendManagerForm();
+        notify("Camera inventory updated");
+      } catch (failure) {
+        error.textContent = failure.message;
+      } finally {
+        save.disabled = false;
+      }
+    });
+    manageButton.addEventListener("click", () => {
+      if (!state.backendCanWrite || !state.backendConnected) return;
+      renderBackendManager();
+      managerOverlay.hidden = false;
+      managerOverlay.setAttribute("aria-hidden", "false");
+      resetBackendManagerForm();
+      managerForm.querySelector("#backendCameraName").focus();
+    });
 
     const openConnectDialog = (defaultUrl) => {
       const overlay = document.createElement("div");
@@ -824,6 +1003,9 @@
           state.backendCountryFeatures = [];
           state.backendCities = [];
           state.backendAreas = [];
+          state.backendAllCameras = [];
+          state.backendCanWrite = false;
+          manageButton.hidden = true;
           state.cameras = state.demoCameras.slice();
           $("openCameraManager").disabled = false;
           $("openCameraManager").title = "Manage local demo camera points.";
@@ -1110,7 +1292,7 @@
   $("resetView").addEventListener("click",resetWorld);
   $("fullscreenBtn").addEventListener("click",()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.();});
   $("soundToggle").addEventListener("click",()=>{state.audio=!state.audio;$("soundToggle").style.color=state.audio?"var(--cyan)":"#a9c0cd";});
-  document.addEventListener("keydown",event=>{if(event.key==="/" && !["INPUT","TEXTAREA"].includes(document.activeElement.tagName) && !document.activeElement.isContentEditable){event.preventDefault();$("locationSearch").focus();}if(event.key==="Escape"){$("locationSearch").blur();if(!$("cameraManagerOverlay").classList.contains("hidden"))closeCameraManager();if(!$("multiviewOverlay").classList.contains("hidden"))toggleMultiView(false);}});
+  document.addEventListener("keydown",event=>{if(event.key==="/" && !["INPUT","TEXTAREA"].includes(document.activeElement.tagName) && !document.activeElement.isContentEditable){event.preventDefault();$("locationSearch").focus();}if(event.key==="Escape"){$("locationSearch").blur();document.querySelector(".backend-inventory-overlay:not([hidden])")?.querySelector("#backendInventoryClose")?.click();if(!$("cameraManagerOverlay").classList.contains("hidden"))closeCameraManager();if(!$("multiviewOverlay").classList.contains("hidden"))toggleMultiView(false);}});
   setInterval(updateClock,1000); updateClock(); renderCameras();
   initGlobe().then(setupBackendIntegration).catch(error=>{console.error(error);$("countryList").innerHTML='<div class="loading-row">بارگذاری کره با خطا مواجه شد. فایل‌های محلی برنامه را بررسی کنید.</div>';log("BOOT ERROR: "+error.message,"error");});
 })();

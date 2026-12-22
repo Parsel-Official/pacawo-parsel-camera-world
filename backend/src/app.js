@@ -2,6 +2,7 @@ import Fastify from "fastify";
 import rateLimit from "@fastify/rate-limit";
 import helmet from "@fastify/helmet";
 import { createHash, randomUUID } from "node:crypto";
+import { registerInventoryWriteRoutes } from "./inventory-write.js";
 
 const sha256 = (value) => createHash("sha256").update(value, "utf8").digest("hex");
 const CITY_ID_PATTERN = /^[A-Z]{2}-[A-Z0-9]+(?:-[A-Z0-9]+)*$/;
@@ -127,6 +128,12 @@ export async function buildApp({ pool, logger = true }) {
     }
   });
 
+  app.get("/api/v1/session", async (request) => ({ data: {
+    user_id: request.auth.userId,
+    organization_id: request.auth.organizationId,
+    permissions: [...request.auth.permissions]
+  }, meta: { request_id: request.id } }));
+
   app.get("/api/v1/countries", async (request, reply) => {
     const limit = parseLimit(request.query?.limit, 100, 100);
     const cursor = decodeCursor(request.query?.cursor);
@@ -140,15 +147,9 @@ export async function buildApp({ pool, logger = true }) {
          FROM countries c
         WHERE ($1::text IS NULL OR c.status = $1)
           AND ($2::text IS NULL OR c.id::text > $2)
-          AND EXISTS (
-            SELECT 1 FROM cities ci
-            JOIN cameras ca ON ca.city_id = ci.id
-            WHERE ci.country_id = c.id
-              AND ca.organization_id = $3
-              AND ca.operational_status <> 'inactive'
-          )
-        ORDER BY c.id LIMIT $4`,
-      [status ?? null, cursor, request.auth.organizationId, limit + 1]
+
+        ORDER BY c.id LIMIT $3`,
+      [status ?? null, cursor, limit + 1]
     );
     return collectionReply(result.rows, limit, (row) => row.id, request.id);
   });
@@ -182,7 +183,6 @@ export async function buildApp({ pool, logger = true }) {
           AND ($2::text IS NULL OR ci.status = $2)
           AND ($4::text IS NULL OR ci.id > $4)
         GROUP BY ci.id
-        HAVING COUNT(ca.id) > 0
         ORDER BY ci.id LIMIT $5`,
       [countryId, status ?? null, request.auth.organizationId, cursor, limit + 1]
     );
@@ -203,12 +203,8 @@ export async function buildApp({ pool, logger = true }) {
          FROM areas a
         WHERE a.city_id = $1 AND a.status = 'active'
           AND a.id::text > COALESCE($2, '')
-          AND EXISTS (SELECT 1 FROM cameras ca
-                       WHERE ca.area_id = a.id
-                         AND ca.organization_id = $3
-                         AND ca.operational_status = 'active')
-        ORDER BY a.id LIMIT $4`,
-      [request.params.cityId, cursor, request.auth.organizationId, limit + 1]
+        ORDER BY a.id LIMIT $3`,
+      [request.params.cityId, cursor, limit + 1]
     );
     return collectionReply(result.rows, limit, (row) => row.id, request.id);
   });
@@ -273,6 +269,7 @@ export async function buildApp({ pool, logger = true }) {
     return { data: camera, meta: { request_id: request.id } };
   });
 
+  registerInventoryWriteRoutes(app, pool);
   await app.ready();
   return app;
 }

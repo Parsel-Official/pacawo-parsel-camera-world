@@ -61,4 +61,19 @@ All inventory routes require an active bearer token with the `inventory:read` pe
 
 ## Current limitations
 
-No verified camera inventory, real camera connector, video stream, recording, write API, production identity provider, audit event store, deployment, or backup policy is included yet. Desktop IPC read integration exists, but organization inventory management and production identity workflows remain future work. The local database starts empty. Add only camera records from a source the organization is authorized to manage.
+No verified camera inventory, real camera connector, video stream, recording, production identity provider, production deployment, or backup policy is included yet. The desktop inventory-management panel is available to connected principals with the inventory:write permission. The local database starts empty. Add only camera records from a source the organization is authorized to manage.
+
+## Managed camera writes
+
+The API also exposes organization-scoped metadata management for principals with
+`inventory:write`:
+
+- `POST /api/v1/cameras` creates managed/partner camera metadata with required source provenance.
+- `PATCH /api/v1/cameras/:cameraId` updates allowed metadata and status fields.
+- `DELETE /api/v1/cameras/:cameraId` performs soft deactivation, not physical deletion.
+
+Writes validate city/area relationships and coordinate pairs, execute transactionally, and append
+actor- and request-scoped before/after audit events. Creation does not automatically mark a record
+as verified. The API does not accept demo records through the managed-write route.
+
+The Electron main/preload bridge and permission-gated INVENTORY ADMIN panel expose these operations. The API re-checks authorization on every write.
