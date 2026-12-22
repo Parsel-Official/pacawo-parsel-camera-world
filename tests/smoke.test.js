@@ -57,6 +57,12 @@ assert.ok(css.includes(".multiview-grid"), "Multi-view grid styling is missing")
 assert.ok(css.includes("@media(max-width:760px)"), "Mobile layout breakpoint is missing");
 assert.ok(css.includes("prefers-reduced-motion"), "Reduced-motion preference is missing");
 
+assert.ok(app.includes("camera-empty-state"), "Connected empty camera scopes must have a dedicated explanatory state");
+assert.ok(app.includes("backendScopeEmpty && state.backendCanWrite"), "Only authorized inventory writers may see the empty-state add action");
+assert.ok(app.includes("backendManageButton") && app.includes("ADD CAMERA RECORD"), "The connected empty state must link to organization inventory management");
+assert.ok(app.includes("const preferredCityId = state.selectedCity?.id"), "Inventory creation must inherit the selected city context when possible");
+assert.ok(app.includes("state.backendCities.some(city => city.id === preferredCityId)"), "Inventory city preselection must validate against the active backend city list");
+
 console.log("Pacawo smoke tests passed.");
 
 assert.ok(app.includes('./assets/earth-night.jpg'), "Earth night texture must load from a bundled local asset");

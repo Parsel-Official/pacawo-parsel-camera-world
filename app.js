@@ -345,8 +345,23 @@
     });
     if (!filtered.length) {
       const empty = document.createElement("div");
-      empty.className = "loading-row";
-      empty.textContent = relevant.length ? "با این فیلتر دوربینی پیدا نشد." : "در این محدوده دوربین نمونه‌ای ثبت نشده است.";
+      empty.className = "loading-row camera-empty-state";
+      const message = document.createElement("p");
+      const backendScopeEmpty = state.backendConnected && relevant.length === 0;
+      message.textContent = backendScopeEmpty
+        ? activeCity ? "No registered camera records in " + activeCity + "." : state.selectedCountry
+          ? "No registered camera records in " + state.selectedCountry.properties.name + "."
+          : "No camera records are registered in this organization yet."
+        : relevant.length ? "No cameras match the current search or filters." : "No cameras are available in this location.";
+      empty.appendChild(message);
+      if (backendScopeEmpty && state.backendCanWrite) {
+        const add = document.createElement("button");
+        add.type = "button";
+        add.className = "camera-empty-action";
+        add.textContent = "ADD CAMERA RECORD";
+        add.addEventListener("click", () => document.getElementById("backendManageButton")?.click());
+        empty.appendChild(add);
+      }
       list.appendChild(empty);
     } else if (pageCount > 1) {
       const pager = document.createElement("div"); pager.className = "camera-pagination";
@@ -664,7 +679,12 @@
     const renderBackendManager = () => {
       managerCity.replaceChildren();
       state.backendCities.forEach(city => managerCity.add(new Option(city.nameEn + " / " + city.id, city.id)));
-      if (!managerCity.value && managerCity.options.length) managerCity.selectedIndex = 0;
+      const preferredCityId = state.selectedCity?.id;
+      if (preferredCityId && state.backendCities.some(city => city.id === preferredCityId)) {
+        managerCity.value = preferredCityId;
+      } else if (managerCity.options.length) {
+        managerCity.selectedIndex = 0;
+      }
       fillBackendAreas(managerCity.value);
       const list = managerOverlay.querySelector("#backendInventoryList");
       list.replaceChildren();
