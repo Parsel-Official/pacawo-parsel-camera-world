@@ -1,7 +1,7 @@
 # Pacawo Backend Architecture Decision Record
 
-Status: initial implementation baseline; deployment topology remains to be approved.
-Date: 2026-12-21
+Status: local implementation and persistence baseline verified; production deployment topology remains to be approved.
+Date: 2026-12-22
 
 ## Decision
 
@@ -12,7 +12,7 @@ This matches the existing API contract and the repository's Node.js runtime. The
 ## Trust boundaries
 
 - Electron renderer remains untrusted and has no Node integration.
-- Electron main/preload is the only approved bridge to remote API capabilities; the desktop now uses a narrow IPC allow-list for status, connect, sync, and disconnect.
+- Electron main/preload is the only approved bridge to remote API capabilities; the desktop uses a narrow IPC allow-list for status, connect, sync, and disconnect.
 - The API is authoritative for organization scope and inventory permissions.
 - PostgreSQL is private infrastructure and must not be exposed to desktop clients.
 - API bearer tokens are stored only as SHA-256 hashes in PostgreSQL. Raw tokens must be shown only at provisioning time and never logged.
@@ -28,22 +28,24 @@ The migrations define organizations, users, memberships, roles, permissions, has
 - `GET /health/live`
 - `GET /health/ready`
 - `GET /api/v1/countries`
+- `GET /api/v1/geography` (global reference hierarchy and organization-scoped city camera counts)
+- `GET /api/v1/cameras` (organization-scoped, paginated inventory)
 - `GET /api/v1/countries/:countryId/cities`
 - `GET /api/v1/cities/:cityId/areas`
 - `GET /api/v1/cities/:cityId/cameras`
 - `GET /api/v1/cameras/:cameraId`
 
-Read endpoints are organization-scoped and parameterized. Cursor pagination is bounded. A development-only bootstrap provisions a local administrator and rotates a 30-day token; production token lifecycle, mutating inventory endpoints, audit event persistence, and stream-session brokering are not implemented in this baseline.
+Inventory reads and writes are organization-scoped and parameterized. Cursor pagination is bounded. The development-only bootstrap provisions a local administrator and rotates a 30-day token. Managed camera metadata create/update/soft-deactivation and before/after audit event persistence are implemented. Production token lifecycle, external identity integration, and stream-session brokering remain out of scope.
 
 ## Local development
 
-A local PostgreSQL 16 container is configured in `backend/compose.yaml` and was started successfully during implementation. The schema migration, development-only administrator bootstrap, API process, health checks, and PostgreSQL integration suite were verified on the development workstation. Repeatable setup instructions are in `backend/README.md`.
+A local PostgreSQL 16 container is configured in `backend/compose.yaml` with a named persistent volume and loopback-only port binding. Migrations 001-004 and the idempotent reference-geography seed were applied. The database contains 174 countries/territories, 193 cities, and 8 named places; no camera inventory is seeded. PostgreSQL was restarted and returned healthy with the seeded records intact. The API is managed by `backend/scripts/start-api.ps1` and `stop-api.ps1`; liveness/readiness and authenticated geography requests were verified. Root smoke/Electron tests, 16 backend unit tests, and the PostgreSQL integration test passed. Repeatable setup instructions are in `backend/README.md`.
 
 Do not put production secrets in the repository. The backend environment file is ignored by Git.
 
 ## Release and deployment
 
-The API is not bundled into the Windows installer or portable executable. The desktop now connects through Electron main/preload IPC; bearer tokens are encrypted with OS-backed safeStorage and API requests remain outside the renderer. The local database is empty, so a successful connection displays an empty organization inventory rather than sample records. A production deployment requires private PostgreSQL networking, TLS, secret management, backups, monitoring, a shared rate-limit store for multiple API instances, production token issuance/revocation workflows, audit persistence, and an approved hosting target.
+The API is not bundled into the Windows installer or portable executable. The desktop connects through Electron main/preload IPC; bearer tokens are encrypted with OS-backed safeStorage and API requests remain outside the renderer. The local reference geography is populated, while organization camera inventories remain empty until authorized metadata is entered. The local API and database bind only to loopback and are not a public deployment. Production requires private PostgreSQL networking, TLS, managed secrets, tested backups/restore, monitoring, a shared rate-limit store for multiple API instances, production token issuance/revocation workflows, and an approved hosting target.
 
 ## Explicit non-goals
 

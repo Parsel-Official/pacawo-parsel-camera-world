@@ -31,7 +31,7 @@ The token is rotated by npm run bootstrap:dev; if it is rotated, reconnect with 
 
 ## Current behavior and limitations
 
-The local development database is currently empty. A successful connection therefore returns zero countries, cities, areas, and cameras. This is expected and prevents the sample camera seed from being presented as verified organizational inventory.
+The local development database is seeded with reference geography (174 countries/territories, 193 cities, and 8 named places). Organization camera inventories remain empty until an authorized administrator adds verified camera metadata; geography seed data is not camera inventory.
 
 The API supports authenticated reads and organization-scoped camera metadata create, update, and soft-deactivation. The Electron main/preload bridge and permission-gated INVENTORY ADMIN panel expose these operations to principals with inventory:write. The desktop preview and multi-view remain simulated.
 

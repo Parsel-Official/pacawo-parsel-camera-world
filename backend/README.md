@@ -8,22 +8,44 @@ The API is an independent service. It is not bundled into the Electron installer
 - Docker Desktop with the Linux container engine running
 - PostgreSQL 16 (provided by the local Compose file)
 
-## Start PostgreSQL
+## Start database and API
 
-From this directory:
+From this directory, on first setup:
 
 ```powershell
 Copy-Item .env.example .env
-# Change POSTGRES_PASSWORD and keep DATABASE_URL in sync.
-docker compose --env-file .env -f compose.yaml up -d --wait
+# Replace POSTGRES_PASSWORD with a long random URL-safe value.
+# Keep DATABASE_URL in sync with the same password.
+docker compose --env-file .env -f compose.yaml up -d postgres --wait
 npm install
 npm run migrate
 npm run seed:geography
+# Run only if the local admin token is missing or invalid; this rotates the token.
 npm run bootstrap:dev
+# Start PostgreSQL and launch the API in the background.
+.\scripts\start-api.ps1
+```
+
+PostgreSQL runs as a restartable Compose service with a named persistent volume. Its host port is bound to 127.0.0.1 only. The API runs as a Node.js process on the host and connects to PostgreSQL through 127.0.0.1:5432; its HTTP port is also loopback-only. The `.env` file and local admin token are ignored by Git. Never keep the sample password for a persistent installation.
+
+Useful operations:
+
+```powershell
+# Check service state and health
+docker compose --env-file .env -f compose.yaml ps
+# Start PostgreSQL without deleting its persistent data
+docker compose --env-file .env -f compose.yaml up -d postgres
+# Stop PostgreSQL without deleting its persistent data
+docker compose --env-file .env -f compose.yaml stop postgres
+# Start the API in the background
+.\scripts\start-api.ps1
+# Stop only the API process created by the start script
+.\scripts\stop-api.ps1
+# Run the API in foreground/watch mode for development
 npm run dev
 ```
 
-PostgreSQL is bound to 127.0.0.1 only. The Compose volume persists local development data. Never reuse the sample password outside an isolated local machine.
+The `start-api.ps1` helper starts PostgreSQL if needed, launches the API as a hidden background process, and waits for its readiness check. It does not install an automatic Windows sign-in task. Logs and the managed process ID are stored under `%LOCALAPPDATA%\Pacawo`; use `stop-api.ps1` to stop the managed API process.
 
 ## Verify
 
