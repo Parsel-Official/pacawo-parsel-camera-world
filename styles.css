@@ -285,3 +285,117 @@ html,body{width:100%;height:100%;min-height:0;overflow:hidden}
 @keyframes preview-info-enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 @keyframes preview-sweep{to{transform:translateX(110%)}}
 @media(prefers-reduced-motion:reduce){.right-panel .camera-preview-selected,.right-panel .camera-preview-selected .preview-screen,.right-panel .camera-preview-selected .preview-info,.right-panel .camera-preview-selected .point-inspector-details,.right-panel .camera-preview-selected .preview-screen:after{animation:none!important}}
+
+/* PACAWO CYBER COMMAND HUD — floating camera inspector */
+.globe-stage{overflow:hidden}
+.globe-stage>.camera-preview{
+  position:absolute;z-index:12;right:18px;bottom:18px;width:min(420px,calc(100% - 36px));
+  max-height:min(70%,520px);padding:10px;display:flex;flex-direction:column;gap:8px;
+  border:1px solid rgba(65,205,220,.62);
+  background:linear-gradient(145deg,rgba(8,22,32,.97),rgba(4,12,20,.96));
+  box-shadow:0 18px 54px rgba(0,0,0,.58),0 0 0 1px rgba(54,217,232,.08),0 0 34px rgba(39,184,202,.14);
+  backdrop-filter:blur(16px);transform:translateY(18px) scale(.97);transform-origin:bottom right;
+  opacity:0;visibility:hidden;pointer-events:none;transition:opacity .24s ease,transform .38s cubic-bezier(.16,.84,.28,1),visibility .24s;
+}
+.globe-stage>.camera-preview.camera-preview-selected{
+  opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0) scale(1);
+  border-color:#54dbe5;animation:hud-deploy .48s cubic-bezier(.16,.84,.28,1) both;
+}
+.globe-stage>.camera-preview:before{content:"";position:absolute;inset:4px;border:1px solid rgba(69,190,205,.12);pointer-events:none}
+.globe-stage>.camera-preview .preview-screen{
+  height:clamp(150px,22vh,220px);flex:0 0 auto;overflow:hidden;position:relative;
+  border:1px solid #285461;background:#06121c;isolation:isolate;
+}
+.feed-topline,.feed-bottomline{position:absolute;z-index:5;left:8px;right:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:8px;letter-spacing:.65px;color:#b4eaf0;text-shadow:0 1px 5px #000}
+.feed-topline{top:8px}.feed-bottomline{bottom:7px;color:#83b7c2;font-size:7px}
+.feed-record{display:flex;align-items:center;gap:5px;color:#f0c878}
+.feed-record i{width:6px;height:6px;border-radius:50%;background:#e9a34b;box-shadow:0 0 9px #e9a34b;animation:feed-blink 1.4s steps(2,end) infinite}
+.feed-scene{position:absolute;inset:0;overflow:hidden;background:
+  radial-gradient(ellipse at 52% 78%,rgba(30,103,117,.42),transparent 52%),
+  linear-gradient(180deg,#071723 0%,#0b2b3b 54%,#06121c 100%)}
+.feed-scene:before{content:"";position:absolute;inset:0;opacity:.42;background:
+  linear-gradient(90deg,transparent 49.7%,rgba(73,204,218,.28) 50%,transparent 50.3%),
+  linear-gradient(0deg,transparent 49.7%,rgba(73,204,218,.2) 50%,transparent 50.3%);
+  background-size:34px 34px}
+.feed-scene:after{content:"";position:absolute;inset:-50% 0;background:linear-gradient(180deg,transparent 43%,rgba(63,220,229,.22) 50%,transparent 57%);animation:feed-scan 4.6s linear infinite}
+.scene-horizon{position:absolute;left:-10%;right:-10%;top:46%;height:1px;background:#3bd0dc66;box-shadow:0 0 24px #3bd0dc66}
+.scene-grid{position:absolute;inset:48% -20% -30%;transform:perspective(180px) rotateX(58deg);transform-origin:top;background-image:linear-gradient(#48d6e51c 1px,transparent 1px),linear-gradient(90deg,#48d6e51c 1px,transparent 1px);background-size:24px 24px}
+.scene-block{position:absolute;bottom:27%;width:12%;border:1px solid #3b9eae66;background:linear-gradient(135deg,#1b4b5b,#0a1c29 70%);box-shadow:0 0 18px #1a829533}
+.scene-block:after{content:"";position:absolute;inset:10% 12%;background:repeating-linear-gradient(0deg,#68d9e522 0 2px,transparent 2px 8px)}
+.scene-block.block-a{height:30%;left:18%;transform:skewY(-8deg)}
+.scene-block.block-b{height:43%;left:39%;width:15%;transform:skewY(7deg)}
+.scene-block.block-c{height:25%;right:17%;width:13%;transform:skewY(-5deg)}
+.scene-road{position:absolute;left:0;right:0;bottom:15%;height:13%;transform:skewY(-7deg);border-top:1px solid #54b9c777;border-bottom:1px solid #54b9c744;background:linear-gradient(90deg,transparent,#1b526044 25%,#1b526044 75%,transparent)}
+.scene-target{position:absolute;left:50%;top:51%;width:54px;height:54px;transform:translate(-50%,-50%);border:1px solid #6de5e8a8;border-radius:50%;box-shadow:0 0 20px #44dbe533}
+.scene-target:before,.scene-target:after{content:"";position:absolute;background:#77e8ebaa}
+.scene-target:before{width:76px;height:1px;left:-12px;top:26px}.scene-target:after{height:76px;width:1px;left:26px;top:-12px}
+.preview-screen .preview-scanline{z-index:4;pointer-events:none}
+.preview-screen .preview-crosshair{z-index:5;color:#a6f7f5;text-shadow:0 0 12px #4ee4e8}
+.preview-screen .preview-code{z-index:5;top:30px;left:8px;right:auto;bottom:auto;padding:4px 6px;background:#06121dcc;border:1px solid #285461;color:#9edce3;font:7px var(--mono);letter-spacing:.4px}
+.preview-screen .preview-target-ring{z-index:4;border-color:#7ce8e9;box-shadow:0 0 14px #44dbe5}
+.preview-screen .preview-corner{z-index:5;border-color:#62e0e5}
+.preview-info{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:2px 1px}
+.preview-info>div{min-width:0;display:grid;gap:4px}
+.preview-info strong{font-size:12px;color:#e1f7f8}
+.preview-info .muted{font-size:9px;line-height:1.5}
+.preview-status{grid-column:1/-1;justify-self:start;font:7px var(--mono);letter-spacing:.7px}
+.camera-view-open{grid-column:2;grid-row:1;min-height:28px;margin:0 0 0 0;padding:0 10px;border-color:#3b9ba8;background:linear-gradient(120deg,#103440,#0a1b26);font-size:8px}
+.clear-camera-selection{grid-column:2;grid-row:1;align-self:start}
+.point-inspector-details{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:0;border-color:#1b3e49;background:#1b3e49}
+.point-inspector-details>div{padding:6px 7px;background:rgba(5,17,26,.92)}
+.point-inspector-details span{font-size:7px;letter-spacing:.3px}
+.point-inspector-details strong{font-size:8px}
+.preview-hint{display:flex;justify-content:space-between;gap:8px;padding:4px 2px 0;border-top:1px solid #1a3a45;color:#6f9da9;font:7px var(--mono);letter-spacing:.4px}
+.preview-hint span:last-child{font-family:var(--fa);letter-spacing:0}
+.right-panel .camera-list{flex:1 1 auto;max-height:none}
+.right-panel .panel-foot{margin-top:auto}
+.camera-row{background:linear-gradient(100deg,rgba(12,31,43,.9),rgba(7,17,27,.82));border-color:#1c3d49}
+.camera-row .camera-name{color:#d6edf0}
+.camera-row .camera-meta{color:#6f98a5}
+.camera-row[aria-pressed="true"]{border-color:#54dbe5!important;background:linear-gradient(100deg,#123b46,#0b1b27);box-shadow:inset -2px 0 #54dbe5,0 0 18px #3bd5e51a}
+.panel-heading{border-bottom:1px solid rgba(61,139,153,.24);padding-bottom:9px}
+.tiny-tag{border-color:#2d7480;background:#0b2832;color:#80e1e6}
+.stage-corner{position:absolute;z-index:7;width:30px;height:30px;pointer-events:none;border-color:#43c7d277}
+.stage-corner-tl{top:12px;left:12px;border-top:1px solid;border-left:1px solid}
+.stage-corner-br{right:12px;bottom:12px;border-right:1px solid;border-bottom:1px solid}
+@keyframes hud-deploy{0%{clip-path:inset(48% 0 48% 0);filter:brightness(1.8)}65%{clip-path:inset(0);filter:brightness(1.2)}100%{clip-path:inset(0);filter:none}}
+@keyframes feed-scan{0%{transform:translateY(-35%)}100%{transform:translateY(150%)}}
+@keyframes feed-blink{50%{opacity:.28}}
+@media(max-width:1100px){
+  .globe-stage>.camera-preview{right:12px;bottom:12px;width:min(430px,calc(100% - 24px));max-height:78%}
+  .globe-stage>.camera-preview .preview-screen{height:clamp(145px,24vh,210px)}
+}
+@media(max-width:560px){
+  .globe-stage>.camera-preview{left:10px;right:10px;bottom:10px;width:auto;padding:7px;max-height:78%}
+  .globe-stage>.camera-preview .preview-screen{height:145px}
+  .point-inspector-details{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .preview-info strong{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+  .globe-stage>.camera-preview,.globe-stage>.camera-preview.camera-preview-selected,.feed-record i,.feed-scene:after{animation:none!important;transition:none!important}
+}
+
+/* Unified HUD language for expanded and multi-camera viewing */
+.camera-view-panel{position:relative;background:linear-gradient(145deg,#0a1b28,#050c14);border-color:#347987;box-shadow:0 28px 100px #000e,0 0 42px #32c7d51c}
+.camera-view-panel:before{content:"";position:absolute;inset:7px;border:1px solid #2b6a782b;pointer-events:none}
+.camera-view-panel header{position:relative;border-color:#25515d}
+.camera-view-panel header h2{color:#d4f8f8;letter-spacing:1px}
+.camera-view-panel nav button{min-height:34px;border-color:#285461;background:linear-gradient(110deg,#0b202b,#0a151f);transition:background .2s,border-color .2s,color .2s}
+.camera-view-panel nav button:hover,.camera-view-panel nav button.active{border-color:#54dbe5;background:#10323e;color:#d6fcfc;box-shadow:0 0 16px #3bd5e51b}
+.camera-view-screen{isolation:isolate;overflow:hidden;background:
+  radial-gradient(ellipse at 50% 80%,#174253 0,transparent 54%),
+  linear-gradient(180deg,#071724,#0c2b39 55%,#06121c)}
+.camera-view-screen:before{content:"";position:absolute;inset:0;background:
+  linear-gradient(90deg,transparent 49.7%,#4cd6e52c 50%,transparent 50.3%),
+  linear-gradient(0deg,transparent 49.7%,#4cd6e51d 50%,transparent 50.3%);
+  background-size:28px 28px;opacity:.8}
+.camera-view-screen:after{content:"";position:absolute;inset:-50% 0;background:linear-gradient(180deg,transparent 45%,#4de1e62b 50%,transparent 55%);animation:feed-scan 4.8s linear infinite}
+.camera-view-screen span{z-index:2;top:10px;left:10px;padding:5px 7px;background:#07131ddd;border:1px solid #2b6471;color:#efcb7b;letter-spacing:.8px}
+.camera-view-screen b{z-index:1;color:#7ae7e855;text-shadow:0 0 24px #4bdde566}
+.camera-view-meta{position:relative;border-top:1px solid #234652;background:#081722}
+.camera-view-panel footer{border-top:1px solid #214652;margin-top:10px;letter-spacing:.6px}
+.multiview-screen{background:radial-gradient(ellipse at 50% 75%,#174253 0,transparent 55%),linear-gradient(180deg,#071724,#0b2a38 55%,#06121c)}
+.multiview-screen:after{content:"";position:absolute;inset:-50% 0;background:linear-gradient(180deg,transparent 45%,#4de1e622 50%,transparent 55%);animation:feed-scan 5.4s linear infinite}
+.multiview-card{border-color:#244c59;background:linear-gradient(145deg,#0b1d29,#07111a)}
+.multiview-card button{border-color:#327381;background:#0c2934;color:#c2f5f6;transition:.2s}
+.multiview-card button:hover{border-color:#55dce5;background:#123b46}

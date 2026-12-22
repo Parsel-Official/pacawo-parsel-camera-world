@@ -173,7 +173,9 @@
     return {lat,lng};
   };
   const updateClock = () => {
-    $("utcClock").textContent = "UTC " + new Date().toISOString().slice(11,19);
+    const now = new Date().toISOString().slice(11,19);
+    $("utcClock").textContent = "UTC " + now;
+    const feedClock = $("previewFeedClock"); if (feedClock) feedClock.textContent = "UTC " + now;
   };
   const updateBreadcrumb = () => {
     $("breadcrumb").innerHTML = '<button data-level="world">جهان</button>' +
@@ -508,6 +510,8 @@
     $("previewLocation").textContent = "برای مشاهده جزئیات، یک دوربین را انتخاب کنید.";
     $("previewCode").textContent = "NO SIGNAL SELECTED";
     $("previewStatus").textContent = "NO LIVE FEED";
+    $("previewTelemetry").textContent = "LAT -- / LNG --";
+    const channel = document.querySelector(".feed-channel"); if (channel) channel.textContent = "CH- -- / SECURE VIEW";
     $("inspectorId").textContent = "—";
     $("inspectorCountry").textContent = "—";
     $("inspectorCity").textContent = "—";
@@ -526,7 +530,9 @@
     $("previewName").textContent = camera.name;
     $("previewLocation").textContent = camera.id+" / "+(camera.areaName ? camera.areaName+" / " : "")+camera.city+" / "+(camera.source === "backend" ? camera.operationalStatus.toUpperCase() : camera.online?"DEMO ACTIVE":"REGISTERED POINT");
     $("previewCode").textContent = camera.source === "backend" ? "INVENTORY RECORD // NO LIVE FEED" : camera.online ? "DEMO SIGNAL // "+camera.id : "POINT REGISTERED // NO LIVE FEED";
-    $("previewStatus").textContent = "NO LIVE FEED";
+    $("previewStatus").textContent = "SIMULATED / NO LIVE";
+    $("previewTelemetry").textContent = Number.isFinite(camera.lat) && Number.isFinite(camera.lng) ? "LAT " + camera.lat.toFixed(4) + " / LNG " + camera.lng.toFixed(4) : "COORDINATES NOT PROVIDED";
+    const channel = document.querySelector(".feed-channel"); if (channel) channel.textContent = camera.id + " / " + (camera.source === "backend" ? "INVENTORY" : camera.source === "user" ? "LOCAL POINT" : "DEMO NODE");
     $("inspectorId").textContent = camera.id;
     $("inspectorCountry").textContent = city ? displayCountry(city.country) : "ثبت نشده";
     $("inspectorCity").textContent = camera.city || "ثبت نشده";

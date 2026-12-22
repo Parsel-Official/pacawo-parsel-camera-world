@@ -106,6 +106,11 @@ assert.ok(app.includes('if(!$("multiviewOverlay").classList.contains("hidden"))t
 assert.ok(html.includes('id="previewStatus"'), "Preview must expose an explicit no-live-feed state");
 assert.ok(app.includes('$("previewStatus").textContent = "NO LIVE FEED"'), "Selected and cleared camera previews must not imply live video");
 assert.ok(css.includes(".preview-status"), "Non-live preview status styling is missing");
+assert.ok(html.indexOf('class="camera-preview" id="cameraPreview"') < html.indexOf('class="sidebar right-panel"'), "Camera HUD must be mounted in the geospatial stage, not the camera list sidebar");
+assert.ok(html.includes('class="feed-scene"') && html.includes('id="previewTelemetry"') && html.includes('id="previewFeedClock"'), "Camera HUD scene and live telemetry fields are missing");
+assert.ok(app.includes('$("previewTelemetry").textContent') && app.includes('document.querySelector(".feed-channel")'), "Camera selection must populate HUD identity and coordinate telemetry");
+assert.ok(css.includes(".globe-stage>.camera-preview.camera-preview-selected") && css.includes("@keyframes hud-deploy") && css.includes("@keyframes feed-scan"), "Floating camera HUD deploy and scanning animations are missing");
+assert.ok(css.includes(".scene-block.block-a") && css.includes(".scene-target"), "Simulated camera scene must include layered urban context and a target reticle");
 
 assert.ok(!html.includes('id="cameraCountryFilter"') && !html.includes('id="cameraCityFilter"'), "Country and city selectors must not be duplicated in the camera panel");
 assert.ok(html.includes('id="locationBackButton"'), "Unified country/city navigation back action is missing");
