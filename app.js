@@ -357,127 +357,6 @@
         .ringMaxRadius(2.4).ringPropagationSpeed(1.8).ringRepeatPeriod(1050);
     }
   };
-  const persistManagedCameras = () => {
-    const managed = state.cameras.filter(camera => camera.source === "user").map(({id,name,city,cityId,cityName,countryId,lat,lng}) => ({id,name,cityDisplayName:city,cityId,cityName,countryId,lat,lng}));
-    localStorage.setItem(managedCameraKey, JSON.stringify(managed));
-  };
-  const renderManagedCameras = () => {
-    const list = $("managedCameraList");
-    list.innerHTML = "";
-    const managed = state.cameras.filter(camera => camera.source === "user");
-    $("managedCameraCount").textContent = String(managed.length).padStart(2,"0");
-    if (!managed.length) {
-      const empty = document.createElement("p");
-      empty.className = "managed-empty";
-      empty.textContent = "هنوز نقطه‌ای ثبت نکرده‌اید.";
-      list.appendChild(empty);
-      return;
-    }
-    managed.forEach(camera => {
-      const row = document.createElement("div");
-      row.className = "managed-camera-row";
-      const info = document.createElement("div");
-      const name = document.createElement("strong");
-      name.textContent = camera.name;
-      const meta = document.createElement("small");
-      meta.textContent = camera.id + " / " + camera.city + " / " + camera.lat.toFixed(3) + ", " + camera.lng.toFixed(3);
-      info.append(name, meta);
-      const actions = document.createElement("div");
-      actions.className = "managed-camera-actions";
-      const edit = document.createElement("button");
-      edit.type = "button";
-      edit.textContent = "ویرایش";
-      edit.addEventListener("click", () => editManagedCamera(camera));
-      const remove = document.createElement("button");
-      remove.type = "button";
-      remove.className = "danger";
-      remove.textContent = "حذف";
-      remove.addEventListener("click", () => deleteManagedCamera(camera.id));
-      actions.append(edit, remove);
-      row.append(info, actions);
-      list.appendChild(row);
-    });
-  };
-  const resetCameraForm = () => {
-    state.editingCameraId = null;
-    $("cameraManagerForm").reset();
-    $("cameraFormTitle").textContent = "افزودن نقطه جدید";
-    $("cameraSaveButton").textContent = "ثبت نقطه";
-    $("cameraCancelEdit").classList.add("hidden");
-  };
-  const openCameraManager = () => {
-    if (state.backendConnected) { log("LOCAL CAMERA EDITING IS DISABLED WHILE ORGANIZATION BACKEND DATA IS ACTIVE.", "error"); return; }
-    $("cameraManagerOverlay").classList.remove("hidden");
-    $("cameraManagerOverlay").setAttribute("aria-hidden","false");
-    renderManagedCameras();
-    resetCameraForm();
-  };
-  const closeCameraManager = () => {
-    $("cameraManagerOverlay").classList.add("hidden");
-    $("cameraManagerOverlay").setAttribute("aria-hidden","true");
-    resetCameraForm();
-  };
-  const editManagedCamera = (camera) => {
-    state.editingCameraId = camera.id;
-    $("cameraNameInput").value = camera.name;
-    $("cameraCityInput").value = camera.city;
-    $("cameraLatInput").value = camera.lat;
-    $("cameraLngInput").value = camera.lng;
-    $("cameraFormTitle").textContent = "ویرایش " + camera.id;
-    $("cameraSaveButton").textContent = "ذخیره تغییرات";
-    $("cameraCancelEdit").classList.remove("hidden");
-    $("cameraNameInput").focus();
-  };
-  const deleteManagedCamera = (id) => {
-    const camera = state.cameras.find(item => item.id === id && item.source === "user");
-    if (!camera || !window.confirm("این نقطه محلی حذف شود؟")) return;
-    state.cameras = state.cameras.filter(item => item.id !== id);
-    state.favorites = state.favorites.filter(favoriteId => favoriteId !== id);
-    try {
-      persistManagedCameras();
-      localStorage.setItem("worldview:favorites", JSON.stringify(state.favorites));
-    } catch (error) { log("LOCAL STORAGE ERROR: " + error.message, "error"); }
-    if (state.selectedCamera?.id === id) {
-      clearCameraSelection();
-    }
-    renderManagedCameras();
-    renderCameras();
-    if (!$("multiviewOverlay").classList.contains("hidden")) renderMultiView();
-    log("LOCAL CAMERA REMOVED: " + id, "success");
-  };
-  const saveManagedCamera = (event) => {
-    event.preventDefault();
-    if (state.backendConnected) { $("cameraManagerError").textContent = "ویرایش موجودی سازمانی از طریق API مدیریت انجام می‌شود؛ ثبت محلی در این حالت غیرفعال است."; return; }
-    const name = $("cameraNameInput").value.trim();
-    const cityInput = $("cameraCityInput").value.trim();
-    const location = resolveCity(cityInput);
-    const city = location?.displayName || cityInput;
-    const lat = Number($("cameraLatInput").value);
-    const lng = Number($("cameraLngInput").value);
-    if (!name || !location || !Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
-      $("cameraManagerError").textContent = "نام، یکی از شهرهای فهرست‌شده (فارسی یا انگلیسی) و مختصات معتبر وارد کنید.";
-      return;
-    }
-    $("cameraManagerError").textContent = "";
-    if (state.editingCameraId) {
-      const camera = state.cameras.find(item => item.id === state.editingCameraId && item.source === "user");
-      if (!camera) return;
-      Object.assign(camera, {name,city:location.displayName,cityId:location.id,cityName:location.nameEn,countryId:location.countryId,lat,lng,online:false});
-      if (state.selectedCamera?.id === camera.id) state.selectedCamera = camera;
-      log("LOCAL CAMERA UPDATED: " + camera.id, "success");
-    } else {
-      let sequence = state.cameras.filter(camera => camera.source === "user").length + 1;
-      let id = "CAM-U-" + String(sequence).padStart(3,"0");
-      while (state.cameras.some(camera => camera.id === id)) id = "CAM-U-" + String(++sequence).padStart(3,"0");
-      state.cameras.push({id,name,city:location.displayName,cityId:location.id,cityName:location.nameEn,countryId:location.countryId,lat,lng,online:false,source:"user"});
-      log("LOCAL CAMERA ADDED: " + id, "success");
-    }
-    try { persistManagedCameras(); }
-    catch (error) { $("cameraManagerError").textContent = "ذخیره‌سازی محلی انجام نشد: " + error.message; return; }
-    renderManagedCameras();
-    renderCameras();
-    resetCameraForm();
-  };
   const selectCountry = (feature) => {
     state.selectedCountry = feature; state.selectedCity = null;
     state.geoCountryFilter = feature.properties.name; state.geoCityFilter = "";
@@ -502,10 +381,14 @@
     updateBreadcrumb(); renderCities(); renderCameras();
     log("NAVIGATE CITY: "+city.name+" ["+city.lat+", "+city.lng+"]","success");
   };
+  const closeCameraPreview = () => {
+    $("cameraPreview").classList.remove("camera-preview-selected");
+    closeCameraView();
+  };
   const clearCameraSelection = () => {
     state.selectedCamera = null;
     $("cameraPreview").classList.remove("camera-preview-selected");
-    $("cameraPreview").removeAttribute("data-selected-camera"); if($( "openCameraView"))$("openCameraView").disabled=true; closeCameraView();
+    $("cameraPreview").removeAttribute("data-selected-camera"); $("headerCameraViewBtn").disabled=true; closeCameraView();
     $("previewName").textContent = "انتخاب دوربین";
     $("previewLocation").textContent = "برای مشاهده جزئیات، یک دوربین را انتخاب کنید.";
     $("previewCode").textContent = "NO SIGNAL SELECTED";
@@ -546,7 +429,7 @@
     requestAnimationFrame(() => {
       if (state.selectedCamera?.id === camera.id) preview.classList.add("camera-preview-selected");
     });
-    $("cameraPreview").dataset.selectedCamera = camera.id; ensureCameraView(); if($( "openCameraView"))$("openCameraView").disabled=false;
+    $("cameraPreview").dataset.selectedCamera = camera.id; $("headerCameraViewBtn").disabled=false; ensureCameraView();
     $("stageLabel").textContent = "CAMERA / "+camera.id;
     renderCameras();
     log("CAMERA FOCUS: "+camera.id+" / "+camera.name, "success");
@@ -671,8 +554,6 @@
     renderCameras();
     log("BACKEND INVENTORY SYNCED: " + payload.countries.length + " COUNTRIES / " +
       payload.cities.length + " CITIES / " + payload.cameras.length + " CAMERAS", "success");
-    $("openCameraManager").disabled = true;
-    $("openCameraManager").title = "Local camera editing is disabled while backend inventory is active.";
     if (!features.length && payload.countries.length) {
       log("Some backend countries have no matching globe polygon alias. Their records are not shown on the map.", "error");
     }
@@ -983,8 +864,6 @@
           state.backendCanWrite = false;
           manageButton.hidden = true;
           state.cameras = state.demoCameras.slice();
-          $("openCameraManager").disabled = false;
-          $("openCameraManager").title = "Manage local demo camera points.";
           state.selectedCountry = null;
           state.selectedCity = null;
           state.geoCountryFilter = "";
@@ -1076,7 +955,6 @@
   const cameraViewMode = { value: "focus" };
   const ensureCameraView = () => {
     const info = $("cameraPreview")?.querySelector(".preview-info");
-    if (info && !$("openCameraView")) { const b=document.createElement("button"); b.id="openCameraView"; b.type="button"; b.className="camera-view-open"; b.textContent="OPEN FULL VIEW ↗"; b.disabled=!state.selectedCamera; info.appendChild(b); b.addEventListener("click",openCameraView); }
     if (!$("cameraViewOverlay")) { const o=document.createElement("section"); o.id="cameraViewOverlay"; o.className="camera-view-overlay hidden"; o.innerHTML='<div class="camera-view-panel"><header><div><small>PACAWO / ADVANCED VIEWING</small><h2 id="cameraViewTitle">CAMERA FOCUS</h2><p id="cameraViewMeta"></p></div><span>NO LIVE STREAM</span><button id="closeCameraView" type="button">×</button></header><nav><button data-layout="focus" class="active">FOCUS</button><button data-layout="split2">SPLIT 2</button><button data-layout="split4">SPLIT 4</button><button data-layout="split9">SPLIT 9</button></nav><div id="cameraViewGrid" class="camera-view-grid focus"></div><footer>SIMULATED PREVIEW · REAL STREAM INTEGRATION PENDING</footer></div>'; document.body.appendChild(o); o.querySelector("#closeCameraView").addEventListener("click",closeCameraView); o.addEventListener("click",e=>{if(e.target===o)closeCameraView();}); o.querySelectorAll("[data-layout]").forEach(b=>b.addEventListener("click",()=>{cameraViewMode.value=b.dataset.layout;renderCameraView();})); }
   };
   const openCameraView = () => { ensureCameraView(); if(!state.selectedCamera)return; $("cameraViewOverlay").classList.remove("hidden"); renderCameraView(); };
@@ -1227,17 +1105,13 @@
     state.autocompleteIndex++;
     input.value=parts.length<=1?next:parts[0]+" "+next;
   });
-  $("clearCameraSelection").addEventListener("click",clearCameraSelection);
+  $("clearCameraSelection").addEventListener("click",closeCameraPreview);
+  $("headerCameraViewBtn").addEventListener("click",openCameraView);
   $("cameraSearch").addEventListener("input",event=>{state.cameraQuery=event.target.value;state.cameraPage=0;renderCameras();});
-  $("openCameraManager").addEventListener("click", openCameraManager);
   $("locationBackButton").addEventListener("click", () => {
     if (state.selectedCity && state.selectedCountry) selectCountry(state.selectedCountry);
     else if (state.selectedCountry) resetWorld();
   });
-  $("closeCameraManager").addEventListener("click", closeCameraManager);
-  $("cameraManagerOverlay").addEventListener("click",event=>{if(event.target.id==="cameraManagerOverlay")closeCameraManager();});
-  $("cameraManagerForm").addEventListener("submit", saveManagedCamera);
-  $("cameraCancelEdit").addEventListener("click", resetCameraForm);
   document.querySelectorAll("[data-camera-filter]").forEach(button=>button.addEventListener("click",()=>{
     state.cameraFilter=button.dataset.cameraFilter;
     state.cameraPage=0;
@@ -1254,7 +1128,7 @@
   $("resetView").addEventListener("click",resetWorld);
   $("fullscreenBtn").addEventListener("click",()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.();});
   $("soundToggle").addEventListener("click",()=>{state.audio=!state.audio;$("soundToggle").style.color=state.audio?"var(--cyan)":"#a9c0cd";});
-  document.addEventListener("keydown",event=>{if(event.key==="/" && !["INPUT","TEXTAREA"].includes(document.activeElement.tagName) && !document.activeElement.isContentEditable){event.preventDefault();$("locationSearch").focus();}if(event.key==="Escape"){$("locationSearch").blur();document.querySelector(".backend-inventory-overlay:not([hidden])")?.querySelector("#backendInventoryClose")?.click();if(!$("cameraManagerOverlay").classList.contains("hidden"))closeCameraManager();if(!$("multiviewOverlay").classList.contains("hidden"))toggleMultiView(false);}});
+  document.addEventListener("keydown",event=>{if(event.key==="/" && !["INPUT","TEXTAREA"].includes(document.activeElement.tagName) && !document.activeElement.isContentEditable){event.preventDefault();$("locationSearch").focus();}if(event.key==="Escape"){$("locationSearch").blur();document.querySelector(".backend-inventory-overlay:not([hidden])")?.querySelector("#backendInventoryClose")?.click();if(!$("multiviewOverlay").classList.contains("hidden"))toggleMultiView(false);closeCameraView();}});
   setInterval(updateClock,1000); updateClock(); renderCameras();
   initGlobe().then(setupBackendIntegration).catch(error=>{console.error(error);$("countryList").innerHTML='<div class="loading-row">بارگذاری کره با خطا مواجه شد. فایل‌های محلی برنامه را بررسی کنید.</div>';log("BOOT ERROR: "+error.message,"error");});
 })();

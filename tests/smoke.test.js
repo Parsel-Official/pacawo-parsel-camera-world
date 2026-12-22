@@ -11,7 +11,7 @@ const requiredIds = [
   "globeViz", "countryList", "cameraList", "terminalForm",
   "terminalInput", "terminalOutput", "selectedName", "previewName", "previewCode",
   "multiviewBtn", "multiviewOverlay", "multiviewGrid", "closeMultiview",
-  "cameraSearch", "densityToggle", "densitySummary", "openCameraManager", "cameraManagerOverlay", "cameraManagerForm", "managedCameraList"
+  "cameraSearch", "densityToggle", "densitySummary", "headerCameraViewBtn", "clearCameraSelection"
 ];
 for (const id of requiredIds) {
   assert.ok(html.includes('id="' + id + '"'), "Missing interface element: " + id);
@@ -49,11 +49,8 @@ assert.ok(app.includes('button.setAttribute("aria-pressed",String(state.showDens
 assert.ok(app.includes('row.setAttribute("aria-pressed",String(state.selectedCamera?.id === camera.id))'), "Camera list must expose selected state to assistive technology");
 assert.ok(css.includes(".density-toolbar") && css.includes(".camera-row[aria-pressed=\"true\"]"), "Density and selected camera styling is missing");
 assert.ok(app.includes("worldview:user-cameras"), "Local camera persistence is missing");
-assert.ok(app.includes("saveManagedCamera"), "Camera create/update flow is missing");
-assert.ok(app.includes("deleteManagedCamera"), "Camera delete flow is missing");
 assert.ok(app.includes("camera.source === \"user\""), "Camera management must be limited to user-defined local points");
-assert.ok(app.includes("lat < -90 || lat > 90") && app.includes("lng < -180 || lng > 180"), "Camera coordinate validation is missing");
-assert.ok(html.includes("اتصال به استریم یا دوربین واقعی ندارد"), "Local-only camera scope must be disclosed in the UI");
+assert.ok(app.includes("نقطه محلی کاربر") && app.includes("بدون استریم"), "Locally stored points must remain clearly identified as non-live data");
 assert.ok(app.includes("split(/\\s+/)"), "Terminal autocomplete must split arguments on whitespace");
 assert.ok(app.includes("DEMO PREVIEW"), "Multi-view must label non-live previews clearly");
 assert.ok(css.includes(".multiview-grid"), "Multi-view grid styling is missing");
@@ -91,7 +88,7 @@ assert.ok(html.includes("preview-target-ring") && html.includes("POINT INSPECTOR
 assert.ok(css.includes(".globe-marker-tooltip") && css.includes("@keyframes target-pulse"), "Camera marker and inspector styling is missing");
 
 assert.ok(html.includes('id="inspectorCoordinates"') && html.includes('id="inspectorCountry"'), "Expanded point inspector metadata fields are missing");
-assert.ok(html.includes('id="clearCameraSelection"'), "Camera selection reset control is missing");
+assert.ok(html.includes('id="clearCameraSelection"') && html.includes("بستن پنجره پیش‌نمایش"), "Camera preview close control is missing");
 assert.ok(app.includes("const clearCameraSelection = () =>"), "Camera selection reset behavior is missing");
 assert.ok(app.includes('camera.source === "user" ? "نقطه محلی کاربر"'), "Inspector must distinguish user points from demo data");
 assert.ok(app.includes("بدون استریم"), "Inspector must clearly disclose that registered points have no live stream");
@@ -144,10 +141,7 @@ assert.ok(app.includes("cityById.set(city.id, city)"), "Stable city ID index is 
 assert.ok(app.includes("cityByCanonicalName.set(city.nameEn.toLowerCase(), city)"), "Canonical English city-name index is missing");
 assert.ok(app.includes("const resolveCity = value =>"), "City resolver must accept stable IDs and canonical/display names");
 assert.ok(app.includes("cityId:location?.id") && app.includes("countryId:location?.countryId"), "Sample cameras must carry canonical geographic foreign keys");
-assert.ok(app.includes("cityDisplayName:city,cityId,cityName,countryId"), "Managed cameras must persist canonical city/country data separately from display text");
 assert.ok(app.includes("savedCameras.filter(camera => camera && typeof camera.id === \"string\""), "Legacy local camera migration validation is missing");
-assert.ok(app.includes("const location = resolveCity(cityInput)"), "Managed camera form must normalize city input");
-assert.ok(app.includes("!location || !Number.isFinite(lat)"), "Managed camera form must reject unknown cities");
 assert.ok(app.includes("city.countryId = identity[0]"), "Country IDs must use stable ISO alpha-2 codes");
 assert.ok(app.includes("const findCity = value =>"), "Canonical city lookup helper is missing");
 assert.ok(app.includes("const city = findCity(filterValue)") && app.includes("const city = findCity(arg)"), "Terminal city commands must accept canonical names and stable IDs");
@@ -181,3 +175,7 @@ assert.ok(app.includes('localeCompare(displayCountry(b.properties.name), "en")')
 
 const resetWorldBlock = app.slice(app.indexOf("const resetWorld"), app.indexOf("const searchLocation"));
 assert.ok(resetWorldBlock.includes('$("locationSearch").value = ""'), "Reset view must clear the search query and restore the full country catalog");
+
+assert.ok(!html.includes('مدیریت نقاط +') && !html.includes('id="cameraManagerOverlay"') && !app.includes('const openCameraManager'), 'Low-value local point manager must be removed from the primary UI and runtime');
+assert.ok(html.includes('id="headerCameraViewBtn"') && app.includes('$("headerCameraViewBtn").addEventListener("click",openCameraView)'), 'Header Full View action is missing');
+assert.ok(app.includes('const closeCameraPreview = () =>') && app.includes('$("clearCameraSelection").addEventListener("click",closeCameraPreview)'), 'Closing the preview must not clear the selected camera');
