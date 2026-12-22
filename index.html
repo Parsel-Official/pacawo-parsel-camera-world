@@ -28,15 +28,15 @@
 
     <main class="workspace">
       <aside class="sidebar left-panel">
-        <div class="panel-heading"><div><span class="eyebrow">01 / NAVIGATION</span><h2>کاوش جغرافیایی</h2></div><span class="tiny-tag">LIVE</span></div>
+        <div class="panel-heading"><div><span class="eyebrow">01 / NAVIGATION</span><h2>کاوش جغرافیایی</h2></div><span class="tiny-tag">NAVIGATOR</span></div>
         <div class="search-wrap"><span>⌕</span><input id="locationSearch" type="search" placeholder="جستجوی کشور یا شهر..." autocomplete="off"><kbd>/</kbd></div>
         <div class="breadcrumb" id="breadcrumb"><button data-level="world">جهان</button><span>›</span><span>نمای کلی</span></div>
         <section class="selection-card">
           <div class="selection-top"><span class="eyebrow">موقعیت انتخاب‌شده</span><span class="crosshair">⌖</span></div>
           <strong id="selectedName">نمای جهانی</strong><span class="muted" id="selectedMeta">برای شروع، یک کشور را روی کره انتخاب کنید.</span>
-          <div class="coords mono" id="selectedCoords">LAT --.---- / LNG --.----</div>
+          <div class="selection-context"><span class="coords mono" id="selectedCoords">محدوده‌ای انتخاب نشده</span><button type="button" id="locationBackButton" hidden>بازگشت</button></div>
         </section>
-        <div class="section-title"><span>کشورها و مناطق</span><span class="count" id="countryCount">--</span></div>
+        <div class="section-title"><span>انتخاب کشور / شهر</span><span class="count" id="countryCount">--</span></div>
         <div class="country-list" id="countryList"><div class="loading-row"><span class="spinner"></span>دریافت داده‌های نقشه...</div></div>
         <div class="panel-foot"><span class="muted">DATA SOURCE</span><span class="mono">WORLD ATLAS / 110M</span></div>
       </aside>
@@ -61,10 +61,6 @@
         <div class="section-title camera-section-title"><span>دوربین‌های نزدیک</span><span class="count" id="cameraCount">08</span><button type="button" id="openCameraManager" class="manage-cameras-button">مدیریت نقاط +</button></div>
         <div class="camera-tools">
           <input id="cameraSearch" type="search" placeholder="جستجوی نام، شناسه یا شهر..." aria-label="جستجوی دوربین">
-          <div class="camera-geo-filters" aria-label="فیلتر جغرافیایی">
-            <label><span>کشور</span><select id="cameraCountryFilter" aria-label="فیلتر بر اساس کشور"><option value="">همه کشورها</option></select></label>
-            <label><span>شهر</span><select id="cameraCityFilter" aria-label="فیلتر بر اساس شهر"><option value="">همه شهرها</option></select></label>
-          </div>
           <div class="camera-filter-row" role="group" aria-label="فیلتر دوربین‌ها">
             <button type="button" data-camera-filter="all" class="active" aria-pressed="true">همه</button>
             <button type="button" data-camera-filter="online" aria-pressed="false">نمونه فعال</button>

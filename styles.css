@@ -263,3 +263,25 @@ html,body{width:100%;height:100%;min-height:0;overflow:hidden}
 .backend-inventory-dialog .managed-camera-actions button:disabled{opacity:.45;cursor:not-allowed}
 #backendManageButton[hidden]{display:none}
 @media(max-width:560px){.backend-inventory-dialog form{grid-template-columns:1fr}.backend-inventory-coordinates{grid-template-columns:1fr}.backend-inventory-dialog{padding:14px}}
+
+/* PACAWO_NAVIGATION_AND_CAMERA_PREVIEW_FINISH */
+.selection-context{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+.selection-context .coords{min-width:0;overflow-wrap:anywhere;color:#8db4bf;font-size:8px}
+#locationBackButton{flex:0 0 auto;min-height:26px;padding:0 9px;border:1px solid #315966;background:#0c202b;color:#bcecf1;font:9px var(--fa);cursor:pointer;transition:background .2s,border-color .2s}
+#locationBackButton:hover{border-color:#4bc7d5;background:#12313c}
+#locationBackButton[hidden]{display:none}
+.left-panel .selection-card{display:flex;flex-direction:column;gap:5px}
+.left-panel .selection-card #selectedMeta{line-height:1.7}
+.left-panel .country-list{padding-inline-end:3px}
+.right-panel .camera-tools{gap:7px}
+.right-panel .camera-preview{transform-origin:top center}
+.right-panel .camera-preview-selected{animation:camera-preview-open .52s cubic-bezier(.16,.84,.28,1) both}
+.right-panel .camera-preview-selected .preview-screen{animation:camera-preview-screen .62s cubic-bezier(.2,.8,.2,1) both}
+.right-panel .camera-preview-selected .preview-info{animation:preview-info-enter .34s .12s both}
+.right-panel .camera-preview-selected .point-inspector-details{animation:preview-info-enter .38s .2s both}
+.right-panel .preview-screen{background-color:#07131d;background-image:linear-gradient(rgba(54,217,232,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(54,217,232,.045) 1px,transparent 1px),radial-gradient(ellipse at center,#12313b 0,#08141d 68%)!important;background-size:18px 18px,18px 18px,100% 100%}
+.right-panel .preview-screen:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(81,226,232,.09) 50%,transparent 65%);transform:translateX(-110%)}
+.right-panel .camera-preview-selected .preview-screen:after{animation:preview-sweep .85s .08s ease-out both}
+@keyframes preview-info-enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes preview-sweep{to{transform:translateX(110%)}}
+@media(prefers-reduced-motion:reduce){.right-panel .camera-preview-selected,.right-panel .camera-preview-selected .preview-screen,.right-panel .camera-preview-selected .preview-info,.right-panel .camera-preview-selected .point-inspector-details,.right-panel .camera-preview-selected .preview-screen:after{animation:none!important}}

@@ -107,14 +107,12 @@ assert.ok(html.includes('id="previewStatus"'), "Preview must expose an explicit 
 assert.ok(app.includes('$("previewStatus").textContent = "NO LIVE FEED"'), "Selected and cleared camera previews must not imply live video");
 assert.ok(css.includes(".preview-status"), "Non-live preview status styling is missing");
 
-assert.ok(html.includes('id="cameraCountryFilter"') && html.includes('id="cameraCityFilter"'), "Geographic camera filters are missing");
-assert.ok(app.includes("geoCountryFilter") && app.includes("geoCityFilter"), "Geographic filter state is missing");
-assert.ok(app.includes("const renderGeoFilters = () =>"), "Dynamic geographic filter options are missing");
-assert.ok(app.includes('cameraCountry(camera) === state.geoCountryFilter'), "Country filtering is not applied to camera results");
-assert.ok(app.includes('camera.city === state.geoCityFilter'), "City filtering is not applied to camera results");
-assert.ok(app.includes('$("cameraCountryFilter").addEventListener("change"'), "Country filter change handler is missing");
-assert.ok(app.includes('$("cameraCityFilter").addEventListener("change"'), "City filter change handler is missing");
-assert.ok(css.includes(".camera-geo-filters"), "Geographic filter styling is missing");
+assert.ok(!html.includes('id="cameraCountryFilter"') && !html.includes('id="cameraCityFilter"'), "Country and city selectors must not be duplicated in the camera panel");
+assert.ok(html.includes('id="locationBackButton"'), "Unified country/city navigation back action is missing");
+assert.ok(app.includes("geoCountryFilter") && app.includes("geoCityFilter"), "Map-scoped geographic state is missing");
+assert.ok(app.includes('cameraCountry(camera) === state.geoCountryFilter'), "Country scope is not applied to camera results");
+assert.ok(app.includes('camera.city === state.geoCityFilter'), "City scope is not applied to camera results");
+assert.ok(app.includes('$("locationBackButton").addEventListener("click"'), "Unified location navigation action is missing");
 
 assert.ok(html.includes('id="cameraScopeSummary"'), "Geographic coverage summary is missing");
 assert.ok(app.includes('new Set(relevant.map(camera => camera.city)'), "Distinct city coverage count is missing");
@@ -122,7 +120,7 @@ assert.ok(app.includes('new Set(relevant.map(camera => cameraCountry(camera))'),
 assert.ok(app.includes(".pointsData(state.showDensity ? [] : mappableCameras)"), "Geographic filtering must also scope individual map markers when density mode is disabled");
 assert.ok(app.includes(".hexBinPointsData(state.showDensity ? mappableCameras : [])"), "Geographic filtering must also scope density bins");
 assert.ok(app.includes("relevant.some(camera => camera.id === state.selectedCamera.id && Number.isFinite(camera.lat) && Number.isFinite(camera.lng))"), "Selected pulse ring must be limited to visible, geocoded results");
-assert.ok(app.includes('$("cameraCountryFilter").addEventListener("change"') && app.includes("selectCountry(country);") && app.includes("selectCity(city);"), "Geographic filters must synchronize with map navigation");
+assert.ok(app.includes('$("locationBackButton").addEventListener("click"') && app.includes("selectCountry(country);") && app.includes("selectCity(city);"), "Unified location navigation must synchronize with map navigation");
 assert.ok(css.includes(".camera-scope-summary"), "Geographic coverage summary styling is missing");
 
 assert.ok(app.includes('"FILTER COUNTRY <name> filter camera points by country"'), "Geographic FILTER command is missing from help");
