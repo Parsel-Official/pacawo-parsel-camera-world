@@ -12,6 +12,7 @@ The Electron desktop application now has a narrow backend bridge:
 - API redirects are rejected, requests have timeouts, and IPC requests are accepted only from the packaged local index.html frame.
 - Inventory synchronization follows Country -> City -> Area/Place -> Active Cameras, including cursor pagination.
 - When connected, the authenticated backend inventory is authoritative; locally registered points are not merged into organization inventory.
+- Public partner nature-camera embeds remain a separate client-side catalog and are not sent to or counted by the organization backend.
 - If the backend inventory is empty, the application shows an empty organization inventory. No synthetic camera records are seeded or restored.
 - If backend coordinates are not authorized, camera rows remain accessible but map markers and fly-to actions are omitted.
 - Local camera-point editing is disabled while backend inventory is active.
@@ -31,9 +32,9 @@ The token is rotated by npm run bootstrap:dev; if it is rotated, reconnect with 
 
 ## Current behavior and limitations
 
-The local development database is seeded with reference geography (174 countries/territories, 193 cities, and 8 named places). Organization camera inventories remain empty until an authorized administrator adds verified camera metadata; geography seed data is not camera inventory.
+The local development database is seeded with reference geography (174 countries/territories, 195 cities, and 8 named places). Oyster Bay and Gloucester Point are included as map reference cities for two public nature-camera feeds. Organization camera inventories remain empty until an authorized administrator adds verified camera metadata; geography seed data is not camera inventory.
 
-The API supports authenticated reads and organization-scoped camera metadata create, update, soft-deactivation, and atomic bulk import (up to 100 rows). Duplicate source references are rejected within each organization. The Electron main/preload bridge and permission-gated INVENTORY ADMIN panel expose these operations to principals with inventory:write. The panel downloads a blank CSV template and imports up to 100 operator-supplied records after preview confirmation; imports are all-or-nothing and each created camera receives an audit event. The desktop preview and multi-view remain simulated.
+The API supports authenticated reads and organization-scoped camera metadata create, update, soft-deactivation, and atomic bulk import (up to 100 rows). Duplicate source references are rejected within each organization. The Electron main/preload bridge and permission-gated INVENTORY ADMIN panel expose these operations to principals with inventory:write. The panel downloads a blank CSV template and imports up to 100 operator-supplied records after preview confirmation; imports are all-or-nothing and each created camera receives an audit event. Organization inventory previews remain simulated. The separate public nature-camera catalog loads two operator-published YouTube players on selection; Pacawo does not monitor their current live availability or merge them into organization inventory.
 
 The development token is a local bootstrap credential, not a production identity workflow. Before a public deployment, replace it with a production identity provider and managed token issuance/revocation, deploy the API behind TLS, configure monitoring/backups, and use a shared rate-limit store if multiple API instances are deployed.
 

@@ -14,6 +14,8 @@
     { name:"شیراز", country:"Iran", lat:29.5918, lng:52.5837, population:"1.6M" },
     { name:"مشهد", country:"Iran", lat:36.2605, lng:59.6168, population:"3.4M" },
     { name:"نیویورک", country:"United States of America", lat:40.7128, lng:-74.0060, population:"8.3M" },
+    { name:"اویستر بی", country:"United States of America", lat:40.865654, lng:-73.532068, population:"—" },
+    { name:"گلاستر پوینت", country:"United States of America", lat:37.2482, lng:-76.5046, population:"—" },
     { name:"لس‌آنجلس", country:"United States of America", lat:34.0522, lng:-118.2437, population:"3.8M" },
     { name:"واشینگتن", country:"United States of America", lat:38.9072, lng:-77.0369, population:"0.7M" },
     { name:"لندن", country:"United Kingdom", lat:51.5072, lng:-0.1276, population:"8.9M" },
@@ -72,7 +74,7 @@
   ];
   const cityIdentity = {
     "تهران":["IR","Tehran"],"اصفهان":["IR","Isfahan"],"شیراز":["IR","Shiraz"],"مشهد":["IR","Mashhad"],
-    "نیویورک":["US","New York"],"لس‌آنجلس":["US","Los Angeles"],"واشینگتن":["US","Washington"],
+    "نیویورک":["US","New York"],"اویستر بی":["US","Oyster Bay"],"گلاستر پوینت":["US","Gloucester Point"],"لس‌آنجلس":["US","Los Angeles"],"واشینگتن":["US","Washington"],
     "لندن":["GB","London"],"منچستر":["GB","Manchester"],"پاریس":["FR","Paris"],"مارسی":["FR","Marseille"],
     "برلین":["DE","Berlin"],"مونیخ":["DE","Munich"],"توکیو":["JP","Tokyo"],"اوساکا":["JP","Osaka"],
     "دبی":["AE","Dubai"],"ابوظبی":["AE","Abu Dhabi"],"استانبول":["TR","Istanbul"],"آنکارا":["TR","Ankara"],
@@ -102,6 +104,56 @@
     cityByCanonicalName.set(city.nameEn.toLowerCase(), city);
     cityByDisplayName.set(city.displayName, city);
   });
+  const publicCameras = [
+    {
+      id: "PUBLIC-PSEG-OSPREY-OYSTER-BAY",
+      name: "Osprey Cam Live 4K",
+      city: "اویستر بی",
+      cityId: "US-OYSTER-BAY",
+      cityName: "Oyster Bay",
+      countryId: "US",
+      lat: 40.865654,
+      lng: -73.532068,
+      source: "public",
+      provider: "PSEG Long Island / YouTube",
+      sourceUrl: "https://www.psegliny.com/Wildlife/Osprey/OspreyCams",
+      embedUrl: "https://www.youtube-nocookie.com/embed/ZzW9-t5bYJE?autoplay=0&rel=0",
+      locationPrecision: "city-level",
+      online: false,
+      connectivityStatus: "unknown",
+      operationalStatus: "active"
+    },
+    {
+      id: "PUBLIC-VIMS-OSPREY-GLOUCESTER-POINT",
+      name: "VIMS OspreyCam 2026",
+      city: "گلاستر پوینت",
+      cityId: "US-GLOUCESTER-POINT",
+      cityName: "Gloucester Point",
+      countryId: "US",
+      lat: 37.2482,
+      lng: -76.5046,
+      source: "public",
+      provider: "Virginia Institute of Marine Science / YouTube",
+      sourceUrl: "https://www.vims.edu/bayinfo/ospreycam/",
+      embedUrl: "https://www.youtube-nocookie.com/embed/K-cxiJGgPFY?autoplay=0&rel=0",
+      locationPrecision: "campus-level",
+      online: false,
+      connectivityStatus: "unknown",
+      operationalStatus: "active"
+    }
+  ];
+  const previewScreenTemplate = $("cameraPreview")?.querySelector(".preview-screen")?.innerHTML || "";
+  const createPublicStreamFrame = (camera, className = "") => {
+    const frame = document.createElement("iframe");
+    frame.className = className;
+    frame.src = camera.embedUrl;
+    frame.title = camera.name + " / " + camera.provider;
+    frame.loading = "lazy";
+    frame.referrerPolicy = "strict-origin-when-cross-origin";
+    frame.allow = "accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share";
+    frame.allowFullscreen = true;
+    return frame;
+  };
   const resolveCity = value => { const key = String(value || "").trim(); const normalized = key.toLowerCase(); const backendMatch = state.backendCities.find(city => city.id.toUpperCase() === key.toUpperCase() || city.nameEn.toLowerCase() === normalized || city.displayName.toLowerCase() === normalized); if (state.backendConnected) return backendMatch; return cityById.get(key.toUpperCase()) || cityByCanonicalName.get(normalized) || cityByDisplayName.get(key); };
   const findCity = value => { const query = String(value || "").trim().toLowerCase(); const source = state.backendConnected ? state.backendCities : cities; return resolveCity(query) || source.find(city => city.displayName.toLowerCase().includes(query) || city.nameEn.toLowerCase().includes(query) || city.id.toLowerCase().includes(query)); };
   state.cameras = [];
@@ -261,21 +313,80 @@
   const syncHeaderCameraViewButton = () => {
     const button = $("headerCameraViewBtn");
     if (button) {
-      button.disabled = !(state.selectedCountry || state.selectedCity);
+      button.disabled = !(state.selectedCountry || state.selectedCity || state.selectedCamera);
       button.setAttribute("aria-disabled", String(button.disabled));
       button.title = state.selectedCity ? "???? ????????? ?????????? ??? ??????????" : state.selectedCountry ? "???? ????????? ?????????? ???? ??????????" : "????? ?? ???? ?? ??? ?????? ????";
     }
+  };
+  const renderPublicCameras = () => {
+    const list = $("publicCameraList");
+    if (!list) return;
+    list.replaceChildren();
+    const scoped = state.selectedCity || state.selectedCountry ? publicCameras.filter(cameraMatchesScope) : publicCameras;
+    const query = state.cameraQuery.trim().toLocaleLowerCase();
+    const visible = scoped.filter(camera => {
+      const countryMatch = !state.geoCountryFilter || cameraCountry(camera) === state.geoCountryFilter;
+      const cityMatch = !state.geoCityFilter || camera.city === state.geoCityFilter;
+      const queryMatch = !query || [camera.name, camera.id, camera.cityName, camera.provider].some(value => String(value || "").toLocaleLowerCase().includes(query));
+      return countryMatch && cityMatch && queryMatch;
+    });
+    $("publicCameraCount").textContent = String(visible.length).padStart(2, "0");
+    if (!visible.length) {
+      const empty = document.createElement("div");
+      empty.className = "public-camera-empty";
+      empty.textContent = "در این محدوده فید عمومی طبیعت ثبت نشده است.";
+      list.appendChild(empty);
+      return;
+    }
+    visible.forEach(camera => {
+      const row = document.createElement("div");
+      row.className = "public-camera-row";
+      const open = document.createElement("button");
+      open.type = "button";
+      open.className = "public-camera-select";
+      open.setAttribute("aria-pressed", String(state.selectedCamera?.id === camera.id));
+      const name = document.createElement("strong");
+      name.textContent = camera.name;
+      const meta = document.createElement("small");
+      meta.textContent = camera.cityName + " / " + camera.provider;
+      const status = document.createElement("span");
+      status.className = "public-camera-state";
+      status.textContent = "OFFICIAL PLAYER / STATUS BY PROVIDER";
+      open.append(name, meta, status);
+      open.addEventListener("click", () => selectCamera(camera));
+      const favorite = document.createElement("button");
+      favorite.type = "button";
+      favorite.className = "public-camera-favorite" + (isFavorite(camera) ? " active" : "");
+      favorite.textContent = isFavorite(camera) ? "★" : "☆";
+      favorite.title = isFavorite(camera) ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها";
+      favorite.addEventListener("click", () => toggleFavorite(camera));
+      const source = document.createElement("a");
+      source.href = camera.sourceUrl;
+      source.target = "_blank";
+      source.rel = "noopener noreferrer";
+      source.textContent = "SOURCE";
+      source.title = "Open the official camera source";
+      row.append(open, favorite, source);
+      list.appendChild(row);
+    });
   };
   const renderCameras = () => {
     const activeCity = state.selectedCity?.name;
     const citySource = state.backendConnected ? state.backendCities : cities;
     const mapScoped = activeCity ? state.cameras.filter(c => c.city === activeCity) : state.selectedCountry ? state.cameras.filter(c => citySource.some(city => city.country === state.selectedCountry.properties.name && city.name === c.city)) : state.cameras;
+    const publicScoped = activeCity ? publicCameras.filter(c => c.city === activeCity) : state.selectedCountry ? publicCameras.filter(c => cameraCountry(c) === state.selectedCountry.properties.name) : publicCameras;
 
     const relevant = mapScoped.filter(camera => {
       const countryMatch = !state.geoCountryFilter || cameraCountry(camera) === state.geoCountryFilter;
       const cityMatch = !state.geoCityFilter || camera.city === state.geoCityFilter;
       return countryMatch && cityMatch;
     });
+    const publicRelevant = publicScoped.filter(camera => {
+      const countryMatch = !state.geoCountryFilter || cameraCountry(camera) === state.geoCountryFilter;
+      const cityMatch = !state.geoCityFilter || camera.city === state.geoCityFilter;
+      return countryMatch && cityMatch;
+    });
+    renderPublicCameras();
     $("cameraTotal").textContent = String(state.cameras.length).padStart(2,"0");
     $("cameraOnline").textContent = String(state.cameras.filter(c=>c.online).length).padStart(2,"0");
     $("cameraCount").textContent = String(relevant.length).padStart(2,"0");
@@ -285,8 +396,8 @@
       ? relevant.length + " موقعیت ثبت‌شده · " + coveredCities.size + " شهر · " + coveredCountries.size + " کشور"
       : "در این محدوده موقعیتی ثبت نشده است";
     $("densitySummary").textContent = state.showDensity
-      ? relevant.length + (state.backendConnected ? " نقطه سازمانی در تراکم جغرافیایی" : " نقطه نمونه/محلی در تراکم جغرافیایی")
-      : relevant.length + " نقطه ثبت‌شده · نمایش منفرد";
+      ? relevant.length + " نقطه سازمانی + " + publicRelevant.length + " فید عمومی در تراکم جغرافیایی"
+      : relevant.length + " نقطه سازمانی + " + publicRelevant.length + " فید عمومی · نمایش منفرد";
     const filtered = relevant.filter(camera => {
       const matchesFilter = state.cameraFilter === "online" ? camera.online : state.cameraFilter === "favorites" ? isFavorite(camera) : true;
       const q = state.cameraQuery.trim().toLocaleLowerCase();
@@ -366,7 +477,7 @@
       pager.append(previous, status, next); list.appendChild(pager);
     }
     if (state.globe) {
-      const mappableCameras = relevant.filter(camera => Number.isFinite(camera.lat) && Number.isFinite(camera.lng));
+      const mappableCameras = [...relevant, ...publicRelevant].filter(camera => Number.isFinite(camera.lat) && Number.isFinite(camera.lng));
       state.globe
         .pointsData(state.showDensity ? [] : mappableCameras)
         .hexBinPointsData(state.showDensity ? mappableCameras : [])
@@ -376,15 +487,15 @@
         .hexAltitude(d=>Math.min(.008+d.sumWeight*.004,.04))
         .hexTopColor(d=>d.sumWeight>=3?"rgba(255,83,107,.9)":d.sumWeight===2?"rgba(255,178,89,.84)":"rgba(54,217,232,.72)")
         .hexSideColor(d=>d.sumWeight>=3?"rgba(170,49,72,.82)":d.sumWeight===2?"rgba(156,93,48,.78)":"rgba(23,116,133,.8)")
-        .hexLabel(d=>'<div class="globe-marker-tooltip"><strong>'+d.sumWeight+' نقطه ثبت‌شده</strong><span>'+d.points.map(point=>escapeHtml(point.name)).join(" · ")+'</span><small>'+(state.backendConnected?'ORGANIZATION INVENTORY':'LOCAL REGISTERED POINTS')+'</small></div>')
+        .hexLabel(d=>'<div class="globe-marker-tooltip"><strong>'+d.sumWeight+' موقعیت</strong><span>'+d.points.map(point=>escapeHtml(point.name)).join(" · ")+'</span><small>ORGANIZATION + PUBLIC PARTNER LOCATIONS</small></div>')
         .hexTransitionDuration(650)
         .hexBinMerge(false)
-        .pointColor(d => state.selectedCamera?.id === d.id ? "#fff2a6" : d.online ? "#ff536b" : "#48c7d8")
-        .pointAltitude(d => state.selectedCamera?.id === d.id ? .035 : d.online ? .019 : .012)
-        .pointRadius(d => state.selectedCamera?.id === d.id ? .34 : d.online ? .24 : .19)
+        .pointColor(d => state.selectedCamera?.id === d.id ? "#fff2a6" : d.source === "public" ? "#8be0a4" : d.online ? "#ff536b" : "#48c7d8")
+        .pointAltitude(d => state.selectedCamera?.id === d.id ? .035 : d.source === "public" ? .022 : d.online ? .019 : .012)
+        .pointRadius(d => state.selectedCamera?.id === d.id ? .34 : d.source === "public" ? .27 : d.online ? .24 : .19)
         .pointResolution(12)
-        .pointLabel(d => '<div class="globe-marker-tooltip"><strong>'+escapeHtml(d.name)+'</strong><span>'+escapeHtml(d.id)+' · '+escapeHtml(d.city)+'</span><small>'+(state.backendConnected ? escapeHtml(d.operationalStatus)+' / '+escapeHtml(d.connectivityStatus) : d.online?'CONNECTIVITY NOT VERIFIED':'REGISTERED METADATA / NO STREAM')+'</small></div>')
-        .ringsData(state.selectedCamera && relevant.some(camera => camera.id === state.selectedCamera.id && Number.isFinite(camera.lat) && Number.isFinite(camera.lng)) ? [state.selectedCamera] : [])
+        .pointLabel(d => '<div class="globe-marker-tooltip"><strong>'+escapeHtml(d.name)+'</strong><span>'+escapeHtml(d.id)+' · '+escapeHtml(d.city)+'</span><small>'+(d.source === "public" ? 'PUBLIC PARTNER STREAM / PROVIDER PLAYER' : state.backendConnected ? escapeHtml(d.operationalStatus)+' / '+escapeHtml(d.connectivityStatus) : d.online?'CONNECTIVITY NOT VERIFIED':'REGISTERED METADATA / NO STREAM')+'</small></div>')
+        .ringsData(state.selectedCamera && [...relevant, ...publicRelevant].some(camera => camera.id === state.selectedCamera.id && Number.isFinite(camera.lat) && Number.isFinite(camera.lng)) ? [state.selectedCamera] : [])
         .ringLat(d => d.lat).ringLng(d => d.lng)
         .ringColor(() => t => 'rgba(80,220,235,'+(1-t)+')')
         .ringMaxRadius(2.4).ringPropagationSpeed(1.8).ringRepeatPeriod(1050);
@@ -427,6 +538,8 @@
     $("previewCode").textContent = "NO SIGNAL SELECTED";
     $("previewStatus").textContent = "NO LIVE FEED";
     $("previewTelemetry").textContent = "LAT -- / LNG --";
+    const previewScreen = $("cameraPreview")?.querySelector(".preview-screen");
+    if (previewScreen && previewScreenTemplate) previewScreen.innerHTML = previewScreenTemplate;
     const channel = document.querySelector(".feed-channel"); if (channel) channel.textContent = "CH- -- / SECURE VIEW";
     $("inspectorId").textContent = "—";
     $("inspectorCountry").textContent = "—";
@@ -444,17 +557,24 @@
     const city = resolveCity(camera.cityId || camera.cityName || camera.city);
     updateSelection(camera.name,camera.id+" · "+camera.city,camera.lat,camera.lng);
     $("previewName").textContent = camera.name;
-    $("previewLocation").textContent = camera.id+" / "+(camera.areaName ? camera.areaName+" / " : "")+camera.city+" / "+(camera.source === "backend" ? camera.operationalStatus.toUpperCase() : "REGISTERED POINT");
-    $("previewCode").textContent = camera.source === "backend" ? "INVENTORY RECORD // NO LIVE FEED" : "POINT REGISTERED // NO LIVE FEED";
-    $("previewStatus").textContent = "SIMULATED / NO LIVE";
+    const isPublicStream = camera.source === "public";
+    $("previewLocation").textContent = camera.id+" / "+(camera.areaName ? camera.areaName+" / " : "")+camera.city+" / "+(isPublicStream ? "PUBLIC PARTNER STREAM" : camera.source === "backend" ? camera.operationalStatus.toUpperCase() : "REGISTERED POINT");
+    $("previewCode").textContent = isPublicStream ? "PUBLIC PARTNER // OFFICIAL YOUTUBE PLAYER" : camera.source === "backend" ? "INVENTORY RECORD // NO LIVE FEED" : "POINT REGISTERED // NO LIVE FEED";
+    $("previewStatus").textContent = isPublicStream ? "PROVIDER PLAYER / STATUS NOT MONITORED" : "SIMULATED / NO LIVE";
     $("previewTelemetry").textContent = Number.isFinite(camera.lat) && Number.isFinite(camera.lng) ? "LAT " + camera.lat.toFixed(4) + " / LNG " + camera.lng.toFixed(4) : "COORDINATES NOT PROVIDED";
-    const channel = document.querySelector(".feed-channel"); if (channel) channel.textContent = camera.id + " / " + (camera.source === "backend" ? "INVENTORY" : camera.source === "user" ? "LOCAL POINT" : "REGISTERED POINT");
+    const previewScreen = $("cameraPreview").querySelector(".preview-screen");
+    if (isPublicStream) {
+      previewScreen.replaceChildren(createPublicStreamFrame(camera, "preview-public-stream-frame"));
+    } else if (!previewScreen.querySelector(".feed-scene")) {
+      previewScreen.innerHTML = previewScreenTemplate;
+    }
+    const channel = document.querySelector(".feed-channel"); if (channel) channel.textContent = camera.id + " / " + (isPublicStream ? "PUBLIC PARTNER" : camera.source === "backend" ? "INVENTORY" : camera.source === "user" ? "LOCAL POINT" : "REGISTERED POINT");
     $("inspectorId").textContent = camera.id;
     $("inspectorCountry").textContent = city ? displayCountry(city.country) : "ثبت نشده";
     $("inspectorCity").textContent = camera.city || "ثبت نشده";
     $("inspectorCoordinates").textContent = Number.isFinite(camera.lat) && Number.isFinite(camera.lng) ? camera.lat.toFixed(5)+" / "+camera.lng.toFixed(5) : "NOT PROVIDED";
-    $("inspectorSource").textContent = camera.source === "backend" ? "BACKEND / ORGANIZATION INVENTORY" : camera.source === "user" ? "نقطه محلی کاربر" : "داده ثبت‌شده";
-    $("inspectorState").textContent = camera.source === "backend" ? camera.operationalStatus.toUpperCase()+" / "+camera.connectivityStatus.toUpperCase()+" · NO LIVE STREAM" : camera.source === "user" ? "ثبت‌شده؛ بدون استریم" : "ثبت‌شده؛ بدون استریم";
+    $("inspectorSource").textContent = isPublicStream ? camera.provider : camera.source === "backend" ? "BACKEND / ORGANIZATION INVENTORY" : camera.source === "user" ? "نقطه محلی کاربر" : "داده ثبت‌شده";
+    $("inspectorState").textContent = isPublicStream ? "PUBLIC PLAYER / PROVIDER STATUS NOT MONITORED" : camera.source === "backend" ? camera.operationalStatus.toUpperCase()+" / "+camera.connectivityStatus.toUpperCase()+" · NO LIVE STREAM" : camera.source === "user" ? "ثبت‌شده؛ بدون استریم" : "ثبت‌شده؛ بدون استریم";
     const preview = $("cameraPreview");
     preview.classList.remove("camera-preview-selected");
     preview.dataset.selectedCamera = camera.id;
@@ -1079,7 +1199,7 @@
   const renderMultiView = () => {
     const grid = $("multiviewGrid");
     grid.innerHTML = "";
-    const selected = state.cameras.filter(camera => state.favorites.includes(camera.id));
+    const selected = [...state.cameras, ...publicCameras].filter(camera => state.favorites.includes(camera.id));
     $("multiviewCount").textContent = selected.length + " / 8";
     if (!selected.length) {
       const empty = document.createElement("div");
@@ -1093,9 +1213,14 @@
       card.className = "multiview-card";
       const screen = document.createElement("div");
       screen.className = "multiview-screen";
-      const stateLabel = document.createElement("span");
-      stateLabel.className = "multiview-demo-label";
-      stateLabel.textContent = "SIMULATED PREVIEW";
+      if (camera.source === "public") {
+        screen.appendChild(createPublicStreamFrame(camera, "multiview-public-stream-frame"));
+      } else {
+        const stateLabel = document.createElement("span");
+        stateLabel.className = "multiview-demo-label";
+        stateLabel.textContent = "SIMULATED PREVIEW";
+        screen.appendChild(stateLabel);
+      }
       const name = document.createElement("strong");
       name.textContent = camera.name;
       const meta = document.createElement("small");
@@ -1104,7 +1229,6 @@
       open.type = "button";
       open.textContent = "تمرکز روی دوربین";
       open.addEventListener("click", () => { toggleMultiView(false); selectCamera(camera); });
-      screen.appendChild(stateLabel);
       card.append(screen, name, meta, open);
       grid.appendChild(card);
     });
@@ -1120,13 +1244,14 @@
   const cameraViewMode = { value: "focus" };
   const ensureCameraView = () => {
     const info = $("cameraPreview")?.querySelector(".preview-info");
-    if (!$("cameraViewOverlay")) { const o=document.createElement("section"); o.id="cameraViewOverlay"; o.className="camera-view-overlay hidden"; o.innerHTML='<div class="camera-view-panel"><header><div><small>PACAWO / ADVANCED VIEWING</small><h2 id="cameraViewTitle">CAMERA FOCUS</h2><p id="cameraViewMeta"></p></div><span>NO LIVE STREAM</span><button id="closeCameraView" type="button">×</button></header><nav><button data-layout="focus" class="active">FOCUS</button><button data-layout="split2">SPLIT 2</button><button data-layout="split4">SPLIT 4</button><button data-layout="split9">SPLIT 9</button></nav><div id="cameraViewGrid" class="camera-view-grid focus"></div><footer>SIMULATED PREVIEW · REAL STREAM INTEGRATION PENDING</footer></div>'; document.body.appendChild(o); o.querySelector("#closeCameraView").addEventListener("click",closeCameraView); o.addEventListener("click",e=>{if(e.target===o)closeCameraView();}); o.querySelectorAll("[data-layout]").forEach(b=>b.addEventListener("click",()=>{cameraViewMode.value=b.dataset.layout;renderCameraView();})); }
+    if (!$("cameraViewOverlay")) { const o=document.createElement("section"); o.id="cameraViewOverlay"; o.className="camera-view-overlay hidden"; o.innerHTML='<div class="camera-view-panel"><header><div><small>PACAWO / ADVANCED VIEWING</small><h2 id="cameraViewTitle">CAMERA FOCUS</h2><p id="cameraViewMeta"></p></div><span>OFFICIAL PARTNER PLAYER / OTHER SOURCES SIMULATED</span><button id="closeCameraView" type="button">×</button></header><nav><button data-layout="focus" class="active">FOCUS</button><button data-layout="split2">SPLIT 2</button><button data-layout="split4">SPLIT 4</button><button data-layout="split9">SPLIT 9</button></nav><div id="cameraViewGrid" class="camera-view-grid focus"></div><footer>PUBLIC PARTNER FEEDS USE THE PROVIDER PLAYER · ORGANIZATION STREAMS REQUIRE AUTHORIZED SOURCE CONFIGURATION</footer></div>'; document.body.appendChild(o); o.querySelector("#closeCameraView").addEventListener("click",closeCameraView); o.addEventListener("click",e=>{if(e.target===o)closeCameraView();}); o.querySelectorAll("[data-layout]").forEach(b=>b.addEventListener("click",()=>{cameraViewMode.value=b.dataset.layout;renderCameraView();})); }
   };
-  const openCameraView = () => { syncHeaderCameraViewButton(); if (!state.selectedCountry && !state.selectedCity) { notify("????? ?? ???? ?? ??? ?? ?????? ????"); return; } ensureCameraView(); cameraViewMode.value = cameraViewMode.value || "split2"; $("cameraViewOverlay").classList.remove("hidden"); renderCameraView(); };
+  const openCameraView = () => { syncHeaderCameraViewButton(); if (!state.selectedCountry && !state.selectedCity && !state.selectedCamera) { notify("????? ?? ???? ?? ??? ?? ?????? ????"); return; } ensureCameraView(); cameraViewMode.value = cameraViewMode.value || "split2"; $("cameraViewOverlay").classList.remove("hidden"); renderCameraView(); };
   const closeCameraView = () => { if($("cameraViewOverlay"))$("cameraViewOverlay").classList.add("hidden"); };
   const renderCameraView = () => {
     const n = cameraViewMode.value === "focus" ? 1 : Number(cameraViewMode.value.slice(5));
-    const scoped = state.cameras.filter(cameraMatchesScope);
+    const allCameras = [...state.cameras, ...publicCameras];
+    const scoped = state.selectedCity || state.selectedCountry ? allCameras.filter(cameraMatchesScope) : allCameras.filter(camera => camera.source === "public");
     const candidates = state.selectedCamera && scoped.some(c => c.id === state.selectedCamera.id)
       ? [state.selectedCamera, ...scoped.filter(c => c.id !== state.selectedCamera.id)]
       : scoped;
@@ -1137,21 +1262,27 @@
     pool.forEach(camera => {
       const tile = document.createElement("article");
       tile.className = "camera-view-tile";
-      tile.innerHTML = '<div class="camera-view-screen"><span>SIMULATED PREVIEW / NO LIVE FEED</span><b>+</b></div>';
+      const screen = document.createElement("div");
+      screen.className = "camera-view-screen";
+      if (camera.source === "public") {
+        screen.appendChild(createPublicStreamFrame(camera, "camera-view-public-stream-frame"));
+      } else {
+        screen.innerHTML = '<span>SIMULATED PREVIEW / NO LIVE FEED</span><b>+</b>';
+      }
       const meta = document.createElement("div"); meta.className = "camera-view-meta";
       const name = document.createElement("strong"); name.textContent = camera.name;
       const id = document.createElement("small"); id.textContent = camera.id + " / " + (camera.cityName || camera.city || "LOCATION UNKNOWN");
-      meta.append(name, id); tile.append(meta); grid.append(tile);
+      meta.append(name, id); tile.append(screen, meta); grid.append(tile);
     });
     if (!pool.length) {
       const empty = document.createElement("div"); empty.className = "camera-view-empty";
       empty.textContent = "NO REGISTERED CAMERAS IN THIS AREA / ?? ??? ?????? ?????? ?????????? ???? ?????";
       grid.append(empty);
     }
-    const scopeType = state.selectedCity ? "CITY" : "COUNTRY";
-    const scopeLabel = state.selectedCity ? state.selectedCity.name : displayCountry(state.selectedCountry.properties.name);
+    const scopeType = state.selectedCity ? "CITY" : state.selectedCountry ? "COUNTRY" : "PUBLIC FEED";
+    const scopeLabel = state.selectedCity ? state.selectedCity.name : state.selectedCountry ? displayCountry(state.selectedCountry.properties.name) : state.selectedCamera?.name || "PUBLIC NATURE CAMERAS";
     $("cameraViewTitle").textContent = scopeType + " MULTI-CAMERA VIEW";
-    $("cameraViewMeta").textContent = scopeLabel + " / " + scoped.length + " REGISTERED CAMERAS";
+    $("cameraViewMeta").textContent = scopeLabel + " / " + scoped.length + " AVAILABLE CAMERAS";
     $("cameraViewOverlay").querySelectorAll("[data-layout]").forEach(button => button.classList.toggle("active", button.dataset.layout === cameraViewMode.value));
   };
   ensureCameraView();
@@ -1159,9 +1290,9 @@
     HELP: () => ["AVAILABLE COMMANDS:","HELP                 show this help","COUNTRIES            list loaded countries","CITIES               list cities in selected country","GO <country>         fly to a country","CITY <city>          zoom to a city","CAMERAS              list registered camera points","CAM <camera-id>      focus a camera point","FAV <camera-id>      toggle camera favorite","FAVORITES            list favorite cameras","MULTIVIEW            open favorite camera grid","CLOSEVIEW            close multi-view","HOME                 reset globe to world view","FILTER COUNTRY <name> filter camera points by country","FILTER CITY <name>    filter camera points by city","FILTER RESET         clear geographic filters","STATUS               show current selection"],
     COUNTRIES: () => availableCountryFeatures().slice(0,30).map(f=>f.properties.name).concat(availableCountryFeatures().length>30?["... "+(availableCountryFeatures().length-30)+" more"]:[]),
     CITIES: () => state.selectedCountry ? (state.backendConnected ? state.backendCities : cities).filter(c=>c.country===state.selectedCountry.properties.name).map(c=>c.nameEn+" / "+(state.backendConnected ? c.activeCount+" ACTIVE" : c.population)) : ["Select a country first: GO Iran"],
-    CAMERAS: () => state.cameras.map(c=>c.id+" | "+c.name+" | "+(c.cityName || c.city)+" | "+(c.source === "backend" ? c.connectivityStatus.toUpperCase() : "UNKNOWN / NO STREAM")),
-    STATUS: () => ["VIEW: "+(state.selectedCamera?.id || state.selectedCity?.name || state.selectedCountry?.properties.name || "GLOBAL"),"COUNTRIES LOADED: "+availableCountryFeatures().length,"CAMERAS: "+state.cameras.length+" REGISTERED","FAVORITES: "+state.favorites.length],
-    FAVORITES: () => state.cameras.filter(camera => isFavorite(camera)).map(camera => camera.id+" | "+camera.name+" | "+(camera.cityName || camera.city)).concat(state.favorites.length ? [] : ["No favorites yet. Use FAV <camera-id> or the star beside a camera."]),
+    CAMERAS: () => [...state.cameras, ...publicCameras].map(c=>c.id+" | "+c.name+" | "+(c.cityName || c.city)+" | "+(c.source === "public" ? "PUBLIC PARTNER / PROVIDER PLAYER" : c.source === "backend" ? c.connectivityStatus.toUpperCase() : "UNKNOWN / NO STREAM")),
+    STATUS: () => ["VIEW: "+(state.selectedCamera?.id || state.selectedCity?.name || state.selectedCountry?.properties.name || "GLOBAL"),"COUNTRIES LOADED: "+availableCountryFeatures().length,"ORGANIZATION CAMERAS: "+state.cameras.length,"PUBLIC PARTNER STREAMS: "+publicCameras.length,"FAVORITES: "+state.favorites.length],
+    FAVORITES: () => [...state.cameras, ...publicCameras].filter(camera => isFavorite(camera)).map(camera => camera.id+" | "+camera.name+" | "+(camera.cityName || camera.city)).concat(state.favorites.length ? [] : ["No favorites yet. Use FAV <camera-id> or the star beside a camera."]),
     MULTIVIEW: () => { toggleMultiView(true); return ["Multi-view opened."]; },
     CLOSEVIEW: () => { toggleMultiView(false); return ["Multi-view closed."]; },
     HOME: () => { resetWorld(); return ["Returned to global view."]; }
@@ -1207,7 +1338,7 @@
       return;
     }
     if (cmd==="CAM" || cmd==="FAV") {
-      const camera=state.cameras.find(c=>c.id.toLowerCase()===arg.toLowerCase());
+      const camera=[...state.cameras, ...publicCameras].find(c=>c.id.toLowerCase()===arg.toLowerCase());
       if (!camera) { log("Camera ID not found. Try CAMERAS.", "error"); return; }
       if (cmd==="CAM") selectCamera(camera); else toggleFavorite(camera);
       return;

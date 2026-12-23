@@ -40,11 +40,11 @@ assert.ok(app.includes('population === "—" ? " · موقعیت شهری" : " �
 assert.ok(app.includes('data-camera-filter'), "Camera filters are missing");
 assert.ok(app.includes("cameraQuery"), "Camera search state is missing");
 assert.ok(app.includes("showDensity: false"), "Density display state is missing");
-assert.ok(app.includes("hexBinPointsData(state.showDensity ? mappableCameras : [])") && app.includes("mappableCameras = relevant.filter(camera => Number.isFinite(camera.lat) && Number.isFinite(camera.lng))"), "H3 density bins must use only mappable points in the active geographic scope");
+assert.ok(app.includes("hexBinPointsData(state.showDensity ? mappableCameras : [])") && app.includes("mappableCameras = [...relevant, ...publicRelevant].filter(camera => Number.isFinite(camera.lat) && Number.isFinite(camera.lng))"), "H3 density bins must use only mappable organization and public partner points in the active geographic scope");
 assert.ok(app.includes(".hexBinResolution(5)") && app.includes(".hexBinPointWeight(()=>1)"), "Geographic density aggregation configuration is missing");
 assert.ok(app.includes(".hexAltitude(d=>Math.min(.008+d.sumWeight*.004,.04))"), "Density bins must scale with registered point count");
 assert.ok(app.includes(".onHexClick(hex=>"), "Density bins must support point selection");
-assert.ok(app.includes("ORGANIZATION INVENTORY") && app.includes("LOCAL REGISTERED POINTS"), "Density tooltips must disclose the origin of registered points");
+assert.ok(app.includes("ORGANIZATION + PUBLIC PARTNER LOCATIONS") && app.includes("PUBLIC PARTNER STREAM / PROVIDER PLAYER"), "Map tooltips must distinguish public partner streams from organization inventory");
 assert.ok(app.includes('button.setAttribute("aria-pressed",String(state.showDensity))'), "Density toggle state must be accessible");
 assert.ok(app.includes('row.setAttribute("aria-pressed",String(state.selectedCamera?.id === camera.id))'), "Camera list must expose selected state to assistive technology");
 assert.ok(css.includes(".density-toolbar") && css.includes(".camera-row[aria-pressed=\"true\"]"), "Density and selected camera styling is missing");
@@ -85,7 +85,7 @@ assert.ok(app.includes('flyTo({lat:camera.lat,lng:camera.lng,altitude:.16},1750,
 assert.ok(app.includes('btn.dataset.level === "city"'), "City breadcrumb navigation is missing");
 assert.ok(css.includes("@keyframes nav-orbit") && css.includes("@keyframes nav-lock"), "Navigation arrival animations are missing");
 
-assert.ok(app.includes(".ringsData(state.selectedCamera && relevant.some(camera => camera.id === state.selectedCamera.id && Number.isFinite(camera.lat) && Number.isFinite(camera.lng)) ? [state.selectedCamera] : [])"), "Selected camera pulse ring must be limited to visible, geocoded results");
+assert.ok(app.includes(".ringsData(state.selectedCamera && [...relevant, ...publicRelevant].some(camera => camera.id === state.selectedCamera.id && Number.isFinite(camera.lat) && Number.isFinite(camera.lng)) ? [state.selectedCamera] : [])"), "Selected camera pulse ring must be limited to visible, geocoded organization and public partner results");
 assert.ok(app.includes(".ringPropagationSpeed(1.8)"), "Camera ring animation is missing");
 assert.ok(app.includes(".pointResolution(12)"), "High-resolution camera marker rendering is missing");
 assert.ok(app.includes("onPointHover"), "Interactive globe marker hover is missing");
@@ -130,7 +130,7 @@ assert.ok(app.includes('new Set(relevant.map(camera => camera.city)'), "Distinct
 assert.ok(app.includes('new Set(relevant.map(camera => cameraCountry(camera))'), "Distinct country coverage count is missing");
 assert.ok(app.includes(".pointsData(state.showDensity ? [] : mappableCameras)"), "Geographic filtering must also scope individual map markers when density mode is disabled");
 assert.ok(app.includes(".hexBinPointsData(state.showDensity ? mappableCameras : [])"), "Geographic filtering must also scope density bins");
-assert.ok(app.includes("relevant.some(camera => camera.id === state.selectedCamera.id && Number.isFinite(camera.lat) && Number.isFinite(camera.lng))"), "Selected pulse ring must be limited to visible, geocoded results");
+assert.ok(app.includes("[...relevant, ...publicRelevant].some(camera => camera.id === state.selectedCamera.id && Number.isFinite(camera.lat) && Number.isFinite(camera.lng))"), "Selected pulse ring must be limited to visible, geocoded organization and public partner results");
 assert.ok(app.includes('$("locationBackButton").addEventListener("click"') && app.includes("selectCountry(country);") && app.includes("selectCity(city);"), "Unified location navigation must synchronize with map navigation");
 assert.ok(css.includes(".camera-scope-summary"), "Geographic coverage summary styling is missing");
 
@@ -192,11 +192,23 @@ assert.ok(resetWorldBlock.includes('$("locationSearch").value = ""'), "Reset vie
 assert.ok(!html.includes('مدیریت نقاط +') && !html.includes('id="cameraManagerOverlay"') && !app.includes('const openCameraManager'), 'Low-value local point manager must be removed from the primary UI and runtime');
 assert.ok(html.includes('id="headerCameraViewBtn"') && app.includes('$("headerCameraViewBtn").addEventListener("click",openCameraView)'), 'Header Full View action is missing');
 assert.ok(app.includes('const closeCameraPreview = () =>') && app.includes('$("clearCameraSelection").addEventListener("click",closeCameraPreview)'), 'Closing the preview must not clear the selected camera');
-assert.ok(app.includes("const syncHeaderCameraViewButton = () =>") && app.includes("syncHeaderCameraViewButton(); closeCameraView();"), "Header Full View must be enabled from the selected country/city state");
-assert.ok(app.includes("const openCameraView = () =>") && app.includes("if (!state.selectedCountry && !state.selectedCity)"), "Geographic Full View must open without selecting a camera");
+assert.ok(app.includes("const syncHeaderCameraViewButton = () =>") && app.includes("button.disabled = !(state.selectedCountry || state.selectedCity || state.selectedCamera)") && app.includes("syncHeaderCameraViewButton(); closeCameraView();"), "Header Full View must be enabled from a selected geography or camera");
+assert.ok(app.includes("const openCameraView = () =>") && app.includes("if (!state.selectedCountry && !state.selectedCity && !state.selectedCamera)"), "Full View must open for a selected public camera even from the global view");
 assert.ok(app.includes("const cameraMatchesScope = (camera) =>") && app.includes("city?.id === state.selectedCity.id") && app.includes("cameraCountry(camera) === countryName"), "Split view must scope cameras robustly to the selected country or city");
 assert.ok(app.includes("scopeType + \" MULTI-CAMERA VIEW\"") && app.includes("NO REGISTERED CAMERAS IN THIS AREA"), "Geographic multi-view must identify its scope and handle empty inventories");
 
 assert.ok(app.includes("parseInventoryCsv") && app.includes("IMPORT CSV (MAX 100)"), "Organization inventory CSV import UI is missing");
 assert.ok(app.includes("pacawo-camera-inventory-template.csv") && app.includes("city_id,area_id,name_en"), "Camera inventory CSV template is missing");
 assert.ok(app.includes("state.backendAreas.some(area => area.id === record.area_id && area.city_id === cityId"), "CSV area references must be checked against the selected city");
+
+assert.ok(app.includes("const publicCameras = [") && app.includes("PUBLIC-PSEG-OSPREY-OYSTER-BAY") && app.includes("PUBLIC-VIMS-OSPREY-GLOUCESTER-POINT"), "Two public partner wildlife cameras must be registered separately from organization inventory");
+assert.ok(html.includes('id="publicCameraList"') && html.includes('id="publicCameraCount"'), "Public partner camera list and count are missing");
+assert.ok(html.includes("frame-src https://www.youtube-nocookie.com"), "CSP must allow only the privacy-enhanced YouTube embed origin for partner streams");
+assert.ok(app.includes("createPublicStreamFrame") && app.includes("PUBLIC PLAYER / PROVIDER STATUS NOT MONITORED"), "Public stream selection must use the official provider player without claiming verified connectivity");
+assert.ok(app.includes('source: "public"') && app.includes('connectivityStatus: "unknown"'), "Public partner streams must remain distinct from organization inventory and unverified connectivity");
+assert.ok(app.includes("state.cameras = backendCameras;") && !app.includes("state.cameras = [...state.cameras, ...publicCameras]"), "Public partner cameras must not be inserted into organization-owned inventory");
+assert.ok(css.includes(".preview-public-stream-frame") && css.includes(".camera-view-public-stream-frame"), "Public stream iframe layouts are missing");
+const publicCameraBlock = app.slice(app.indexOf("const publicCameras = ["), app.indexOf("const previewScreenTemplate"));
+assert.equal((publicCameraBlock.match(/id: "PUBLIC-/g) || []).length, 2, "Exactly two vetted public nature cameras must be configured");
+assert.ok(!/online:\s*true/.test(publicCameraBlock), "Public camera connectivity must not be assumed online");
+assert.ok(publicCameraBlock.includes("sourceUrl:") && publicCameraBlock.includes("embedUrl:"), "Each public camera must retain its official source and provider embed URL");

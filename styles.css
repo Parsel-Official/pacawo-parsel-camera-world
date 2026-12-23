@@ -418,3 +418,22 @@ html,body{width:100%;height:100%;min-height:0;overflow:hidden}
 .inventory-import-toolbar button{min-height:30px;padding:0 10px;border:1px solid #315665;background:#0d202b;color:#c7f4f6;font:8px var(--mono);letter-spacing:.4px;cursor:pointer}
 .inventory-import-toolbar button:disabled{opacity:.5;cursor:wait}
 .inventory-import-status{flex-basis:100%;margin:0;color:#8da8b5;font:9px var(--mono);line-height:1.6;overflow-wrap:anywhere}
+
+/* Public partner nature streams — separate from organization-owned inventory. */
+.public-camera-section-title{flex:0 0 auto;margin-top:8px}
+.public-camera-list{display:grid;gap:6px;flex:0 0 auto;max-height:178px;overflow:auto;padding:3px 2px;scrollbar-width:thin;scrollbar-color:#315563 transparent}
+.public-camera-row{display:grid;grid-template-columns:minmax(0,1fr) 26px 42px;align-items:center;gap:5px;padding:6px;border:1px solid #275344;background:linear-gradient(105deg,rgba(11,38,34,.82),rgba(7,18,25,.92))}
+.public-camera-select{display:grid;min-width:0;gap:3px;padding:2px 4px;border:0;background:transparent;color:#d9f2e4;text-align:left;cursor:pointer}
+.public-camera-select strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px}
+.public-camera-select small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#82a99a;font-size:8px}
+.public-camera-select[aria-pressed="true"]{background:#123b32;outline:1px solid #5bc98c}
+.public-camera-state{color:#8bd9a5;font:6px var(--mono);letter-spacing:.25px}
+.public-camera-favorite{width:25px;height:25px;border:1px solid #315b4a;background:#0a201b;color:#8cae9b;cursor:pointer}
+.public-camera-favorite.active{color:#f1d17a;border-color:#806c39}
+.public-camera-row>a{color:#85d8a1;font:7px var(--mono);text-decoration:none;text-align:center}
+.public-camera-row>a:hover{color:#d4ffe0;text-decoration:underline}
+.public-camera-empty{padding:8px;border:1px dashed #29483c;color:#7d9d8d;font-size:9px;line-height:1.7}
+.preview-public-stream-frame{position:absolute;inset:0;z-index:3;width:100%;height:100%;border:0;background:#000}
+.multiview-screen,.camera-view-screen{position:relative;overflow:hidden}
+.multiview-public-stream-frame,.camera-view-public-stream-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+@media(max-width:560px){.public-camera-list{max-height:145px}.public-camera-select strong{font-size:9px}.public-camera-state{font-size:5px}}

@@ -3,6 +3,7 @@
 Updated: 2026-12-23
 Repository: `Parsel-Official/pacawo-parsel-camera-world`
 Target branch: `develop`
+Public feed provenance: [`docs/public-camera-sources.md`](public-camera-sources.md)
 
 ## MVP scope
 
@@ -20,7 +21,8 @@ The first MVP is a controlled, single-organization camera operations desktop cli
 | Connection security | Main-process token handling, OS-backed secure storage, allow-listed IPC, HTTPS for remote APIs | Implemented; local development flow only |
 | Windows distribution | Fresh Installer and Portable builds; packaged application binary is x64; ASAR assets verified | Passed 2026-12-23; Installer, Portable, x64 executable, and 7 ASAR assets verified |
 | Production service | Public HTTPS endpoint, production identity/token lifecycle, backup/restore and monitoring | Not deployed |
-| Live video | At least one authorized source ingested and rendered in a real camera tile | Not implemented; no source supplied |
+| Public partner nature feeds | Official provider embeds in a separate catalog; never merged into organization inventory | 2 official YouTube players wired (PSEG Long Island Osprey Cam and VIMS OspreyCam); provider status is not monitored; packaged playback verification pending |
+| Organization live video | At least one organization-authorized RTSP/HLS/WebRTC source ingested and rendered in a real camera tile | Not implemented; requires an authorized organization source |
 | Visual acceptance | Review country/city/area journey and empty state at supported resolutions | Pending |
 
 ## Release gates
@@ -49,9 +51,12 @@ Requires all internal desktop MVP gates plus:
 - Camera count remains zero until verified camera metadata is imported by an authorized operator.
 - A registered camera point is not proof of connectivity or video availability.
 - Simulated preview must remain explicitly labelled as simulated.
+- Public nature feeds remain a separate partner catalog; they are never inserted into organization inventory or counted as organization-online cameras.
+- Public stream status is provider-managed and not monitored by Pacawo; a visible player is not proof of current live availability.
+- Use only the provider's official YouTube embed player; do not extract, rehost, record, or redistribute raw streams.
 - Never scrape, invent, or bundle public camera streams without authorization.
 - Never publish development credentials or local secrets.
 
 ## Current release decision
 
-The repository has substantial MVP functionality, but the product is **not yet a field-ready camera-monitoring MVP**. The blocking external inputs are production hosting/identity and an authorized live camera feed. Visual acceptance and a fresh Windows package verification must also be completed before declaring the internal desktop MVP accepted.
+The repository has substantial MVP functionality and now includes two public wildlife-camera provider embeds as a playback pilot. These feeds are deliberately separate from organization-owned inventory and their live status is not monitored by Pacawo. The product is **not yet a field-ready organization camera-monitoring MVP**: production hosting/identity, an organization-authorized camera source, visual acceptance, and packaged playback verification remain outstanding.
