@@ -51,26 +51,26 @@
         <div class="map-controls"><button id="zoomIn" aria-label="بزرگ‌نمایی">＋</button><button id="zoomOut" aria-label="کوچک‌نمایی">－</button><span></span><button id="resetView" aria-label="بازگشت به نمای جهان">⌖</button></div>
         <div class="density-toolbar"><button type="button" id="densityToggle" aria-pressed="false" title="نمایش تراکم نقاط ثبت‌شده">▥ تراکم نقاط</button><span id="densitySummary" role="status" aria-live="polite">نمای نقاط منفرد</span></div>
         <div class="coordinates-panel"><span class="eyebrow">CAMERA POSITION</span><strong class="mono" id="cameraPosition">--° / --°</strong><span class="muted">ORBITAL VIEW // 3D</span></div>
-        <div class="globe-legend"><span><i class="legend-dot red"></i>نمونه فعال (بدون استریم)</span><span><i class="legend-dot cyan"></i>نقطه ثبت‌شده</span><span><i class="legend-dot outline"></i>محدوده کشور</span><span><i class="legend-dot selected"></i>نقطه انتخاب‌شده</span></div>
+        <div class="globe-legend"><span><i class="legend-dot red"></i>REPORTED ONLINE / NO STREAM</span><span><i class="legend-dot cyan"></i>OFFLINE / UNKNOWN</span><span><i class="legend-dot outline"></i>محدوده کشور</span><span><i class="legend-dot selected"></i>نقطه انتخاب‌شده</span></div>
         <div class="transition-toast" id="transitionToast" role="status" aria-live="polite" aria-atomic="true"><span class="spinner"></span><span id="transitionText">در حال جابه‌جایی...</span></div>
       <div class="camera-preview" id="cameraPreview" aria-live="polite" aria-atomic="true"><div class="preview-screen"><div class="feed-topline"><span class="feed-channel mono">CH-01 / SECURE VIEW</span><span class="feed-record"><i></i> SIMULATION</span></div><div class="feed-scene" aria-hidden="true"><span class="scene-horizon"></span><span class="scene-grid"></span><span class="scene-block block-a"></span><span class="scene-block block-b"></span><span class="scene-block block-c"></span><span class="scene-road"></span><span class="scene-target"></span></div><div class="feed-bottomline mono"><span id="previewTelemetry">LAT -- / LNG --</span><span id="previewFeedClock">UTC --:--:--</span></div><div class="preview-scanline"></div><div class="preview-crosshair">＋</div><div class="preview-code mono" id="previewCode">NO SIGNAL SELECTED</div><span class="preview-target-ring"></span><span class="preview-corner tl"></span><span class="preview-corner tr"></span><span class="preview-corner bl"></span><span class="preview-corner br"></span></div><div class="preview-info"><div><strong id="previewName">انتخاب دوربین</strong><span class="muted" id="previewLocation">برای مشاهده جزئیات، یک دوربین را انتخاب کنید.</span></div><button type="button" id="clearCameraSelection" class="clear-camera-selection" aria-label="بستن پنجره پیش‌نمایش" title="بستن پنجره پیش‌نمایش">×</button><span class="preview-status" id="previewStatus">NO LIVE FEED</span></div><div class="point-inspector-details" aria-live="polite"><div><span>شناسه</span><strong class="mono" id="inspectorId">—</strong></div><div><span>کشور</span><strong id="inspectorCountry">—</strong></div><div><span>شهر</span><strong id="inspectorCity">—</strong></div><div><span>مختصات (LAT / LNG)</span><strong class="mono" id="inspectorCoordinates">—</strong></div><div><span>منبع اطلاعات</span><strong id="inspectorSource">—</strong></div><div><span>وضعیت منبع</span><strong id="inspectorState">بدون انتخاب</strong></div></div><div class="preview-hint"><span>POINT INSPECTOR</span><span>اطلاعات موقعیت؛ بدون پخش زنده</span></div></div>
       </section>
 
       <aside class="sidebar right-panel">
         <div class="panel-heading"><div><span class="eyebrow">02 / SENSOR NETWORK</span><h2>شبکه دوربین‌ها</h2></div><span class="tiny-tag">MONITOR</span></div>
-        <div class="metric-grid"><div class="metric"><span>کل دوربین‌ها</span><strong id="cameraTotal">08</strong><small>REGISTERED</small></div><div class="metric"><span>نمونه‌های فعال</span><strong class="accent" id="cameraOnline">06</strong><small>ONLINE</small></div></div>
-        <div class="section-title camera-section-title"><span>نقاط قابل مشاهده</span><span class="count" id="cameraCount">08</span></div>
+        <div class="metric-grid"><div class="metric"><span>کل دوربین‌ها</span><strong id="cameraTotal">00</strong><small>REGISTERED</small></div><div class="metric"><span>آنلاین گزارش‌شده</span><strong class="accent" id="cameraOnline">00</strong><small>ONLINE</small></div></div>
+        <div class="section-title camera-section-title"><span>نقاط قابل مشاهده</span><span class="count" id="cameraCount">00</span></div>
         <div class="camera-tools">
           <input id="cameraSearch" type="search" placeholder="جستجوی نام، شناسه یا شهر..." aria-label="جستجوی دوربین">
           <div class="camera-filter-row" role="group" aria-label="فیلتر دوربین‌ها">
             <button type="button" data-camera-filter="all" class="active" aria-pressed="true">همه</button>
-            <button type="button" data-camera-filter="online" aria-pressed="false">نمونه فعال</button>
+            <button type="button" data-camera-filter="online" aria-pressed="false">آنلاین گزارش‌شده</button>
             <button type="button" data-camera-filter="favorites" aria-pressed="false">علاقه‌مندی</button>
           </div>
         </div>
         <div class="camera-scope-summary" id="cameraScopeSummary" aria-live="polite">در حال محاسبه محدوده...</div>
         <div class="camera-list" id="cameraList"></div>
-        <div class="panel-foot"><span class="muted">NETWORK LATENCY</span><span class="mono">24 MS <i class="live-dot"></i></span></div>
+        <div class="panel-foot"><span class="muted">BACKEND LINK</span><span class="mono" id="backendLinkStatus">NOT CONNECTED</span></div>
       </aside>
     </main>
 
@@ -86,7 +86,7 @@
         <div class="multiview-foot"><span class="muted">برای افزودن دوربین، آن را از فهرست با ستاره به علاقه‌مندی‌ها اضافه کنید.</span><span class="mono" id="multiviewCount">0 / 8</span></div>
       </div>
     </section>
-    <footer class="footer"><span>© 2026 PARSEL SYSTEMS</span><span>PACAWO <b>●</b> CYBERPUNK HYBRID INTERFACE</span><span class="mono">BUILD 0.1.0 / PROTOTYPE</span></footer>
+    <footer class="footer"><span>© 2026 PARSEL SYSTEMS</span><span>PACAWO <b>●</b> CYBERPUNK HYBRID INTERFACE</span><span class="mono">BUILD 0.3.0 / MVP CANDIDATE</span></footer>
   </div>
   <script src="./app.js"></script>
 </body>

@@ -2,6 +2,8 @@
 
 Pacawo is a Persian RTL geospatial desktop interface with a cyberpunk command-center design.
 
+The current MVP scope, acceptance criteria, and remaining field-pilot blockers are tracked in [docs/mvp-acceptance.md](docs/mvp-acceptance.md).
+
 ## Windows desktop app
 
 Requirements for building from source:
@@ -43,35 +45,35 @@ The GitHub Actions workflow also builds both Windows x64 packages and publishes 
 - Cinematic two-stage country → city → camera fly-ins, arrival pulse effects, and interactive world/country/city breadcrumbs.
 - Browse all countries in the bundled World Atlas geometry and navigate a curated index of 50+ major cities across 40+ countries; cities without verified population data are not assigned fabricated figures.
 - High-contrast interactive camera markers with status colors, HTML hover tooltips, selected-point pulse rings, and an animated point inspector.
-- Camera list search and filters for all, demo-online, and favorites.
+- Camera list search and filters for all, reported-online, and favorites.
 - Geographic country and city filters synchronized with globe navigation; visible map markers and the coverage summary update with the selected geographic scope.
 - Terminal geographic filtering with `FILTER COUNTRY <name>`, `FILTER CITY <name>`, and `FILTER RESET`.
-- Local camera-point manager with add, edit, delete, coordinate validation, and browser-profile persistence. These are metadata-only points, not live camera connections; local editing is disabled while organization backend inventory is active.
-- Optional secured desktop-to-backend connection through Electron main/preload IPC, with encrypted token storage, hierarchical inventory synchronization, and explicit separation from local demo records.
+- Legacy local point records are retained for backward compatibility, shown as offline metadata, and kept separate from organization inventory. The personal point-management panel is not part of the current primary UI.
+- Optional secured desktop-to-backend connection through Electron main/preload IPC, with encrypted token storage, hierarchical inventory synchronization, and separation between local user-defined points and organization inventory.
 - Integrated command terminal with a small command interpreter.
 - Persian RTL layout, responsive styling, keyboard search shortcut (/), and fullscreen control.
 
 ## Backend connection
 
-- Use the API / DEMO control in the top-right toolbar to connect or synchronize the organization inventory.
+- Use the API connection control in the top-right toolbar to connect or synchronize the organization inventory.
 - Local development accepts `http://127.0.0.1:4317`; non-local backend URLs must use HTTPS.
 - The bearer token is stored only in OS-backed encrypted storage by Electron main. It is not persisted by the renderer.
-- Click the control to refresh inventory. Shift-click and confirm to disconnect and restore local demo data.
+- Click the control to refresh inventory. Shift-click and confirm to disconnect and clear the active organization inventory. Local user-defined points remain stored separately and are not merged into the organization view.
 - The API supports organization-scoped camera metadata create, update, and soft-deactivation for authorized operators and administrators. The permission-gated INVENTORY ADMIN panel lets authorized operators and administrators create, edit, and soft-deactivate organization camera metadata. Camera previews remain simulated and do not open real streams.
 - Setup and troubleshooting: `docs/desktop-backend-integration.md`.
 
-## Local camera point management
+## Legacy local point data
 
-- Add, edit, and delete user-defined camera points from the local management panel.
+- Previously stored user-defined camera points are retained in the local application profile.
 - Validate latitude (-90 to 90) and longitude (-180 to 180).
-- User-defined points are stored in the local application profile using `localStorage` and restored on next launch.
+- Legacy user-defined points are loaded from the local application profile using `localStorage`.
 - User-defined points are metadata-only and are marked offline; no stream URL, authentication, recording, or remote camera access is implemented.
 
 ## Favorites and multi-view
 
 - Camera favorites are stored locally in the desktop app profile.
-- The multi-view workspace displays up to eight favorited demo camera tiles.
-- Each tile is explicitly marked as a demo preview; no live stream is connected.
+- The multi-view workspace displays up to eight favorited registered camera tiles.
+- Each tile is explicitly marked as a simulated preview; no live stream is connected.
 - Terminal autocomplete is available with the Tab key for commands, countries, cities, and camera IDs.
 
 ## Terminal commands
@@ -82,8 +84,8 @@ The GitHub Actions workflow also builds both Windows x64 packages and publishes 
 | `COUNTRIES` | List loaded country names |
 | `GO <country>` | Fly to a country (for example: `GO Iran`) |
 | `CITIES` | List indexed cities for the selected country |
-| `CITY <city>` | Zoom to a sample city (for example: `CITY تهران`) |
-| `CAMERAS` | List demo camera points |
+| `CITY <city>` | Zoom to a city (for example: `CITY تهران`) |
+| `CAMERAS` | List registered camera points |
 | `CAM <camera-id>` | Focus a camera (for example: `CAM CAM-001`) |
 | `FAV <camera-id>` | Add or remove a camera from favorites |
 | `FAVORITES` | List favorite cameras |
@@ -99,7 +101,7 @@ The GitHub Actions workflow also builds both Windows x64 packages and publishes 
 
 The Electron renderer runs with context isolation, Node integration disabled, and sandboxing enabled. The packaging toolchain is pinned to Electron 45.8.2 and electron-builder 27.0.0-alpha.18, with a node-gyp override to eliminate the high-severity tar advisory. CI runs an npm audit gate that fails on high or critical advisories. A restrictive Content Security Policy limits scripts, styles, fonts, images, and network requests to packaged local assets. Renderer navigation is restricted to the application document, and external HTTP(S) links are handed to the operating system browser. The desktop shell does not expose filesystem, shell, or operating-system controls to page scripts.
 
-Camera positions, online states, and preview content are illustrative local sample data unless the desktop app is explicitly connected to a backend inventory. The desktop can now connect to the independent Fastify/PostgreSQL API through a narrow IPC bridge; remote API calls and bearer-token handling stay in Electron main, and the token is encrypted with Windows secure storage. See docs/desktop-backend-integration.md for setup. The local development database contains reference geography; the organization camera inventory is currently empty, so a successful connection correctly displays an empty organization inventory rather than mixing in demo records. There is still no live camera stream, production identity integration, recording, or real camera connection.
+No synthetic camera records are seeded. Camera positions are shown only from locally registered metadata or the authenticated organization inventory. Non-stream preview content remains simulated until an authorized stream source is configured. The desktop can now connect to the independent Fastify/PostgreSQL API through a narrow IPC bridge; remote API calls and bearer-token handling stay in Electron main, and the token is encrypted with Windows secure storage. See docs/desktop-backend-integration.md for setup. The local development database contains reference geography; the organization camera inventory is currently empty, so a successful connection correctly displays an empty organization inventory rather than mixing in demo records. There is still no live camera stream, production identity integration, recording, or real camera connection.
 
 The Globe.gl, three-globe, and TopoJSON runtime libraries, World Atlas country-boundary dataset, Persian/monospace fonts, and both Earth textures are installed as pinned production dependencies and packaged with the desktop application. The Earth night and terrain bump textures load from `node_modules/three-globe/example/img/`; no runtime CDN is required for the globe renderer or its textures. npm registry access is needed only when installing/building dependencies, not when running an already-built application.
 
@@ -110,7 +112,7 @@ Active implementation branch: `develop`. Do not merge into `main` without explic
 
 ## Geographic density view
 
-Pacawo can switch between individual camera markers and an interactive H3 hex-bin density layer. The layer is calculated only from registered demo and user-defined location metadata in the active geographic scope; it does not represent real-world camera coverage. Clicking a hex bin focuses its nearest registered point.
+Pacawo can switch between individual camera markers and an interactive H3 hex-bin density layer. The layer is calculated only from registered backend and user-defined local location metadata in the active geographic scope; it does not represent real-world camera coverage. Clicking a hex bin focuses its nearest registered point.
 
 ## Backend integration contract
 

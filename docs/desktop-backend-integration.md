@@ -11,8 +11,8 @@ The Electron desktop application now has a narrow backend bridge:
 - Remote API URLs must use HTTPS. Plain HTTP is accepted only for localhost development.
 - API redirects are rejected, requests have timeouts, and IPC requests are accepted only from the packaged local index.html frame.
 - Inventory synchronization follows Country -> City -> Area/Place -> Active Cameras, including cursor pagination.
-- Backend data replaces the local demo inventory as one source; demo records are not merged into organization inventory.
-- If the backend inventory is empty, the application shows an empty organization inventory instead of silently showing sample cameras.
+- When connected, the authenticated backend inventory is authoritative; locally registered points are not merged into organization inventory.
+- If the backend inventory is empty, the application shows an empty organization inventory. No synthetic camera records are seeded or restored.
 - If backend coordinates are not authorized, camera rows remain accessible but map markers and fly-to actions are omitted.
 - Local camera-point editing is disabled while backend inventory is active.
 
@@ -20,12 +20,12 @@ The Electron desktop application now has a narrow backend bridge:
 
 1. Start PostgreSQL and the API using the instructions in backend/README.md.
 2. Start the desktop app with npm start.
-3. Select API / DEMO in the top-right toolbar.
+3. Select CONNECT API in the top-right toolbar.
 4. Enter http://127.0.0.1:4317.
 5. Paste the local development bearer token from the ignored file backend/.local-admin-token.
 6. The app validates the token, encrypts it with Windows secure storage, then synchronizes the inventory.
 7. The button changes to API CONNECTED. Click it to synchronize again.
-8. Shift-click the button and confirm to disconnect and restore local demo data.
+8. Shift-click the button and confirm to disconnect and clear the active organization inventory. Locally stored points remain separate and are not merged into the organization view.
 
 The token is rotated by npm run bootstrap:dev; if it is rotated, reconnect with the new token. Do not send the token in chat, commit it, or place it in .env files used by the renderer.
 

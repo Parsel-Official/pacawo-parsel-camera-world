@@ -44,7 +44,7 @@ assert.ok(app.includes("hexBinPointsData(state.showDensity ? mappableCameras : [
 assert.ok(app.includes(".hexBinResolution(5)") && app.includes(".hexBinPointWeight(()=>1)"), "Geographic density aggregation configuration is missing");
 assert.ok(app.includes(".hexAltitude(d=>Math.min(.008+d.sumWeight*.004,.04))"), "Density bins must scale with registered point count");
 assert.ok(app.includes(".onHexClick(hex=>"), "Density bins must support point selection");
-assert.ok(app.includes("state.backendConnected?'تراکم موجودی سازمانی':'تراکم داده‌های نمونه و محلی'"), "Density tooltips must disclose whether the points come from backend inventory or local demo data");
+assert.ok(app.includes("ORGANIZATION INVENTORY") && app.includes("LOCAL REGISTERED POINTS"), "Density tooltips must disclose the origin of registered points");
 assert.ok(app.includes('button.setAttribute("aria-pressed",String(state.showDensity))'), "Density toggle state must be accessible");
 assert.ok(app.includes('row.setAttribute("aria-pressed",String(state.selectedCamera?.id === camera.id))'), "Camera list must expose selected state to assistive technology");
 assert.ok(css.includes(".density-toolbar") && css.includes(".camera-row[aria-pressed=\"true\"]"), "Density and selected camera styling is missing");
@@ -52,7 +52,7 @@ assert.ok(app.includes("worldview:user-cameras"), "Local camera persistence is m
 assert.ok(app.includes("camera.source === \"user\""), "Camera management must be limited to user-defined local points");
 assert.ok(app.includes("نقطه محلی کاربر") && app.includes("بدون استریم"), "Locally stored points must remain clearly identified as non-live data");
 assert.ok(app.includes("split(/\\s+/)"), "Terminal autocomplete must split arguments on whitespace");
-assert.ok(app.includes("DEMO PREVIEW"), "Multi-view must label non-live previews clearly");
+assert.ok(app.includes("SIMULATED PREVIEW"), "Multi-view must label non-live previews clearly");
 assert.ok(css.includes(".multiview-grid"), "Multi-view grid styling is missing");
 assert.ok(css.includes("@media(max-width:760px)"), "Mobile layout breakpoint is missing");
 assert.ok(css.includes("prefers-reduced-motion"), "Reduced-motion preference is missing");
@@ -96,11 +96,14 @@ assert.ok(css.includes(".globe-marker-tooltip") && css.includes("@keyframes targ
 assert.ok(html.includes('id="inspectorCoordinates"') && html.includes('id="inspectorCountry"'), "Expanded point inspector metadata fields are missing");
 assert.ok(html.includes('id="clearCameraSelection"') && html.includes("بستن پنجره پیش‌نمایش"), "Camera preview close control is missing");
 assert.ok(app.includes("const clearCameraSelection = () =>"), "Camera selection reset behavior is missing");
-assert.ok(app.includes('camera.source === "user" ? "نقطه محلی کاربر"'), "Inspector must distinguish user points from demo data");
+assert.ok(app.includes('camera.source === "user" ? "نقطه محلی کاربر"'), "Inspector must distinguish locally registered points from organization inventory");
 assert.ok(app.includes("بدون استریم"), "Inspector must clearly disclose that registered points have no live stream");
 assert.ok(css.includes(".point-inspector-details"), "Expanded point inspector styling is missing");
 
-assert.ok(html.includes("نمونه فعال (بدون استریم)") && html.includes("نقطه انتخاب‌شده"), "Map legend must distinguish demo and selected markers");
+assert.ok(html.includes("REPORTED ONLINE / NO STREAM") && html.includes("OFFLINE / UNKNOWN") && html.includes("legend-dot selected"), "Map legend must distinguish reported connectivity and selected markers");
+assert.ok(html.includes("BUILD 0.3.0 / MVP CANDIDATE"), "Packaged application footer must match the current MVP candidate version");
+assert.ok(html.includes('id="backendLinkStatus"') && !html.includes("24 MS"), "The UI must not display fabricated network latency");
+assert.ok(app.includes('status.connected ? "CONNECTED" : status.configured ? "OFFLINE" : "NOT CONFIGURED"'), "Backend link status must reflect the actual connection state");
 assert.ok(html.includes("PACA<span>WO</span>"), "Pacawo product branding must be visible in the application header");
 assert.ok(html.includes('id="transitionToast" role="status" aria-live="polite"'), "Navigation notifications must be announced to assistive technology");
 assert.ok(html.includes('id="cameraPreview" aria-live="polite"'), "Camera inspector updates must be announced to assistive technology");
@@ -146,7 +149,9 @@ assert.equal(canonicalCityCount, displayCityCount, "Every display city must have
 assert.ok(app.includes("cityById.set(city.id, city)"), "Stable city ID index is missing");
 assert.ok(app.includes("cityByCanonicalName.set(city.nameEn.toLowerCase(), city)"), "Canonical English city-name index is missing");
 assert.ok(app.includes("const resolveCity = value =>"), "City resolver must accept stable IDs and canonical/display names");
-assert.ok(app.includes("cityId:location?.id") && app.includes("countryId:location?.countryId"), "Sample cameras must carry canonical geographic foreign keys");
+assert.ok(app.includes("state.cameras = [];") && !app.includes("const cameraSeed = ["), "No fabricated sample cameras may be seeded into the inventory");
+assert.ok(app.includes("BACKEND SYNC FAILED; ORGANIZATION INVENTORY CLEARED TO PREVENT STALE DATA"), "Failed backend synchronization must clear stale organization inventory");
+assert.ok(app.includes('connectivityStatus:"unknown"'), "Locally stored points must not inherit a live connectivity state");
 assert.ok(app.includes("savedCameras.filter(camera => camera && typeof camera.id === \"string\""), "Legacy local camera migration validation is missing");
 assert.ok(app.includes("city.countryId = identity[0]"), "Country IDs must use stable ISO alpha-2 codes");
 assert.ok(app.includes("const findCity = value =>"), "Canonical city lookup helper is missing");

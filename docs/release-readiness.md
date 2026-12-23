@@ -1,6 +1,6 @@
 # Pacawo 0.3.0 - Release Readiness
 
-Generated: 2026-12-22
+Generated: 2026-12-23
 Branch: `develop`
 Repository: `Parsel-Official/pacawo-parsel-camera-world`
 
@@ -8,10 +8,10 @@ Repository: `Parsel-Official/pacawo-parsel-camera-world`
 
 | Artifact | Size | SHA-256 |
 |---|---:|---|
-| `Pacawo-0.3.0-x64.exe` | 163.62 MiB | `5947BD39C5A2E6AE87E509A45FE8783AF90BA1A81D413EE83195DC7F471CA698` |
-| `Pacawo-0.3.0-Portable-x64.exe` | 168.36 MiB | `DAF159BF030DD64C162160784B92C8A079AC0033C21011A8B85C78D64B2316AD` |
+| `Pacawo-0.3.0-x64.exe` | 163.62 MiB | `63233729725B005059E18F3F63EFE39C47AAD8613E825BEAF12CBFE1D8FD44E8` |
+| `Pacawo-0.3.0-Portable-x64.exe` | 168.36 MiB | `9CD739E4851A26E79221E0D0019E963371EE85F30B15C3A7C7BB3E042D362523` |
 
-These packages were freshly rebuilt from the current `develop` source. Their Windows executable headers, required ASAR assets, and package smoke checks passed. The local geography/backend service is not bundled into the desktop executable.
+These packages were freshly rebuilt on 2026-12-23 from the current `develop` source. The installer and portable launchers, the packaged x64 application executable, all 7 required ASAR assets, and the Windows package smoke checks passed. The local geography/backend service is not bundled into the desktop executable.
 
 ## Verification completed
 
