@@ -40,7 +40,7 @@ assert.ok(app.includes('population === "—" ? " · موقعیت شهری" : " �
 assert.ok(app.includes('data-camera-filter'), "Camera filters are missing");
 assert.ok(app.includes("cameraQuery"), "Camera search state is missing");
 assert.ok(app.includes("showDensity: false"), "Density display state is missing");
-assert.ok(app.includes("hexBinPointsData(state.showDensity ? mappableCameras : [])") && app.includes("mappableCameras = [...relevant, ...publicRelevant].filter(camera => Number.isFinite(camera.lat) && Number.isFinite(camera.lng))"), "H3 density bins must use only mappable organization and public partner points in the active geographic scope");
+assert.ok(app.includes("hexBinPointsData(state.showDensity ? mappableCameras : [])") && app.includes("mappableCameras = relevant.filter(camera => Number.isFinite(camera.lat) && Number.isFinite(camera.lng))"), "H3 density bins must use only mappable organization and public partner points in the active geographic scope");
 assert.ok(app.includes(".hexBinResolution(5)") && app.includes(".hexBinPointWeight(()=>1)"), "Geographic density aggregation configuration is missing");
 assert.ok(app.includes(".hexAltitude(d=>Math.min(.008+d.sumWeight*.004,.04))"), "Density bins must scale with registered point count");
 assert.ok(app.includes(".onHexClick(hex=>"), "Density bins must support point selection");
@@ -173,7 +173,7 @@ assert.ok(app.includes("const city = findCity(q)"), "Location search must resolv
 assert.ok(app.includes("command===\"CITY\") options=(state.backendConnected ? state.backendCities : cities).map(city=>city.nameEn)") && app.includes("parts[1]?.toUpperCase()===\"CITY\"?(state.backendConnected ? state.backendCities : cities).map(city=>city.nameEn)"), "Terminal autocomplete must suggest canonical English city names from the active source");
 const cameraRowRender = app.slice(app.indexOf("visibleCameras.forEach"), app.indexOf("if (!filtered.length)", app.indexOf("visibleCameras.forEach")));
 assert.ok(cameraRowRender.includes("name.textContent = camera.name"), "Camera names must be inserted as text, not parsed as HTML");
-assert.ok(cameraRowRender.includes("meta.textContent = camera.id + \" / \" + (camera.areaCategory ? camera.areaCategory.toUpperCase() + \" / \" : \"\") + (camera.areaName ? camera.areaName + \" / \" : \"\") + camera.city"), "Camera metadata must be inserted as text with its area/place category and name");
+assert.ok(cameraRowRender.includes("meta.textContent = (camera.source ===") && cameraRowRender.includes("camera.areaCategory") && cameraRowRender.includes("camera.areaName"), "Camera metadata must be inserted as text with source and area/place details");
 assert.ok(!cameraRowRender.includes("row.innerHTML"), "Camera list must not interpolate user-controlled metadata into HTML");
 
 assert.ok(css.includes(".globe-stage{isolation:isolate;contain:paint;box-shadow:none"), "Globe visual effects must be clipped to the globe card");
@@ -202,7 +202,9 @@ assert.ok(app.includes("pacawo-camera-inventory-template.csv") && app.includes("
 assert.ok(app.includes("state.backendAreas.some(area => area.id === record.area_id && area.city_id === cityId"), "CSV area references must be checked against the selected city");
 
 assert.ok(app.includes("const publicCameras = [") && app.includes("PUBLIC-PSEG-OSPREY-OYSTER-BAY") && app.includes("PUBLIC-VIMS-OSPREY-GLOUCESTER-POINT"), "Two public partner wildlife cameras must be registered separately from organization inventory");
-assert.ok(html.includes('id="publicCameraList"') && html.includes('id="publicCameraCount"'), "Public partner camera list and count are missing");
+assert.ok(html.includes('id="cameraList"') && !html.includes('id="publicCameraList"'), "Public partner feeds must be integrated into the primary camera list, not isolated in a secondary list");
+assert.ok(app.includes('const relevant = [...mapScoped, ...publicScoped].filter(camera => {') && app.includes('camera.source === "public" ? "PUBLIC FEED / " + camera.provider'), "Public partner feeds must render in the active primary camera list with a clear source label");
+assert.ok(app.includes('String(state.cameras.length + publicCameras.length).padStart(2,"0")'), "Total camera count must include the separately tracked public partner catalog");
 assert.ok(html.includes("frame-src https://www.youtube-nocookie.com"), "CSP must allow only the privacy-enhanced YouTube embed origin for partner streams");
 assert.ok(app.includes("createPublicStreamFrame") && app.includes("PUBLIC PLAYER / PROVIDER STATUS NOT MONITORED"), "Public stream selection must use the official provider player without claiming verified connectivity");
 assert.ok(app.includes('source: "public"') && app.includes('connectivityStatus: "unknown"'), "Public partner streams must remain distinct from organization inventory and unverified connectivity");

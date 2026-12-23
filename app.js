@@ -318,65 +318,13 @@
       button.title = state.selectedCity ? "???? ????????? ?????????? ??? ??????????" : state.selectedCountry ? "???? ????????? ?????????? ???? ??????????" : "????? ?? ???? ?? ??? ?????? ????";
     }
   };
-  const renderPublicCameras = () => {
-    const list = $("publicCameraList");
-    if (!list) return;
-    list.replaceChildren();
-    const scoped = state.selectedCity || state.selectedCountry ? publicCameras.filter(cameraMatchesScope) : publicCameras;
-    const query = state.cameraQuery.trim().toLocaleLowerCase();
-    const visible = scoped.filter(camera => {
-      const countryMatch = !state.geoCountryFilter || cameraCountry(camera) === state.geoCountryFilter;
-      const cityMatch = !state.geoCityFilter || camera.city === state.geoCityFilter;
-      const queryMatch = !query || [camera.name, camera.id, camera.cityName, camera.provider].some(value => String(value || "").toLocaleLowerCase().includes(query));
-      return countryMatch && cityMatch && queryMatch;
-    });
-    $("publicCameraCount").textContent = String(visible.length).padStart(2, "0");
-    if (!visible.length) {
-      const empty = document.createElement("div");
-      empty.className = "public-camera-empty";
-      empty.textContent = "در این محدوده فید عمومی طبیعت ثبت نشده است.";
-      list.appendChild(empty);
-      return;
-    }
-    visible.forEach(camera => {
-      const row = document.createElement("div");
-      row.className = "public-camera-row";
-      const open = document.createElement("button");
-      open.type = "button";
-      open.className = "public-camera-select";
-      open.setAttribute("aria-pressed", String(state.selectedCamera?.id === camera.id));
-      const name = document.createElement("strong");
-      name.textContent = camera.name;
-      const meta = document.createElement("small");
-      meta.textContent = camera.cityName + " / " + camera.provider;
-      const status = document.createElement("span");
-      status.className = "public-camera-state";
-      status.textContent = "OFFICIAL PLAYER / STATUS BY PROVIDER";
-      open.append(name, meta, status);
-      open.addEventListener("click", () => selectCamera(camera));
-      const favorite = document.createElement("button");
-      favorite.type = "button";
-      favorite.className = "public-camera-favorite" + (isFavorite(camera) ? " active" : "");
-      favorite.textContent = isFavorite(camera) ? "★" : "☆";
-      favorite.title = isFavorite(camera) ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها";
-      favorite.addEventListener("click", () => toggleFavorite(camera));
-      const source = document.createElement("a");
-      source.href = camera.sourceUrl;
-      source.target = "_blank";
-      source.rel = "noopener noreferrer";
-      source.textContent = "SOURCE";
-      source.title = "Open the official camera source";
-      row.append(open, favorite, source);
-      list.appendChild(row);
-    });
-  };
   const renderCameras = () => {
     const activeCity = state.selectedCity?.name;
     const citySource = state.backendConnected ? state.backendCities : cities;
     const mapScoped = activeCity ? state.cameras.filter(c => c.city === activeCity) : state.selectedCountry ? state.cameras.filter(c => citySource.some(city => city.country === state.selectedCountry.properties.name && city.name === c.city)) : state.cameras;
     const publicScoped = activeCity ? publicCameras.filter(c => c.city === activeCity) : state.selectedCountry ? publicCameras.filter(c => cameraCountry(c) === state.selectedCountry.properties.name) : publicCameras;
 
-    const relevant = mapScoped.filter(camera => {
+    const relevant = [...mapScoped, ...publicScoped].filter(camera => {
       const countryMatch = !state.geoCountryFilter || cameraCountry(camera) === state.geoCountryFilter;
       const cityMatch = !state.geoCityFilter || camera.city === state.geoCityFilter;
       return countryMatch && cityMatch;
@@ -386,8 +334,7 @@
       const cityMatch = !state.geoCityFilter || camera.city === state.geoCityFilter;
       return countryMatch && cityMatch;
     });
-    renderPublicCameras();
-    $("cameraTotal").textContent = String(state.cameras.length).padStart(2,"0");
+    $("cameraTotal").textContent = String(state.cameras.length + publicCameras.length).padStart(2,"0");
     $("cameraOnline").textContent = String(state.cameras.filter(c=>c.online).length).padStart(2,"0");
     $("cameraCount").textContent = String(relevant.length).padStart(2,"0");
     const coveredCities = new Set(relevant.map(camera => camera.city).filter(Boolean));
@@ -396,12 +343,12 @@
       ? relevant.length + " موقعیت ثبت‌شده · " + coveredCities.size + " شهر · " + coveredCountries.size + " کشور"
       : "در این محدوده موقعیتی ثبت نشده است";
     $("densitySummary").textContent = state.showDensity
-      ? relevant.length + " نقطه سازمانی + " + publicRelevant.length + " فید عمومی در تراکم جغرافیایی"
-      : relevant.length + " نقطه سازمانی + " + publicRelevant.length + " فید عمومی · نمایش منفرد";
+      ? (relevant.length - publicRelevant.length) + " نقطه ثبت‌شده + " + publicRelevant.length + " فید عمومی در تراکم جغرافیایی"
+      : (relevant.length - publicRelevant.length) + " نقطه ثبت‌شده + " + publicRelevant.length + " فید عمومی · نمایش منفرد";
     const filtered = relevant.filter(camera => {
       const matchesFilter = state.cameraFilter === "online" ? camera.online : state.cameraFilter === "favorites" ? isFavorite(camera) : true;
       const q = state.cameraQuery.trim().toLocaleLowerCase();
-      const matchesQuery = !q || [camera.name,camera.id,camera.city,camera.cityName,camera.cityId,camera.countryId,camera.areaName,camera.areaCategory].filter(Boolean).some(value => value.toLocaleLowerCase().includes(q));
+      const matchesQuery = !q || [camera.name,camera.id,camera.city,camera.cityName,camera.cityId,camera.countryId,camera.areaName,camera.areaCategory,camera.provider].filter(Boolean).some(value => value.toLocaleLowerCase().includes(q));
       return matchesFilter && matchesQuery;
     });
     $("cameraCount").textContent = String(filtered.length).padStart(2,"0");
@@ -422,19 +369,20 @@
       wrap.className = "camera-row-wrap";
       row.className = "camera-row" + (state.selectedCamera?.id === camera.id ? " active" : "");
       row.setAttribute("aria-pressed",String(state.selectedCamera?.id === camera.id));
-      row.setAttribute("aria-label",camera.name+" · "+camera.city+" · "+(camera.source === "backend" ? "موجودی Backend" : camera.source === "user" ? "نقطه محلی" : "داده نمونه"));
+      row.setAttribute("aria-label",camera.name+" · "+camera.city+" · "+(camera.source === "public" ? "فید عمومی رسمی" : camera.source === "backend" ? "موجودی Backend" : camera.source === "user" ? "نقطه محلی" : "داده نمونه"));
       const thumb = document.createElement("span");
       thumb.className = "camera-thumb";
-      thumb.textContent = "⌖";
+      thumb.textContent = camera.source === "public" ? "◉" : "⌖";
       const copy = document.createElement("span");
       copy.className = "camera-copy";
       const name = document.createElement("strong");
       name.textContent = camera.name;
       const meta = document.createElement("small");
-      meta.textContent = camera.id + " / " + (camera.areaCategory ? camera.areaCategory.toUpperCase() + " / " : "") + (camera.areaName ? camera.areaName + " / " : "") + camera.city;
+      meta.textContent = (camera.source === "public" ? "PUBLIC FEED / " + camera.provider + " / " : camera.id + " / ") + (camera.areaCategory ? camera.areaCategory.toUpperCase() + " / " : "") + (camera.areaName ? camera.areaName + " / " : "") + camera.city;
       copy.append(name, meta);
       const status = document.createElement("i");
       status.className = "camera-state" + (camera.online ? "" : " offline");
+      if (camera.source === "public") status.title = "Public provider feed; provider status is not monitored";
       row.append(thumb, copy, status);
       row.addEventListener("click", () => selectCamera(camera));
       const favorite = document.createElement("button");
@@ -477,7 +425,7 @@
       pager.append(previous, status, next); list.appendChild(pager);
     }
     if (state.globe) {
-      const mappableCameras = [...relevant, ...publicRelevant].filter(camera => Number.isFinite(camera.lat) && Number.isFinite(camera.lng));
+      const mappableCameras = relevant.filter(camera => Number.isFinite(camera.lat) && Number.isFinite(camera.lng));
       state.globe
         .pointsData(state.showDensity ? [] : mappableCameras)
         .hexBinPointsData(state.showDensity ? mappableCameras : [])
