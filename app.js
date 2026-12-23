@@ -107,23 +107,47 @@
     cityByDisplayName.set(city.displayName, city);
   });
   const publicCameras = [
-    { id:"PUBLIC-PSEG-OSPREY-OYSTER-BAY", name:"Osprey Cam Live 4K", city:"Oyster Bay", cityId:"US-OYSTER-BAY", cityName:"Oyster Bay", countryId:"US", areaId:"2c11b8d2-7f64-4c1d-9e2a-000000000001", areaName:"Oyster Bay Osprey Habitat", areaCategory:"nature", lat:40.865654, lng:-73.532068, source:"public", provider:"PSEG Long Island / YouTube", sourceUrl:"https://www.psegliny.com/Wildlife/Osprey/OspreyCams", embedUrl:"https://www.youtube-nocookie.com/embed/ZzW9-t5bYJE?autoplay=0&rel=0", locationPrecision:"town-level reference", online:false, connectivityStatus:"unknown", operationalStatus:"active" },
-    { id:"PUBLIC-VIMS-OSPREY-GLOUCESTER-POINT", name:"VIMS OspreyCam 2026", city:"Gloucester Point", cityId:"US-GLOUCESTER-POINT", cityName:"Gloucester Point", countryId:"US", areaId:"2c11b8d2-7f64-4c1d-9e2a-000000000002", areaName:"VIMS / York River Osprey Platform", areaCategory:"facility", lat:37.2482, lng:-76.5046, source:"public", provider:"Virginia Institute of Marine Science / YouTube", sourceUrl:"https://www.vims.edu/bayinfo/ospreycam/", embedUrl:"https://www.youtube-nocookie.com/embed/K-cxiJGgPFY?autoplay=0&rel=0", locationPrecision:"campus-level reference", online:false, connectivityStatus:"unknown", operationalStatus:"active" },
-    { id:"PUBLIC-NAMIBIA-NAMIB-WATERHOLE", name:"NamibiaCam / Namib Desert Waterhole", city:"Solitaire", cityId:"NA-SOLITAIRE", cityName:"Solitaire", countryId:"NA", areaId:"2c11b8d2-7f64-4c1d-9e2a-000000000003", areaName:"Gondwana Namib Park / Waterhole", areaCategory:"nature", lat:-24.074923, lng:15.887410, source:"public", provider:"Gondwana Collection Namibia / NamibiaCam / YouTube", sourceUrl:"https://gondwana-collection.com/namibiacam", embedUrl:"https://www.youtube-nocookie.com/embed/ydYDqZQpim8?autoplay=0&rel=0", locationPrecision:"operator-published GPS", online:false, connectivityStatus:"unknown", operationalStatus:"active" },
-    { id:"PUBLIC-NAMIBIA-OKAUKUEJO-WATERHOLE", name:"NamibiaCam / Okaukuejo Waterhole", city:"Okaukuejo", cityId:"NA-OKAUKUEJO", cityName:"Okaukuejo", countryId:"NA", areaId:"2c11b8d2-7f64-4c1d-9e2a-000000000004", areaName:"Okaukuejo Waterhole / Etosha National Park", areaCategory:"nature", lat:-19.1763, lng:15.9161, source:"public", provider:"Gondwana Collection Namibia / NamibiaCam / YouTube", sourceUrl:"https://gondwana-collection.com/okaukuejo-live-stream", embedUrl:"https://www.youtube-nocookie.com/embed/AeMUdOPFcXI?autoplay=0&rel=0", locationPrecision:"locality-level reference", online:false, connectivityStatus:"unknown", operationalStatus:"active" }
+    { id:"PUBLIC-SMITHSONIAN-PANDA-CAM-1", name:"Giant Panda Cam — Camera 1", city:"Washington", cityId:"US-WASHINGTON", cityName:"Washington", countryId:"US", areaId:"2c11b8d2-7f64-4c1d-9e2a-000000000011", areaName:"Smithsonian National Zoo / Giant Panda Habitat", areaCategory:"zoo", lat:38.9072, lng:-77.0369, source:"public", provider:"Smithsonian National Zoo / Official HLS", sourceUrl:"https://nationalzoo.si.edu/webcams/panda-cam", streamUrl:"https://nzp-wowza01.si.edu/live_edge_panda25/smil:panda125_01.smil/playlist.m3u8", locationPrecision:"city-level reference", online:false, connectivityStatus:"unknown", operationalStatus:"active" },
+    { id:"PUBLIC-SMITHSONIAN-PANDA-CAM-2", name:"Giant Panda Cam — Camera 2", city:"Washington", cityId:"US-WASHINGTON", cityName:"Washington", countryId:"US", areaId:"2c11b8d2-7f64-4c1d-9e2a-000000000011", areaName:"Smithsonian National Zoo / Giant Panda Habitat", areaCategory:"zoo", lat:38.9072, lng:-77.0369, source:"public", provider:"Smithsonian National Zoo / Official HLS", sourceUrl:"https://nationalzoo.si.edu/webcams/panda-cam", streamUrl:"https://nzp-wowza01.si.edu/live_edge_panda25/smil:panda125_02.smil/playlist.m3u8", locationPrecision:"city-level reference", online:false, connectivityStatus:"unknown", operationalStatus:"active" },
+    { id:"PUBLIC-SMITHSONIAN-CHEETAH-CAM-1", name:"Cheetah Cub Cam — Camera 1", city:"Washington", cityId:"US-WASHINGTON", cityName:"Washington", countryId:"US", areaId:"2c11b8d2-7f64-4c1d-9e2a-000000000012", areaName:"Smithsonian National Zoo / Cheetah Cub Habitat", areaCategory:"zoo", lat:38.9072, lng:-77.0369, source:"public", provider:"Smithsonian National Zoo / Official HLS", sourceUrl:"https://nationalzoo.si.edu/webcams/cheetah-cub-cam", streamUrl:"https://nzp-wowza01.si.edu/live_edge_cheetah_03/cheetah_y14_01_1080_all.smil/playlist.m3u8", locationPrecision:"city-level reference", online:false, connectivityStatus:"unknown", operationalStatus:"active" },
+    { id:"PUBLIC-SMITHSONIAN-CHEETAH-CAM-2", name:"Cheetah Cub Cam — Camera 2", city:"Washington", cityId:"US-WASHINGTON", cityName:"Washington", countryId:"US", areaId:"2c11b8d2-7f64-4c1d-9e2a-000000000012", areaName:"Smithsonian National Zoo / Cheetah Cub Habitat", areaCategory:"zoo", lat:38.9072, lng:-77.0369, source:"public", provider:"Smithsonian National Zoo / Official HLS", sourceUrl:"https://nationalzoo.si.edu/webcams/cheetah-cub-cam", streamUrl:"https://nzp-wowza01.si.edu/live_edge_cheetah_04/cheetah_y14_02_1080_all.smil/playlist.m3u8", locationPrecision:"city-level reference", online:false, connectivityStatus:"unknown", operationalStatus:"active" },
+    { id:"PUBLIC-SMITHSONIAN-LION-CAM", name:"Lion Cam", city:"Washington", cityId:"US-WASHINGTON", cityName:"Washington", countryId:"US", areaId:"2c11b8d2-7f64-4c1d-9e2a-000000000013", areaName:"Smithsonian National Zoo / Great Cats Habitat", areaCategory:"zoo", lat:38.9072, lng:-77.0369, source:"public", provider:"Smithsonian National Zoo / Official HLS", sourceUrl:"https://nationalzoo.si.edu/webcams/lion-cam", streamUrl:"https://nzp-wowza01.si.edu/live_edge_lion/smil:lion01_all.smil/playlist.m3u8", locationPrecision:"city-level reference", online:false, connectivityStatus:"unknown", operationalStatus:"active" }
   ];
-  const previewScreenTemplate = $("cameraPreview")?.querySelector(".preview-screen")?.innerHTML || "";
-  const createPublicStreamFrame = (camera, className = "") => {
-    const frame = document.createElement("iframe");
-    frame.className = className;
-    frame.src = camera.embedUrl;
-    frame.title = camera.name + " / " + camera.provider;
-    frame.loading = "lazy";
-    frame.referrerPolicy = "strict-origin-when-cross-origin";
-    frame.allow = "accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share";
-    frame.allowFullscreen = true;
-    return frame;
+  const publicHlsPlayers = new WeakMap();
+  const disposePublicPlayers = root => {
+    root?.querySelectorAll?.("video[data-public-hls]").forEach(video => {
+      const player = publicHlsPlayers.get(video);
+      if (player) { player.destroy(); publicHlsPlayers.delete(video); }
+      video.pause(); video.removeAttribute("src"); video.load();
+    });
   };
+  const createPublicStreamFrame = (camera, className = "") => {
+    const video = document.createElement("video");
+    video.className = className;
+    video.dataset.publicHls = "true";
+    video.title = camera.name + " / " + camera.provider;
+    video.controls = true;
+    video.autoplay = true;
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = "metadata";
+    video.setAttribute("crossorigin", "anonymous");
+    if (window.Hls && window.Hls.isSupported()) {
+      const player = new window.Hls({ enableWorker:true, lowLatencyMode:true, capLevelToPlayerSize:true, maxBufferLength:24 });
+      publicHlsPlayers.set(video, player);
+      player.attachMedia(video);
+      player.on(window.Hls.Events.MEDIA_ATTACHED, () => player.loadSource(camera.streamUrl));
+      player.on(window.Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
+      player.on(window.Hls.Events.ERROR, (_event, data) => { if (data.fatal) { video.dataset.streamError = data.type || "fatal"; } });
+    } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+      video.src = camera.streamUrl;
+      video.play().catch(() => {});
+    } else {
+      video.dataset.streamError = "hls-unsupported";
+    }
+    return video;
+  };
+  const previewScreenTemplate = $("cameraPreview")?.querySelector(".preview-screen")?.innerHTML || "";
   const resolveCity = value => { const key = String(value || "").trim(); const normalized = key.toLowerCase(); const backendMatch = state.backendCities.find(city => city.id.toUpperCase() === key.toUpperCase() || city.nameEn.toLowerCase() === normalized || city.displayName.toLowerCase() === normalized); if (state.backendConnected) return backendMatch; return cityById.get(key.toUpperCase()) || cityByCanonicalName.get(normalized) || cityByDisplayName.get(key); };
   const findCity = value => { const query = String(value || "").trim().toLowerCase(); const source = state.backendConnected ? state.backendCities : cities; return resolveCity(query) || source.find(city => city.displayName.toLowerCase().includes(query) || city.nameEn.toLowerCase().includes(query) || city.id.toLowerCase().includes(query)); };
   state.cameras = [];
@@ -482,7 +506,7 @@
     $("previewTelemetry").textContent = Number.isFinite(camera.lat) && Number.isFinite(camera.lng) ? "LAT " + camera.lat.toFixed(4) + " / LNG " + camera.lng.toFixed(4) : "COORDINATES NOT PROVIDED";
     const previewScreen = $("cameraPreview").querySelector(".preview-screen");
     if (isPublicStream) {
-      previewScreen.replaceChildren(createPublicStreamFrame(camera, "preview-public-stream-frame"));
+      disposePublicPlayers(previewScreen); previewScreen.replaceChildren(createPublicStreamFrame(camera, "preview-public-stream-frame"));
     } else if (!previewScreen.querySelector(".feed-scene")) {
       previewScreen.innerHTML = previewScreenTemplate;
     }
@@ -1116,7 +1140,7 @@
 
   const renderMultiView = () => {
     const grid = $("multiviewGrid");
-    grid.innerHTML = "";
+    disposePublicPlayers(grid); grid.innerHTML = "";
     const selected = [...state.cameras, ...publicCameras].filter(camera => state.favorites.includes(camera.id));
     $("multiviewCount").textContent = selected.length + " / 8";
     if (!selected.length) {

@@ -21,7 +21,7 @@ The first MVP is a controlled, single-organization camera operations desktop cli
 | Connection security | Main-process token handling, OS-backed secure storage, allow-listed IPC, HTTPS for remote APIs | Implemented; local development flow only |
 | Windows distribution | Fresh Installer and Portable builds; packaged application binary is x64; ASAR assets verified | Passed 2026-12-23; Installer, Portable, x64 executable, and 7 ASAR assets verified |
 | Production service | Public HTTPS endpoint, production identity/token lifecycle, backup/restore and monitoring | Not deployed |
-| Public partner nature feeds | Official provider embeds in a separate catalog; never merged into organization inventory | 4 official operator YouTube players wired (PSEG Long Island, VIMS, and two Gondwana NamibiaCam waterholes); all are integrated into Country → City → Area/Place navigation; provider status is not monitored; packaged playback verification pending |
+| Public partner nature feeds | Official provider embeds in a separate catalog; never merged into organization inventory | 5 official Smithsonian National Zoo HLS streams wired (Panda Cam x2, Cheetah Cub Cam x2, Lion Cam); direct in-app muted autoplay; live window and provider availability caveats remain
 | Organization live video | At least one organization-authorized RTSP/HLS/WebRTC source ingested and rendered in a real camera tile | Not implemented; requires an authorized organization source |
 | Visual acceptance | Review country/city/area journey and empty state at supported resolutions | Pending |
 
@@ -59,4 +59,4 @@ Requires all internal desktop MVP gates plus:
 
 ## Current release decision
 
-The repository has substantial MVP functionality and now includes four public wildlife-camera provider embeds as a playback pilot. These feeds are deliberately separate from organization-owned inventory and their live status is not monitored by Pacawo. The product is **not yet a field-ready organization camera-monitoring MVP**: production hosting/identity, an organization-authorized camera source, visual acceptance, and packaged playback verification remain outstanding.
+The repository has substantial MVP functionality and now includes five operator-published HLS wildlife feeds as a playback pilot. These feeds are deliberately separate from organization-owned inventory and their live status is not monitored by Pacawo. The product is **not yet a field-ready organization camera-monitoring MVP**: production hosting/identity, an organization-authorized camera source, visual acceptance, and packaged playback verification remain outstanding.

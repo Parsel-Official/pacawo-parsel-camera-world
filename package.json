@@ -32,6 +32,7 @@
         "assets/**/*",
         "package.json",
         "node_modules/globe.gl/**/*",
+        "node_modules/hls.js/**/*",
         "node_modules/topojson-client/**/*",
         "node_modules/world-atlas/**/*",
         "node_modules/@fontsource/vazirmatn/**/*",
@@ -81,6 +82,7 @@
     "@fontsource/space-mono": "5.2.6",
     "@fontsource/vazirmatn": "5.2.6",
     "globe.gl": "2.45.0",
+    "hls.js": "^1.6.15",
     "three-globe": "2.45.0",
     "topojson-client": "3.1.0",
     "world-atlas": "2.0.2"

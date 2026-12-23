@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#070b12">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-src https://www.youtube-nocookie.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://nzp-wowza01.si.edu https://nzp-wowza02.si.edu; media-src 'self' blob: https://nzp-wowza01.si.edu https://nzp-wowza02.si.edu; frame-src 'none'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="description" content="Pacawo — Geospatial camera command center">
   <title>Pacawo | Geospatial Command</title>
   <link rel="stylesheet" href="./node_modules/@fontsource/vazirmatn/400.css">
@@ -88,6 +88,7 @@
     </section>
     <footer class="footer"><span>© 2026 PARSEL SYSTEMS</span><span>PACAWO <b>●</b> CYBERPUNK HYBRID INTERFACE</span><span class="mono">BUILD 0.3.0 / MVP CANDIDATE</span></footer>
   </div>
+  <script src="./node_modules/hls.js/dist/hls.min.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>
