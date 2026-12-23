@@ -201,7 +201,7 @@
       ? String.fromCodePoint(...[...code].map(char => 127397 + char.charCodeAt(0))) : "◈");
   };
   const faNames = {Iran:"ایران","United States of America":"ایالات متحده","United Kingdom":"بریتانیا",France:"فرانسه",Germany:"آلمان",Japan:"ژاپن","United Arab Emirates":"امارات",Turkey:"ترکیه",Canada:"کانادا","South Korea":"کره جنوبی",Australia:"استرالیا",China:"چین",India:"هند",Russia:"روسیه",Brazil:"برزیل",Mexico:"مکزیک",Spain:"اسپانیا",Italy:"ایتالیا",Netherlands:"هلند",Sweden:"سوئد",Norway:"نروژ",Switzerland:"سوئیس","Saudi Arabia":"عربستان سعودی",Egypt:"مصر","South Africa":"آفریقای جنوبی",Nigeria:"نیجریه",Kenya:"کنیا",Singapore:"سنگاپور",Thailand:"تایلند",Indonesia:"اندونزی",Malaysia:"مالزی",Vietnam:"ویتنام",Philippines:"فیلیپین",Pakistan:"پاکستان",Bangladesh:"بنگلادش",Argentina:"آرژانتین",Chile:"شیلی",Colombia:"کلمبیا",Peru:"پرو","New Zealand":"نیوزیلند",Greece:"یونان",Poland:"لهستان",Ukraine:"اوکراین",Portugal:"پرتغال",Ireland:"ایرلند",Austria:"اتریش",Belgium:"بلژیک"};
-  const availableCountryFeatures = () => state.backendConnected ? state.backendCountryFeatures : state.countries;
+  const availableCountryFeatures = () => state.countries;
   const displayCountry = (name) => state.backendCountryFeatures.find(feature => feature.properties.name === name)?.properties.backendDisplayNames?.en || name || "Unknown";
   const log = (message, type="") => {
     const line = document.createElement("div");
@@ -325,7 +325,7 @@
     log((isFavorite(camera) ? "ADDED TO" : "REMOVED FROM") + " FAVORITES: " + camera.id, "success");
   };
   const cameraCity = (camera) => resolveCity(camera.cityId || camera.cityName || camera.city);
-  const cameraCountry = (camera) => cameraCity(camera)?.country || "";
+  const cameraCountry = (camera) => { const city = cameraCity(camera); if (city?.country) return city.country; const backendCountry = state.backendCountries.find(country => country.id === camera.countryId); return backendCountry ? (backendCountryAliases[backendCountry.id] || backendCountry.name_en || "") : ""; };
   const cameraMatchesScope = (camera) => {
     if (state.selectedCity) {
       const city = cameraCity(camera);
@@ -343,7 +343,7 @@
     if (button) {
       button.disabled = !(state.selectedCountry || state.selectedCity || state.selectedCamera);
       button.setAttribute("aria-disabled", String(button.disabled));
-      button.title = state.selectedCity ? "???? ????????? ?????????? ??? ??????????" : state.selectedCountry ? "???? ????????? ?????????? ???? ??????????" : "????? ?? ???? ?? ??? ?????? ????";
+      button.title = state.selectedCity ? "نمایش دوربین‌های شهر در نمای چندگانه" : state.selectedCountry ? "نمایش دوربین‌های کشور در نمای چندگانه" : "ابتدا یک کشور، شهر یا دوربین انتخاب کنید";
     }
   };
   const renderCameras = () => {
@@ -353,12 +353,12 @@
     const publicScoped = state.selectedCity ? publicCameras.filter(c => c.cityId === state.selectedCity.id || c.city === activeCity) : state.selectedCountry ? publicCameras.filter(c => c.countryId === (state.selectedCountry.properties.backendCountryId || state.selectedCountry.properties.iso_a2) || cameraCountry(c) === state.selectedCountry.properties.name) : publicCameras;
 
     const relevant = [...mapScoped, ...publicScoped].filter(camera => {
-      const countryMatch = !state.geoCountryFilter || cameraCountry(camera) === state.geoCountryFilter;
+      const countryMatch = !state.geoCountryFilter || cameraCountry(camera) === state.geoCountryFilter || camera.countryId === state.selectedCountry?.properties.backendCountryId || camera.countryId === state.selectedCountry?.properties.iso_a2;
       const cityMatch = !state.selectedCity || camera.cityId === state.selectedCity.id || camera.city === state.geoCityFilter;
       return countryMatch && cityMatch;
     });
     const publicRelevant = publicScoped.filter(camera => {
-      const countryMatch = !state.geoCountryFilter || cameraCountry(camera) === state.geoCountryFilter;
+      const countryMatch = !state.geoCountryFilter || cameraCountry(camera) === state.geoCountryFilter || camera.countryId === state.selectedCountry?.properties.backendCountryId || camera.countryId === state.selectedCountry?.properties.iso_a2;
       const cityMatch = !state.geoCityFilter || camera.city === state.geoCityFilter;
       return countryMatch && cityMatch;
     });
@@ -454,6 +454,9 @@
     }
     if (state.globe) {
       const mappableCameras = relevant.filter(camera => Number.isFinite(camera.lat) && Number.isFinite(camera.lng));
+      const globeStage = $("globeViz");
+      globeStage.dataset.cameraPointCount = String(mappableCameras.length);
+      globeStage.dataset.cameraPointIds = mappableCameras.map(camera => camera.id).join(",");
       state.globe
         .pointsData(state.showDensity ? [] : mappableCameras)
         .hexBinPointsData(state.showDensity ? mappableCameras : [])
@@ -467,8 +470,8 @@
         .hexTransitionDuration(650)
         .hexBinMerge(false)
         .pointColor(d => state.selectedCamera?.id === d.id ? "#fff2a6" : d.source === "public" ? "#8be0a4" : d.online ? "#ff536b" : "#48c7d8")
-        .pointAltitude(d => state.selectedCamera?.id === d.id ? .035 : d.source === "public" ? .022 : d.online ? .019 : .012)
-        .pointRadius(d => state.selectedCamera?.id === d.id ? .34 : d.source === "public" ? .27 : d.online ? .24 : .19)
+        .pointAltitude(d => state.selectedCamera?.id === d.id ? .05 : d.source === "public" ? .042 : d.online ? .035 : .03)
+        .pointRadius(d => state.selectedCamera?.id === d.id ? 1.6 : d.source === "public" ? 1.15 : d.online ? .95 : .85)
         .pointResolution(12)
         .pointLabel(d => '<div class="globe-marker-tooltip"><strong>'+escapeHtml(d.name)+'</strong><span>'+escapeHtml(d.id)+' · '+escapeHtml(d.city)+'</span><small>'+(d.source === "public" ? (d.authorizationStatus === "pending" ? 'PUBLIC CITY CAMERA / AUTHORIZATION PENDING' : 'PUBLIC PARTNER STREAM / PROVIDER PLAYER') : state.backendConnected ? escapeHtml(d.operationalStatus)+' / '+escapeHtml(d.connectivityStatus) : d.online?'CONNECTIVITY NOT VERIFIED':'REGISTERED METADATA / NO STREAM')+'</small></div>')
         .ringsData(state.selectedCamera && [...relevant, ...publicRelevant].some(camera => camera.id === state.selectedCamera.id && Number.isFinite(camera.lat) && Number.isFinite(camera.lng)) ? [state.selectedCamera] : [])
@@ -1223,7 +1226,7 @@
     const info = $("cameraPreview")?.querySelector(".preview-info");
     if (!$("cameraViewOverlay")) { const o=document.createElement("section"); o.id="cameraViewOverlay"; o.className="camera-view-overlay hidden"; o.innerHTML='<div class="camera-view-panel"><header><div><small>PACAWO / ADVANCED VIEWING</small><h2 id="cameraViewTitle">CAMERA FOCUS</h2><p id="cameraViewMeta"></p></div><span>OFFICIAL PARTNER PLAYER / OTHER SOURCES SIMULATED</span><button id="closeCameraView" type="button">×</button></header><nav><button data-layout="focus" class="active">FOCUS</button><button data-layout="split2">SPLIT 2</button><button data-layout="split4">SPLIT 4</button><button data-layout="split9">SPLIT 9</button></nav><div id="cameraViewGrid" class="camera-view-grid focus"></div><footer>PUBLIC PARTNER FEEDS USE THE PROVIDER PLAYER · ORGANIZATION STREAMS REQUIRE AUTHORIZED SOURCE CONFIGURATION</footer></div>'; document.body.appendChild(o); o.querySelector("#closeCameraView").addEventListener("click",closeCameraView); o.addEventListener("click",e=>{if(e.target===o)closeCameraView();}); o.querySelectorAll("[data-layout]").forEach(b=>b.addEventListener("click",()=>{cameraViewMode.value=b.dataset.layout;renderCameraView();})); }
   };
-  const openCameraView = () => { syncHeaderCameraViewButton(); if (!state.selectedCountry && !state.selectedCity && !state.selectedCamera) { notify("????? ?? ???? ?? ??? ?? ?????? ????"); return; } ensureCameraView(); cameraViewMode.value = cameraViewMode.value || "split2"; $("cameraViewOverlay").classList.remove("hidden"); renderCameraView(); };
+  const openCameraView = () => { syncHeaderCameraViewButton(); if (!state.selectedCountry && !state.selectedCity && !state.selectedCamera) { notify("ابتدا یک کشور، شهر یا دوربین انتخاب کنید"); return; } ensureCameraView(); cameraViewMode.value = cameraViewMode.value || "split2"; $("cameraViewOverlay").classList.remove("hidden"); renderCameraView(); };
   const closeCameraView = () => { if($("cameraViewOverlay"))$("cameraViewOverlay").classList.add("hidden"); };
   const renderCameraView = () => {
     const n = cameraViewMode.value === "focus" ? 1 : Number(cameraViewMode.value.slice(5));
@@ -1253,7 +1256,7 @@
     });
     if (!pool.length) {
       const empty = document.createElement("div"); empty.className = "camera-view-empty";
-      empty.textContent = "NO REGISTERED CAMERAS IN THIS AREA / ?? ??? ?????? ?????? ?????????? ???? ?????";
+      empty.textContent = "NO REGISTERED CAMERAS IN THIS AREA / در این محدوده دوربینی ثبت نشده است";
       grid.append(empty);
     }
     const scopeType = state.selectedCity ? "CITY" : state.selectedCountry ? "COUNTRY" : "PUBLIC FEED";
@@ -1344,9 +1347,9 @@
       .hexLabel(d=>'<div class="globe-marker-tooltip"><strong>'+d.sumWeight+' نقطه ثبت‌شده</strong><span>'+d.points.map(point=>escapeHtml(point.name)).join(" · ")+'</span><small>تراکم نقاط محلی ثبت‌شده</small></div>')
       .hexTransitionDuration(650).hexBinMerge(false)
       .onHexClick(hex=>{const target=hex.points.reduce((best,point)=>!best||Math.hypot(point.lat-hex.center.lat,point.lng-hex.center.lng)<Math.hypot(best.lat-hex.center.lat,best.lng-hex.center.lng)?point:best,null);if(target)selectCamera(target);})
-      .pointColor(d=>state.selectedCamera?.id===d.id?"#fff2a6":d.online?"#ff536b":"#48c7d8")
-      .pointAltitude(d=>state.selectedCamera?.id===d.id ? .035 : d.online ? .019 : .012)
-      .pointRadius(d=>state.selectedCamera?.id===d.id ? .34 : d.online ? .24 : .19)
+      .pointColor(d=>state.selectedCamera?.id===d.id?"#fff2a6":d.source==="public"?"#8be0a4":d.online?"#ff536b":"#48c7d8")
+      .pointAltitude(d=>state.selectedCamera?.id===d.id ? .05 : d.source==="public" ? .042 : d.online ? .035 : .03)
+      .pointRadius(d=>state.selectedCamera?.id===d.id ? 1.6 : d.source==="public" ? 1.15 : d.online ? .95 : .85)
       .pointResolution(12)
       .pointLabel(d=>'<div class="globe-marker-tooltip"><strong>'+escapeHtml(d.name)+'</strong><span>'+escapeHtml(d.id)+' · '+escapeHtml(d.city)+'</span><small>'+(d.online?'CONNECTIVITY NOT VERIFIED':'REGISTERED METADATA / NO STREAM')+'</small></div>')
       .ringsData([]).ringLat(d=>d.lat).ringLng(d=>d.lng)
@@ -1362,10 +1365,7 @@
     const topology = await response.json();
     state.countries = topojson.feature(topology,topology.objects.countries).features.filter(f=>f.properties && f.properties.name);
     globe.polygonsData(state.countries).onPolygonClick(feature => {
-      if (state.backendConnected && !state.backendCountryFeatures.some(country => country.properties.name === feature.properties.name)) {
-        log("NO INVENTORY FOR COUNTRY: " + feature.properties.name, "muted-line");
-        return;
-      }
+      // Geography selection is global; an empty organization inventory must not block map navigation.
       selectCountry(feature);
     });
     renderCountries(); renderCameras();

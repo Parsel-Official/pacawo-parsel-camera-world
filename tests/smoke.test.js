@@ -6,6 +6,7 @@ const html = fs.readFileSync("index.html", "utf8");
 const app = fs.readFileSync("app.js", "utf8");
 const css = fs.readFileSync("styles.css", "utf8");
 const packageJson = JSON.parse(fs.readFileSync("package.json", "utf8"));
+const geography = JSON.parse(fs.readFileSync("backend/data/geography.json", "utf8"));
 
 const requiredIds = [
   "globeViz", "countryList", "cameraList", "terminalForm",
@@ -62,6 +63,15 @@ assert.ok(app.includes("backendScopeEmpty && state.backendCanWrite"), "Only auth
 assert.ok(app.includes("backendManageButton") && app.includes("ADD CAMERA RECORD"), "The connected empty state must link to organization inventory management");
 assert.ok(app.includes("const preferredCityId = state.selectedCity?.id"), "Inventory creation must inherit the selected city context when possible");
 assert.ok(app.includes("state.backendCities.some(city => city.id === preferredCityId)"), "Inventory city preselection must validate against the active backend city list");
+
+assert.ok(app.includes("const availableCountryFeatures = () => state.countries;"), "Global map country browsing must remain available after backend connection");
+assert.ok(!app.includes("NO INVENTORY FOR COUNTRY:"), "Countries without organization inventory must still be selectable on the globe");
+assert.ok(app.includes("camera.countryId === state.selectedCountry?.properties.iso_a2"), "Camera filtering must support ISO country IDs as well as backend IDs");
+assert.ok(app.includes("const cameraCountry = (camera) => { const city = cameraCity(camera);"), "Camera country resolution must fall back to the connected backend country catalog");
+assert.ok(app.includes("globeStage.dataset.cameraPointCount = String(mappableCameras.length)") && app.includes("globeStage.dataset.cameraPointIds"), "Globe must expose the exact number and IDs of rendered camera points for diagnostics");
+assert.equal((app.match(/id:"PUBLIC-/g) || []).length, 11, "Public camera catalog must retain all eleven camera records");
+assert.equal(geography.cities.find(city => city.id === "US-GLOUCESTER-POINT")?.display_names?.fa, "گلاستر پوینت", "Gloucester Point Persian display name must not be question marks");
+assert.equal(geography.cities.find(city => city.id === "US-OYSTER-BAY")?.display_names?.fa, "اویستر بی", "Oyster Bay Persian display name must not be question marks");
 
 console.log("Pacawo smoke tests passed.");
 
