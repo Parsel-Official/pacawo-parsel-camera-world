@@ -26,6 +26,33 @@ Pacawo's public-camera catalog is deliberately separate from organization-owned 
 - YouTube oEmbed check: successful; the provider embed title is "OspreyCam 2026".
 - Operator describes this as an annual nesting-season feed; off-season availability is not guaranteed and is not monitored by Pacawo.
 
+## 3. Gondwana Collection Namibia — NamibiaCam / Namib Desert Waterhole
+
+- Display name: NamibiaCam / Namib Desert Waterhole
+- Hierarchy: Namibia → Solitaire → Gondwana Namib Park / Waterhole
+- Operator-published camera GPS: -24.074923, 15.887410
+- City reference: Solitaire, -23.89365, 16.00632; the camera is outside the settlement in Gondwana Namib Park.
+- Official operator page: https://gondwana-collection.com/namibiacam
+- Official stream page: https://gondwana-collection.com/namib-desert-live-stream
+- Published YouTube stream: https://www.youtube.com/watch?v=ydYDqZQpim8
+- Pacawo player: https://www.youtube-nocookie.com/embed/ydYDqZQpim8?autoplay=0&rel=0
+- Gondwana identifies the stream as a wildlife waterhole in its privately operated Namib Park. The GPS is published by the operator.
+
+## 4. Gondwana Collection Namibia — NamibiaCam / Okaukuejo Waterhole
+
+- Display name: NamibiaCam / Okaukuejo Waterhole
+- Hierarchy: Namibia → Okaukuejo → Okaukuejo Waterhole / Etosha National Park
+- City reference: -19.1763, 15.9161; this is a locality-level reference, not a surveyed camera installation coordinate.
+- Official operator page: https://gondwana-collection.com/namibiacam
+- Official stream page: https://gondwana-collection.com/okaukuejo-live-stream
+- Published YouTube stream: https://www.youtube.com/watch?v=AeMUdOPFcXI
+- Pacawo player: https://www.youtube-nocookie.com/embed/AeMUdOPFcXI?autoplay=0&rel=0
+- Gondwana identifies the camera as being at the Okaukuejo Waterhole inside Okaukuejo Rest Camp, Etosha National Park. Pacawo uses the town/locality reference for mapping and does not claim it is the exact camera coordinate.
+
+## Geographic hierarchy
+
+All four public nature cameras are part of the same primary camera list and globe marker dataset as other camera records. They are discoverable through the normal Country → City → Area/Place → Camera navigation. Their area names and categories are displayed in the camera row; stable city IDs keep country/city scoping consistent between local and backend geography catalogs. No separate public-camera box is required.
+
 ## Integration and data boundaries
 
 - Pacawo uses the official YouTube privacy-enhanced embed player; it does not extract RTSP/HLS endpoints, rehost video, record video, or store credentials.
@@ -33,7 +60,7 @@ Pacawo's public-camera catalog is deliberately separate from organization-owned 
 - Source pages are linked beside each catalog entry.
 - Public partner cameras are not inserted into organization inventory, do not affect organization camera counts, and are not marked online.
 - Pacawo does not independently monitor provider availability. The UI identifies the status as provider-managed/unmonitored; an HTTP response or an available player page is not proof that the live broadcast is currently running.
-- Map coordinates are intentionally approximate at town/campus level. They must not be presented as precise camera installation coordinates.
+- Map coordinates carry per-camera precision: PSEG is town-level, VIMS is campus-level, the Namib waterhole uses operator-published GPS, and Okaukuejo uses a locality-level reference. Do not present approximate locality/campus coordinates as exact camera installation coordinates.
 - Before public commercial distribution, confirm that the intended deployment and use comply with the source operator's terms and YouTube's current embedded-player terms. Do not record, rehost, or redistribute the feeds.
 - This pilot covers wildlife/nature cameras only. It is not an integration with private CCTV, traffic surveillance, or organization-owned camera infrastructure.
 

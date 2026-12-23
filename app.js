@@ -70,7 +70,9 @@
     { name:"لیسبون", country:"Portugal", lat:38.7223, lng:-9.1393, population:"—" },
     { name:"دوبلین", country:"Ireland", lat:53.3498, lng:-6.2603, population:"—" },
     { name:"وین", country:"Austria", lat:48.2082, lng:16.3738, population:"—" },
-    { name:"بروکسل", country:"Belgium", lat:50.8503, lng:4.3517, population:"—" }
+    { name:"بروکسل", country:"Belgium", lat:50.8503, lng:4.3517, population:"—" },
+    { name:"Solitaire", country:"Namibia", lat:-23.89365, lng:16.00632, population:"—" },
+    { name:"Okaukuejo", country:"Namibia", lat:-19.1763, lng:15.9161, population:"—" }
   ];
   const cityIdentity = {
     "تهران":["IR","Tehran"],"اصفهان":["IR","Isfahan"],"شیراز":["IR","Shiraz"],"مشهد":["IR","Mashhad"],
@@ -87,7 +89,7 @@
     "کوالالامپور":["MY","Kuala Lumpur"],"هانوی":["VN","Hanoi"],"مانیل":["PH","Manila"],"کراچی":["PK","Karachi"],
     "داکا":["BD","Dhaka"],"بوئنوس آیرس":["AR","Buenos Aires"],"سانتیاگو":["CL","Santiago"],"بوگوتا":["CO","Bogota"],
     "لیما":["PE","Lima"],"آوکلند":["NZ","Auckland"],"آتن":["GR","Athens"],"ورشو":["PL","Warsaw"],
-    "کی‌یف":["UA","Kyiv"],"لیسبون":["PT","Lisbon"],"دوبلین":["IE","Dublin"],"وین":["AT","Vienna"],"بروکسل":["BE","Brussels"]
+    "کی‌یف":["UA","Kyiv"],"لیسبون":["PT","Lisbon"],"دوبلین":["IE","Dublin"],"وین":["AT","Vienna"],"بروکسل":["BE","Brussels"],"Solitaire":["NA","Solitaire"],"Okaukuejo":["NA","Okaukuejo"]
   };
   const cityById = new Map();
   const cityByCanonicalName = new Map();
@@ -105,42 +107,10 @@
     cityByDisplayName.set(city.displayName, city);
   });
   const publicCameras = [
-    {
-      id: "PUBLIC-PSEG-OSPREY-OYSTER-BAY",
-      name: "Osprey Cam Live 4K",
-      city: "اویستر بی",
-      cityId: "US-OYSTER-BAY",
-      cityName: "Oyster Bay",
-      countryId: "US",
-      lat: 40.865654,
-      lng: -73.532068,
-      source: "public",
-      provider: "PSEG Long Island / YouTube",
-      sourceUrl: "https://www.psegliny.com/Wildlife/Osprey/OspreyCams",
-      embedUrl: "https://www.youtube-nocookie.com/embed/ZzW9-t5bYJE?autoplay=0&rel=0",
-      locationPrecision: "city-level",
-      online: false,
-      connectivityStatus: "unknown",
-      operationalStatus: "active"
-    },
-    {
-      id: "PUBLIC-VIMS-OSPREY-GLOUCESTER-POINT",
-      name: "VIMS OspreyCam 2026",
-      city: "گلاستر پوینت",
-      cityId: "US-GLOUCESTER-POINT",
-      cityName: "Gloucester Point",
-      countryId: "US",
-      lat: 37.2482,
-      lng: -76.5046,
-      source: "public",
-      provider: "Virginia Institute of Marine Science / YouTube",
-      sourceUrl: "https://www.vims.edu/bayinfo/ospreycam/",
-      embedUrl: "https://www.youtube-nocookie.com/embed/K-cxiJGgPFY?autoplay=0&rel=0",
-      locationPrecision: "campus-level",
-      online: false,
-      connectivityStatus: "unknown",
-      operationalStatus: "active"
-    }
+    { id:"PUBLIC-PSEG-OSPREY-OYSTER-BAY", name:"Osprey Cam Live 4K", city:"Oyster Bay", cityId:"US-OYSTER-BAY", cityName:"Oyster Bay", countryId:"US", areaId:"2c11b8d2-7f64-4c1d-9e2a-000000000001", areaName:"Oyster Bay Osprey Habitat", areaCategory:"nature", lat:40.865654, lng:-73.532068, source:"public", provider:"PSEG Long Island / YouTube", sourceUrl:"https://www.psegliny.com/Wildlife/Osprey/OspreyCams", embedUrl:"https://www.youtube-nocookie.com/embed/ZzW9-t5bYJE?autoplay=0&rel=0", locationPrecision:"town-level reference", online:false, connectivityStatus:"unknown", operationalStatus:"active" },
+    { id:"PUBLIC-VIMS-OSPREY-GLOUCESTER-POINT", name:"VIMS OspreyCam 2026", city:"Gloucester Point", cityId:"US-GLOUCESTER-POINT", cityName:"Gloucester Point", countryId:"US", areaId:"2c11b8d2-7f64-4c1d-9e2a-000000000002", areaName:"VIMS / York River Osprey Platform", areaCategory:"facility", lat:37.2482, lng:-76.5046, source:"public", provider:"Virginia Institute of Marine Science / YouTube", sourceUrl:"https://www.vims.edu/bayinfo/ospreycam/", embedUrl:"https://www.youtube-nocookie.com/embed/K-cxiJGgPFY?autoplay=0&rel=0", locationPrecision:"campus-level reference", online:false, connectivityStatus:"unknown", operationalStatus:"active" },
+    { id:"PUBLIC-NAMIBIA-NAMIB-WATERHOLE", name:"NamibiaCam / Namib Desert Waterhole", city:"Solitaire", cityId:"NA-SOLITAIRE", cityName:"Solitaire", countryId:"NA", areaId:"2c11b8d2-7f64-4c1d-9e2a-000000000003", areaName:"Gondwana Namib Park / Waterhole", areaCategory:"nature", lat:-24.074923, lng:15.887410, source:"public", provider:"Gondwana Collection Namibia / NamibiaCam / YouTube", sourceUrl:"https://gondwana-collection.com/namibiacam", embedUrl:"https://www.youtube-nocookie.com/embed/ydYDqZQpim8?autoplay=0&rel=0", locationPrecision:"operator-published GPS", online:false, connectivityStatus:"unknown", operationalStatus:"active" },
+    { id:"PUBLIC-NAMIBIA-OKAUKUEJO-WATERHOLE", name:"NamibiaCam / Okaukuejo Waterhole", city:"Okaukuejo", cityId:"NA-OKAUKUEJO", cityName:"Okaukuejo", countryId:"NA", areaId:"2c11b8d2-7f64-4c1d-9e2a-000000000004", areaName:"Okaukuejo Waterhole / Etosha National Park", areaCategory:"nature", lat:-19.1763, lng:15.9161, source:"public", provider:"Gondwana Collection Namibia / NamibiaCam / YouTube", sourceUrl:"https://gondwana-collection.com/okaukuejo-live-stream", embedUrl:"https://www.youtube-nocookie.com/embed/AeMUdOPFcXI?autoplay=0&rel=0", locationPrecision:"locality-level reference", online:false, connectivityStatus:"unknown", operationalStatus:"active" }
   ];
   const previewScreenTemplate = $("cameraPreview")?.querySelector(".preview-screen")?.innerHTML || "";
   const createPublicStreamFrame = (camera, className = "") => {
@@ -166,7 +136,7 @@
     }
   } catch { /* Ignore invalid local camera data. */ }
 
-  const flagMap = {Iran:"🇮🇷","United States of America":"🇺🇸","United Kingdom":"🇬🇧",France:"🇫🇷",Germany:"🇩🇪",Japan:"🇯🇵","United Arab Emirates":"🇦🇪",Turkey:"🇹🇷",Canada:"🇨🇦","South Korea":"🇰🇷",Australia:"🇦🇺",China:"🇨🇳",India:"🇮🇳",Russia:"🇷🇺",Brazil:"🇧🇷",Mexico:"🇲🇽",Spain:"🇪🇸",Italy:"🇮🇹",Netherlands:"🇳🇱",Sweden:"🇸🇪",Norway:"🇳🇴",Switzerland:"🇨🇭","Saudi Arabia":"🇸🇦",Egypt:"🇪🇬","South Africa":"🇿🇦",Nigeria:"🇳🇬",Kenya:"🇰🇪",Singapore:"🇸🇬",Thailand:"🇹🇭",Indonesia:"🇮🇩",Malaysia:"🇲🇾",Vietnam:"🇻🇳",Philippines:"🇵🇭",Pakistan:"🇵🇰",Bangladesh:"🇧🇩",Argentina:"🇦🇷",Chile:"🇨🇱",Colombia:"🇨🇴",Peru:"🇵🇪","New Zealand":"🇳🇿",Greece:"🇬🇷",Poland:"🇵🇱",Ukraine:"🇺🇦",Portugal:"🇵🇹",Ireland:"🇮🇪",Austria:"🇦🇹",Belgium:"🇧🇪"};
+  const flagMap = {Iran:"🇮🇷","United States of America":"🇺🇸","United Kingdom":"🇬🇧",France:"🇫🇷",Germany:"🇩🇪",Japan:"🇯🇵","United Arab Emirates":"🇦🇪",Turkey:"🇹🇷",Canada:"🇨🇦","South Korea":"🇰🇷",Australia:"🇦🇺",China:"🇨🇳",India:"🇮🇳",Russia:"🇷🇺",Brazil:"🇧🇷",Mexico:"🇲🇽",Spain:"🇪🇸",Italy:"🇮🇹",Netherlands:"🇳🇱",Sweden:"🇸🇪",Norway:"🇳🇴",Switzerland:"🇨🇭","Saudi Arabia":"🇸🇦",Egypt:"🇪🇬","South Africa":"🇿🇦",Nigeria:"🇳🇬",Kenya:"🇰🇪",Namibia:"🇳🇦",Singapore:"🇸🇬",Thailand:"🇹🇭",Indonesia:"🇮🇩",Malaysia:"🇲🇾",Vietnam:"🇻🇳",Philippines:"🇵🇭",Pakistan:"🇵🇰",Bangladesh:"🇧🇩",Argentina:"🇦🇷",Chile:"🇨🇱",Colombia:"🇨🇴",Peru:"🇵🇪","New Zealand":"🇳🇿",Greece:"🇬🇷",Poland:"🇵🇱",Ukraine:"🇺🇦",Portugal:"🇵🇹",Ireland:"🇮🇪",Austria:"🇦🇹",Belgium:"🇧🇪"};
   const flagForFeature = (feature) => {
     const code = feature?.properties?.backendCountryId;
     return flagMap[feature?.properties?.name] || (typeof code === "string" && /^[A-Z]{2}$/.test(code)
@@ -321,12 +291,12 @@
   const renderCameras = () => {
     const activeCity = state.selectedCity?.name;
     const citySource = state.backendConnected ? state.backendCities : cities;
-    const mapScoped = activeCity ? state.cameras.filter(c => c.city === activeCity) : state.selectedCountry ? state.cameras.filter(c => citySource.some(city => city.country === state.selectedCountry.properties.name && city.name === c.city)) : state.cameras;
-    const publicScoped = activeCity ? publicCameras.filter(c => c.city === activeCity) : state.selectedCountry ? publicCameras.filter(c => cameraCountry(c) === state.selectedCountry.properties.name) : publicCameras;
+    const mapScoped = state.selectedCity ? state.cameras.filter(c => c.cityId === state.selectedCity.id || c.city === activeCity) : state.selectedCountry ? state.cameras.filter(c => c.countryId === (state.selectedCountry.properties.backendCountryId || state.selectedCountry.properties.iso_a2) || citySource.some(city => city.country === state.selectedCountry.properties.name && city.name === c.city)) : state.cameras;
+    const publicScoped = state.selectedCity ? publicCameras.filter(c => c.cityId === state.selectedCity.id || c.city === activeCity) : state.selectedCountry ? publicCameras.filter(c => c.countryId === (state.selectedCountry.properties.backendCountryId || state.selectedCountry.properties.iso_a2) || cameraCountry(c) === state.selectedCountry.properties.name) : publicCameras;
 
     const relevant = [...mapScoped, ...publicScoped].filter(camera => {
       const countryMatch = !state.geoCountryFilter || cameraCountry(camera) === state.geoCountryFilter;
-      const cityMatch = !state.geoCityFilter || camera.city === state.geoCityFilter;
+      const cityMatch = !state.selectedCity || camera.cityId === state.selectedCity.id || camera.city === state.geoCityFilter;
       return countryMatch && cityMatch;
     });
     const publicRelevant = publicScoped.filter(camera => {

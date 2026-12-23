@@ -1,12 +1,12 @@
 {
   "metadata": {
-    "source": "GeoNames countryInfo.txt and cities15000.txt; existing Pacawo curated city coordinates and named landmarks",
+    "source": "GeoNames countryInfo.txt and cities15000.txt; existing Pacawo curated city coordinates and named landmarks; Pacawo curated public nature-camera locations",
     "license": "GeoNames CC BY 4.0; curated entries retained from the existing Pacawo application catalog",
-    "generated_at": "2026-12-23T07:08:19.480Z",
+    "generated_at": "2026-12-23T07:59:48.679Z",
     "map_dataset": "world-atlas countries-110m (Natural Earth)",
     "country_count": 174,
-    "city_count": 195,
-    "area_count": 8
+    "city_count": 197,
+    "area_count": 12
   },
   "countries": [
     {
@@ -2824,6 +2824,26 @@
       "display_names": {},
       "latitude": -17.82772,
       "longitude": 31.05337
+    },
+    {
+      "id": "NA-SOLITAIRE",
+      "country_id": "NA",
+      "name_en": "Solitaire",
+      "display_names": {
+        "fa": "سولیتِر"
+      },
+      "latitude": -23.89365,
+      "longitude": 16.00632
+    },
+    {
+      "id": "NA-OKAUKUEJO",
+      "country_id": "NA",
+      "name_en": "Okaukuejo",
+      "display_names": {
+        "fa": "اوکاکوئجو"
+      },
+      "latitude": -19.1763,
+      "longitude": 15.9161
     }
   ],
   "areas": [
@@ -2897,6 +2917,42 @@
       "name_en": "Shibuya Crossing",
       "display_names": {
         "fa": "چهارراه شیبویا"
+      }
+    },
+    {
+      "id": "2c11b8d2-7f64-4c1d-9e2a-000000000001",
+      "city_id": "US-OYSTER-BAY",
+      "category": "landmark",
+      "name_en": "Oyster Bay Osprey Habitat",
+      "display_names": {
+        "fa": "زیستگاه عقاب ماهی‌گیر اویستر بی"
+      }
+    },
+    {
+      "id": "2c11b8d2-7f64-4c1d-9e2a-000000000002",
+      "city_id": "US-GLOUCESTER-POINT",
+      "category": "facility",
+      "name_en": "VIMS York River Osprey Platform",
+      "display_names": {
+        "fa": "سکوی عقاب ماهی‌گیر مؤسسه VIMS در رود یورک"
+      }
+    },
+    {
+      "id": "2c11b8d2-7f64-4c1d-9e2a-000000000003",
+      "city_id": "NA-SOLITAIRE",
+      "category": "landmark",
+      "name_en": "Gondwana Namib Park Waterhole",
+      "display_names": {
+        "fa": "آبشخور پارک نامیب گوندوانا"
+      }
+    },
+    {
+      "id": "2c11b8d2-7f64-4c1d-9e2a-000000000004",
+      "city_id": "NA-OKAUKUEJO",
+      "category": "landmark",
+      "name_en": "Okaukuejo Waterhole, Etosha National Park",
+      "display_names": {
+        "fa": "آبشخور اوکاکوئجو، پارک ملی اتوشا"
       }
     }
   ]

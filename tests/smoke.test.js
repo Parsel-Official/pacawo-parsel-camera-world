@@ -201,16 +201,19 @@ assert.ok(app.includes("parseInventoryCsv") && app.includes("IMPORT CSV (MAX 100
 assert.ok(app.includes("pacawo-camera-inventory-template.csv") && app.includes("city_id,area_id,name_en"), "Camera inventory CSV template is missing");
 assert.ok(app.includes("state.backendAreas.some(area => area.id === record.area_id && area.city_id === cityId"), "CSV area references must be checked against the selected city");
 
-assert.ok(app.includes("const publicCameras = [") && app.includes("PUBLIC-PSEG-OSPREY-OYSTER-BAY") && app.includes("PUBLIC-VIMS-OSPREY-GLOUCESTER-POINT"), "Two public partner wildlife cameras must be registered separately from organization inventory");
+assert.ok(app.includes("const publicCameras = [") && app.includes("PUBLIC-PSEG-OSPREY-OYSTER-BAY") && app.includes("PUBLIC-VIMS-OSPREY-GLOUCESTER-POINT") && app.includes("PUBLIC-NAMIBIA-NAMIB-WATERHOLE") && app.includes("PUBLIC-NAMIBIA-OKAUKUEJO-WATERHOLE"), "Four public partner nature cameras must be registered separately from organization inventory");
 assert.ok(html.includes('id="cameraList"') && !html.includes('id="publicCameraList"'), "Public partner feeds must be integrated into the primary camera list, not isolated in a secondary list");
 assert.ok(app.includes('const relevant = [...mapScoped, ...publicScoped].filter(camera => {') && app.includes('camera.source === "public" ? "PUBLIC FEED / " + camera.provider'), "Public partner feeds must render in the active primary camera list with a clear source label");
 assert.ok(app.includes('String(state.cameras.length + publicCameras.length).padStart(2,"0")'), "Total camera count must include the separately tracked public partner catalog");
 assert.ok(html.includes("frame-src https://www.youtube-nocookie.com"), "CSP must allow only the privacy-enhanced YouTube embed origin for partner streams");
 assert.ok(app.includes("createPublicStreamFrame") && app.includes("PUBLIC PLAYER / PROVIDER STATUS NOT MONITORED"), "Public stream selection must use the official provider player without claiming verified connectivity");
-assert.ok(app.includes('source: "public"') && app.includes('connectivityStatus: "unknown"'), "Public partner streams must remain distinct from organization inventory and unverified connectivity");
+assert.ok(app.includes('source:"public"') && app.includes('connectivityStatus:"unknown"'), "Public partner streams must remain distinct from organization inventory and unverified connectivity");
 assert.ok(app.includes("state.cameras = backendCameras;") && !app.includes("state.cameras = [...state.cameras, ...publicCameras]"), "Public partner cameras must not be inserted into organization-owned inventory");
 assert.ok(css.includes(".preview-public-stream-frame") && css.includes(".camera-view-public-stream-frame"), "Public stream iframe layouts are missing");
 const publicCameraBlock = app.slice(app.indexOf("const publicCameras = ["), app.indexOf("const previewScreenTemplate"));
-assert.equal((publicCameraBlock.match(/id: "PUBLIC-/g) || []).length, 2, "Exactly two vetted public nature cameras must be configured");
+assert.equal((publicCameraBlock.match(/id:"PUBLIC-/g) || []).length, 4, "Exactly four vetted public nature cameras must be configured");
+assert.ok(publicCameraBlock.includes("areaName:") && publicCameraBlock.includes("areaCategory:"), "Every public nature camera must include area-level metadata");
+assert.ok(publicCameraBlock.includes("NA-SOLITAIRE") && publicCameraBlock.includes("NA-OKAUKUEJO"), "Namibia nature cameras must be linked to canonical city IDs");
+assert.ok(app.includes("c.cityId === state.selectedCity.id"), "Public and organization cameras must resolve city scope using stable city IDs");
 assert.ok(!/online:\s*true/.test(publicCameraBlock), "Public camera connectivity must not be assumed online");
 assert.ok(publicCameraBlock.includes("sourceUrl:") && publicCameraBlock.includes("embedUrl:"), "Each public camera must retain its official source and provider embed URL");
