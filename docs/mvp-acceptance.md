@@ -21,7 +21,7 @@ The first MVP is a controlled, single-organization camera operations desktop cli
 | Connection security | Main-process token handling, OS-backed secure storage, allow-listed IPC, HTTPS for remote APIs | Implemented; local development flow only |
 | Windows distribution | Fresh Installer and Portable builds; packaged application binary is x64; ASAR assets verified | Passed 2026-12-23; Installer, Portable, x64 executable, and 7 ASAR assets verified |
 | Production service | Public HTTPS endpoint, production identity/token lifecycle, backup/restore and monitoring | Not deployed |
-| Public partner nature feeds | Official provider embeds in a separate catalog; never merged into organization inventory | 5 official Smithsonian National Zoo HLS streams wired (Panda Cam x2, Cheetah Cub Cam x2, Lion Cam); direct in-app muted autoplay; live window and provider availability caveats remain
+| Public partner nature feeds | Five official Smithsonian National Zoo HLS feeds in the primary Country → City → Area/Place catalog; native muted autoplay; separate from organization inventory | Five operator-published HLS feeds wired; Panda Cam live 7 a.m.–7 p.m. ET; stream availability remains provider-controlled |
 | Organization live video | At least one organization-authorized RTSP/HLS/WebRTC source ingested and rendered in a real camera tile | Not implemented; requires an authorized organization source |
 | Visual acceptance | Review country/city/area journey and empty state at supported resolutions | Pending |
 
