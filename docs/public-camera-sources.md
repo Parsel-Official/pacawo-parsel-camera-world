@@ -1,4 +1,4 @@
-> **Active playable catalog:** the four earlier PSEG/VIMS/NamibiaCam entries below are historical source research only and are no longer playable entries in Pacawo. They depended on YouTube embeds. The active Pacawo catalog is the five Smithsonian National Zoo HLS feeds documented at the end of this file.\n\n# Public Partner Nature Camera Sources
+> **Current catalog:** five Smithsonian National Zoo HLS nature feeds are playable through direct operator HLS. Four EarthCam city-view records are mapped under New York and Dublin but remain metadata-only until written permission explicitly authorizes in-app framing/embedding.\n\n# Public Partner Nature Camera Sources
 
 Pacawo's public-camera catalog is deliberately separate from organization-owned inventory. These are wildlife/nature feeds published by their operators, not public-security or traffic-surveillance cameras.
 
@@ -55,14 +55,14 @@ All four public nature cameras are part of the same primary camera list and glob
 
 ## Integration and data boundaries
 
-- Pacawo uses the official YouTube privacy-enhanced embed player; it does not extract RTSP/HLS endpoints, rehost video, record video, or store credentials.
+- The historical PSEG/VIMS/NamibiaCam entries used YouTube privacy-enhanced embeds and have been retired from the active catalog. The five current nature feeds use operator-published HLS. Four city-view candidates retain only official EarthCam page/player references and are not framed or embedded until written permission explicitly authorizes it.
 - Players load only after the user selects a public feed.
 - Source pages are linked beside each catalog entry.
 - Public partner cameras are not inserted into organization inventory, do not affect organization camera counts, and are not marked online.
 - Pacawo does not independently monitor provider availability. The UI identifies the status as provider-managed/unmonitored; an HTTP response or an available player page is not proof that the live broadcast is currently running.
 - Map coordinates carry per-camera precision: PSEG is town-level, VIMS is campus-level, the Namib waterhole uses operator-published GPS, and Okaukuejo uses a locality-level reference. Do not present approximate locality/campus coordinates as exact camera installation coordinates.
 - Before public commercial distribution, confirm that the intended deployment and use comply with the source operator's terms and YouTube's current embedded-player terms. Do not record, rehost, or redistribute the feeds.
-- This pilot covers wildlife/nature cameras only. It is not an integration with private CCTV, traffic surveillance, or organization-owned camera infrastructure.
+- The catalog covers public nature/wildlife webcams and public city-view webcams. It does not integrate private CCTV, security/traffic-surveillance networks, or organization-owned camera infrastructure.
 
 ## Organization-owned camera integration remains separate
 
@@ -72,3 +72,26 @@ For a customer-owned camera, the organization must provide an authorized source 
 ## Current direct-HLS catalog (2026-12-23)
 
 The earlier PSEG, VIMS, and NamibiaCam YouTube-dependent player entries have been retired from the in-app playable catalog because they require YouTube's embedded player and failed the no-user-confirmation requirement. The active playable catalog now uses five publicly published Smithsonian National Zoo HLS camera streams: Panda Cam 1 and 2, Cheetah Cub Cam 1 and 2, and Lion Cam. Each entry is placed under United States → Washington → Smithsonian National Zoo and its relevant habitat area. The HLS manifests are requested directly from the operator's official streaming hosts; Pacawo does not proxy, record, or re-host the media. The operator's public page remains the source attribution. Panda Cam is live from 7 a.m. to 7 p.m. ET; outside that window the operator may show a recorded view. Provider availability is not represented as organization camera online status.
+
+## Public city-camera candidates added (2026-12-23)
+
+These four records are integrated into the same Country → City → Area/Place → Camera catalog and globe markers. Their coordinates are landmark/neighborhood references, not verified camera installation coordinates.
+
+| Camera | Hierarchy | Official source |
+|---|---|---|
+| Times Square Street Cam | United States → New York → Times Square / Broadway Pedestrian District | https://www.earthcam.com/usa/newyork/timessquare/?cam=tsstreet |
+| Brooklyn Bridge Cam | United States → New York → Brooklyn Bridge / East River Waterfront | https://www.earthcam.com/usa/newyork/brooklynbridge/ |
+| World Trade Center Cam | United States → New York → World Trade Center / Financial District | https://www.earthcam.com/usa/newyork/skyline/ |
+| Temple Bar Street Cam | Ireland → Dublin → Temple Bar / Fleet Street Quarter | https://www.earthcam.com/world/ireland/dublin/ |
+
+### Authorization and playback gate
+
+- Provider: EarthCam. The catalog stores the official page URL and the official provider-page player URL; it does not extract signed stream tokens or raw camera endpoints.
+- EarthCam's linking guidance says not to embed its live images or frame its pages without permission: https://www.earthcam.com/site/linktous.php
+- EarthCam provides a separate licensing process for use of live video: https://www.earthcam.com/company/mediapriorityaccess/
+- Pacawo registers these four cameras for geography and source tracking, but sets authorizationStatus to pending. The in-app player remains disabled until written permission explicitly covers framing/embedding the EarthCam player inside Pacawo. Generic event approval or permission to view the public source is not treated as embed authorization.
+- After the required written permission is received, the catalog can be switched to authorizationStatus licensed-embed; only then may the official provider page load in the in-app frame.
+- These four records are not marked online. Provider availability is not monitored by Pacawo.
+- No direct camera-device IP/MJPEG endpoints, private CCTV, credentialed feeds, or scraped camera streams are used.
+
+Current public catalog: 9 records total — 5 playable direct-HLS nature feeds and 4 city-view metadata records awaiting explicit embed permission. Organization-owned camera inventory remains separate.

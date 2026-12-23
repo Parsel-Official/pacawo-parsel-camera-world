@@ -1,4 +1,4 @@
-﻿# Pacawo
+# Pacawo
 
 Pacawo is a Persian RTL geospatial desktop interface with a cyberpunk command-center design.
 
@@ -46,7 +46,7 @@ The GitHub Actions workflow also builds both Windows x64 packages and publishes 
 - Browse all countries in the bundled World Atlas geometry and navigate a curated index of 50+ major cities across 40+ countries; cities without verified population data are not assigned fabricated figures.
 - High-contrast interactive camera markers with status colors, HTML hover tooltips, selected-point pulse rings, and an animated point inspector.
 - Camera list search and filters for all, reported-online, and favorites.
-- Separate public nature-camera catalog with five Smithsonian National Zoo HLS feeds (two panda angles, two cheetah angles, and one lion camera); selecting a feed starts the operator-published stream in Pacawo's native muted video player.
+- Unified public-camera catalog: five Smithsonian National Zoo HLS nature feeds plus four EarthCam city-view records (Times Square, Brooklyn Bridge, World Trade Center, and Temple Bar). City records are mapped by country/city/area; in-app playback remains disabled until written permission explicitly authorizes software embedding.
 - Public and organization cameras share the normal Country ΓåÆ City ΓåÆ Area/Place list and use stable city IDs for geographic scoping. Geographic country and city filters are synchronized with globe navigation; visible map markers and the coverage summary update with the selected geographic scope.
 - Terminal geographic filtering with `FILTER COUNTRY <name>`, `FILTER CITY <name>`, and `FILTER RESET`.
 - Legacy local point records are retained for backward compatibility, shown as offline metadata, and kept separate from organization inventory. The personal point-management panel is not part of the current primary UI.
@@ -60,7 +60,7 @@ The GitHub Actions workflow also builds both Windows x64 packages and publishes 
 - Local development accepts `http://127.0.0.1:4317`; non-local backend URLs must use HTTPS.
 - The bearer token is stored only in OS-backed encrypted storage by Electron main. It is not persisted by the renderer.
 - Click the control to refresh inventory. Shift-click and confirm to disconnect and clear the active organization inventory. Local user-defined points remain stored separately and are not merged into the organization view.
-- The API supports organization-scoped camera metadata create, update, and soft-deactivation for authorized operators and administrators. Organization inventory remains metadata-only. The separate public nature-camera catalog provides five operator-published Smithsonian HLS feeds; these are not organization-owned records and their availability is not reported as organization connectivity.
+- The API supports organization-scoped camera metadata create, update, and soft-deactivation for authorized operators and administrators. Organization inventory remains metadata-only. The separate public catalog contains five operator-published Smithsonian HLS feeds and four city-camera metadata records; these are not organization-owned records and do not count as organization-online cameras.
 - Setup and troubleshooting: `docs/desktop-backend-integration.md`.
 
 ## Legacy local point data
@@ -74,7 +74,7 @@ The GitHub Actions workflow also builds both Windows x64 packages and publishes 
 
 - Camera favorites are stored locally in the desktop app profile.
 - The multi-view workspace displays up to eight favorited camera tiles.
-- Organization/local metadata tiles remain explicitly simulated; favorited public nature cameras load the official YouTube player when selected.
+- Organization/local metadata tiles remain explicitly simulated; the five nature feeds use direct operator HLS. Four city-camera records currently display an authorization-pending panel and do not load an external player.
 - Terminal autocomplete is available with the Tab key for commands, countries, cities, and camera IDs.
 
 ## Terminal commands
@@ -102,7 +102,7 @@ The GitHub Actions workflow also builds both Windows x64 packages and publishes 
 
 The Electron renderer runs with context isolation, Node integration disabled, and sandboxing enabled. The packaging toolchain is pinned to Electron 45.8.2 and electron-builder 27.0.0-alpha.18, with a node-gyp override to eliminate the high-severity tar advisory. CI runs an npm audit gate that fails on high or critical advisories. A restrictive Content Security Policy limits scripts, styles, fonts, images, and network requests to packaged local assets. Renderer navigation is restricted to the application document, and external HTTP(S) links are handed to the operating system browser. The desktop shell does not expose filesystem, shell, or operating-system controls to page scripts.
 
-No synthetic organization camera records are seeded. The map shows organization/local metadata separately from four clearly identified public partner nature-camera locations; public partner feeds are never merged into organization inventory. Non-stream preview content remains simulated until an authorized stream source is configured. The desktop can now connect to the independent Fastify/PostgreSQL API through a narrow IPC bridge; remote API calls and bearer-token handling stay in Electron main, and the token is encrypted with Windows secure storage. See docs/desktop-backend-integration.md for setup. The local development database contains reference geography; the organization camera inventory is currently empty, so a successful connection correctly displays an empty organization inventory rather than mixing in demo records. There is no organization-owned live camera source, production identity integration, recording, or direct RTSP/HLS/WebRTC ingest. Four public wildlife feeds are available through the operators' official YouTube embed players; Pacawo does not independently monitor their availability, rehost the streams, or treat them as organization inventory.
+No synthetic organization camera records are seeded. The map shows organization/local metadata separately from nine public camera records: five nature feeds and four city-view candidates awaiting written embed permission. Public partner records are never merged into organization inventory. Non-stream preview content remains simulated until an authorized stream source is configured. The desktop can now connect to the independent Fastify/PostgreSQL API through a narrow IPC bridge; remote API calls and bearer-token handling stay in Electron main, and the token is encrypted with Windows secure storage. See docs/desktop-backend-integration.md for setup. The local development database contains reference geography; the organization camera inventory is currently empty, so a successful connection correctly displays an empty organization inventory rather than mixing in demo records. There is no organization-owned live camera source, production identity integration, recording, or direct RTSP/HLS/WebRTC ingest. Five nature feeds use operator-published HLS and remain separate from organization inventory. Four EarthCam city-view records are mapped as authorization-pending candidates; EarthCam prohibits framing its pages or embedding its images without permission, so Pacawo does not load their player until written authorization specifically covers in-app embedding. No raw camera-device endpoints are used.
 
 The Globe.gl, three-globe, and TopoJSON runtime libraries, World Atlas country-boundary dataset, Persian/monospace fonts, and both Earth textures are installed as pinned production dependencies and packaged with the desktop application. The Earth night and terrain bump textures load from `node_modules/three-globe/example/img/`; no runtime CDN is required for the globe renderer or its textures. npm registry access is needed only when installing/building dependencies, not when running an already-built application.
 
@@ -113,7 +113,7 @@ Active implementation branch: `develop`. Do not merge into `main` without explic
 
 ## Geographic density view
 
-Pacawo can switch between individual camera markers and an interactive H3 hex-bin density layer. The layer is calculated from registered backend/local metadata and the five Smithsonian National Zoo public nature-camera streams in the active geographic scope; it does not represent comprehensive real-world camera coverage. Clicking a hex bin focuses its nearest registered point.
+Pacawo can switch between individual camera markers and an interactive H3 hex-bin density layer. The layer is calculated from registered backend/local metadata and all nine public catalog records (five playable nature feeds plus four city-camera candidates awaiting embed permission) in the active geographic scope; it does not represent comprehensive real-world camera coverage. Clicking a hex bin focuses its nearest registered point.
 
 ## Backend integration contract
 

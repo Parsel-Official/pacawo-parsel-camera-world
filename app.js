@@ -111,7 +111,11 @@
     { id:"PUBLIC-SMITHSONIAN-PANDA-CAM-2", name:"Giant Panda Cam — Camera 2", city:"Washington", cityId:"US-WASHINGTON", cityName:"Washington", countryId:"US", areaId:"2c11b8d2-7f64-4c1d-9e2a-000000000011", areaName:"Smithsonian National Zoo / Giant Panda Habitat", areaCategory:"zoo", lat:38.9072, lng:-77.0369, source:"public", provider:"Smithsonian National Zoo / Official HLS", sourceUrl:"https://nationalzoo.si.edu/webcams/panda-cam", streamUrl:"https://nzp-wowza01.si.edu/live_edge_panda25/smil:panda125_02.smil/playlist.m3u8", locationPrecision:"city-level reference", online:false, connectivityStatus:"unknown", operationalStatus:"active" },
     { id:"PUBLIC-SMITHSONIAN-CHEETAH-CAM-1", name:"Cheetah Cub Cam — Camera 1", city:"Washington", cityId:"US-WASHINGTON", cityName:"Washington", countryId:"US", areaId:"2c11b8d2-7f64-4c1d-9e2a-000000000012", areaName:"Smithsonian National Zoo / Cheetah Cub Habitat", areaCategory:"zoo", lat:38.9072, lng:-77.0369, source:"public", provider:"Smithsonian National Zoo / Official HLS", sourceUrl:"https://nationalzoo.si.edu/webcams/cheetah-cub-cam", streamUrl:"https://nzp-wowza01.si.edu/live_edge_cheetah_03/cheetah_y14_01_1080_all.smil/playlist.m3u8", locationPrecision:"city-level reference", online:false, connectivityStatus:"unknown", operationalStatus:"active" },
     { id:"PUBLIC-SMITHSONIAN-CHEETAH-CAM-2", name:"Cheetah Cub Cam — Camera 2", city:"Washington", cityId:"US-WASHINGTON", cityName:"Washington", countryId:"US", areaId:"2c11b8d2-7f64-4c1d-9e2a-000000000012", areaName:"Smithsonian National Zoo / Cheetah Cub Habitat", areaCategory:"zoo", lat:38.9072, lng:-77.0369, source:"public", provider:"Smithsonian National Zoo / Official HLS", sourceUrl:"https://nationalzoo.si.edu/webcams/cheetah-cub-cam", streamUrl:"https://nzp-wowza01.si.edu/live_edge_cheetah_04/cheetah_y14_02_1080_all.smil/playlist.m3u8", locationPrecision:"city-level reference", online:false, connectivityStatus:"unknown", operationalStatus:"active" },
-    { id:"PUBLIC-SMITHSONIAN-LION-CAM", name:"Lion Cam", city:"Washington", cityId:"US-WASHINGTON", cityName:"Washington", countryId:"US", areaId:"2c11b8d2-7f64-4c1d-9e2a-000000000013", areaName:"Smithsonian National Zoo / Great Cats Habitat", areaCategory:"zoo", lat:38.9072, lng:-77.0369, source:"public", provider:"Smithsonian National Zoo / Official HLS", sourceUrl:"https://nationalzoo.si.edu/webcams/lion-cam", streamUrl:"https://nzp-wowza01.si.edu/live_edge_lion/smil:lion01_all.smil/playlist.m3u8", locationPrecision:"city-level reference", online:false, connectivityStatus:"unknown", operationalStatus:"active" }
+    { id:"PUBLIC-SMITHSONIAN-LION-CAM", name:"Lion Cam", city:"Washington", cityId:"US-WASHINGTON", cityName:"Washington", countryId:"US", areaId:"2c11b8d2-7f64-4c1d-9e2a-000000000013", areaName:"Smithsonian National Zoo / Great Cats Habitat", areaCategory:"zoo", lat:38.9072, lng:-77.0369, source:"public", provider:"Smithsonian National Zoo / Official HLS", sourceUrl:"https://nationalzoo.si.edu/webcams/lion-cam", streamUrl:"https://nzp-wowza01.si.edu/live_edge_lion/smil:lion01_all.smil/playlist.m3u8", locationPrecision:"city-level reference", online:false, connectivityStatus:"unknown", operationalStatus:"active" },
+    { id:"PUBLIC-EARTHCAM-TIMES-SQUARE-STREET", name:"Times Square Street Cam", city:"New York", cityId:"US-NEW-YORK", cityName:"New York", countryId:"US", areaId:"2c11b8d2-7f64-4c1d-9e2a-000000000021", areaName:"Times Square / Broadway Pedestrian District", areaCategory:"public-square", lat:40.7580, lng:-73.9855, source:"public", provider:"EarthCam / Official Website Player", sourceUrl:"https://www.earthcam.com/usa/newyork/timessquare/?cam=tsstreet", playerUrl:"https://www.earthcam.com/usa/newyork/timessquare/?cam=tsstreet", playbackMode:"provider-page", authorizationStatus:"pending", locationPrecision:"landmark reference; not exact camera installation", online:false, connectivityStatus:"unknown", operationalStatus:"active" },
+    { id:"PUBLIC-EARTHCAM-BROOKLYN-BRIDGE", name:"Brooklyn Bridge Cam", city:"New York", cityId:"US-NEW-YORK", cityName:"New York", countryId:"US", areaId:"2c11b8d2-7f64-4c1d-9e2a-000000000022", areaName:"Brooklyn Bridge / East River Waterfront", areaCategory:"waterfront", lat:40.7061, lng:-73.9969, source:"public", provider:"EarthCam / Official Website Player", sourceUrl:"https://www.earthcam.com/usa/newyork/brooklynbridge/", playerUrl:"https://www.earthcam.com/usa/newyork/brooklynbridge/", playbackMode:"provider-page", authorizationStatus:"pending", locationPrecision:"landmark reference; not exact camera installation", online:false, connectivityStatus:"unknown", operationalStatus:"active" },
+    { id:"PUBLIC-EARTHCAM-WORLD-TRADE-CENTER", name:"World Trade Center Cam", city:"New York", cityId:"US-NEW-YORK", cityName:"New York", countryId:"US", areaId:"2c11b8d2-7f64-4c1d-9e2a-000000000023", areaName:"World Trade Center / Financial District", areaCategory:"cityscape", lat:40.7127, lng:-74.0134, source:"public", provider:"EarthCam / Official Website Player", sourceUrl:"https://www.earthcam.com/usa/newyork/skyline/", playerUrl:"https://www.earthcam.com/usa/newyork/skyline/", playbackMode:"provider-page", authorizationStatus:"pending", locationPrecision:"landmark reference; not exact camera installation", online:false, connectivityStatus:"unknown", operationalStatus:"active" },
+    { id:"PUBLIC-EARTHCAM-DUBLIN-TEMPLE-BAR", name:"Temple Bar Street Cam", city:"Dublin", cityId:"IE-DUBLIN", cityName:"Dublin", countryId:"IE", areaId:"2c11b8d2-7f64-4c1d-9e2a-000000000024", areaName:"Temple Bar / Fleet Street Quarter", areaCategory:"neighborhood", lat:53.3454, lng:-6.2643, source:"public", provider:"EarthCam / Official Website Player", sourceUrl:"https://www.earthcam.com/world/ireland/dublin/", playerUrl:"https://www.earthcam.com/world/ireland/dublin/", playbackMode:"provider-page", authorizationStatus:"pending", locationPrecision:"neighborhood reference; not exact camera installation", online:false, connectivityStatus:"unknown", operationalStatus:"active" }
   ];
   const publicHlsPlayers = new WeakMap();
   const disposePublicPlayers = root => {
@@ -122,6 +126,32 @@
     });
   };
   const createPublicStreamFrame = (camera, className = "") => {
+    if (camera.playbackMode === "provider-page") {
+      if (camera.authorizationStatus !== "licensed-embed") {
+        const pending = document.createElement("div");
+        pending.className = "public-stream-pending " + className;
+        const title = document.createElement("strong");
+        title.textContent = "AUTHORIZATION PENDING";
+        const detail = document.createElement("span");
+        detail.textContent = "Official city camera registered. In-app embedding requires written permission that explicitly covers software framing/embedding.";
+        const source = document.createElement("a");
+        source.href = camera.sourceUrl;
+        source.target = "_blank";
+        source.rel = "noopener noreferrer";
+        source.textContent = "OPEN OFFICIAL SOURCE";
+        pending.append(title, detail, source);
+        return pending;
+      }
+      const frame = document.createElement("iframe");
+      frame.className = className;
+      frame.title = camera.name + " / " + camera.provider;
+      frame.src = camera.playerUrl;
+      frame.allow = "autoplay; fullscreen; picture-in-picture";
+      frame.allowFullscreen = true;
+      frame.loading = "lazy";
+      frame.referrerPolicy = "strict-origin-when-cross-origin";
+      return frame;
+    }
     const video = document.createElement("video");
     video.className = className;
     video.dataset.publicHls = "true";
@@ -375,8 +405,8 @@
       meta.textContent = (camera.source === "public" ? "PUBLIC FEED / " + camera.provider + " / " : camera.id + " / ") + (camera.areaCategory ? camera.areaCategory.toUpperCase() + " / " : "") + (camera.areaName ? camera.areaName + " / " : "") + camera.city;
       copy.append(name, meta);
       const status = document.createElement("i");
-      status.className = "camera-state" + (camera.online ? "" : " offline");
-      if (camera.source === "public") status.title = "Public provider feed; provider status is not monitored";
+      status.className = "camera-state" + (camera.source === "public" ? " public" : camera.online ? "" : " offline");
+      if (camera.source === "public") status.title = camera.authorizationStatus === "pending" ? "Public city camera candidate; in-app playback awaits written embed permission" : "Public provider feed; provider status is not monitored";
       row.append(thumb, copy, status);
       row.addEventListener("click", () => selectCamera(camera));
       const favorite = document.createElement("button");
@@ -436,7 +466,7 @@
         .pointAltitude(d => state.selectedCamera?.id === d.id ? .035 : d.source === "public" ? .022 : d.online ? .019 : .012)
         .pointRadius(d => state.selectedCamera?.id === d.id ? .34 : d.source === "public" ? .27 : d.online ? .24 : .19)
         .pointResolution(12)
-        .pointLabel(d => '<div class="globe-marker-tooltip"><strong>'+escapeHtml(d.name)+'</strong><span>'+escapeHtml(d.id)+' · '+escapeHtml(d.city)+'</span><small>'+(d.source === "public" ? 'PUBLIC PARTNER STREAM / PROVIDER PLAYER' : state.backendConnected ? escapeHtml(d.operationalStatus)+' / '+escapeHtml(d.connectivityStatus) : d.online?'CONNECTIVITY NOT VERIFIED':'REGISTERED METADATA / NO STREAM')+'</small></div>')
+        .pointLabel(d => '<div class="globe-marker-tooltip"><strong>'+escapeHtml(d.name)+'</strong><span>'+escapeHtml(d.id)+' · '+escapeHtml(d.city)+'</span><small>'+(d.source === "public" ? (d.authorizationStatus === "pending" ? 'PUBLIC CITY CAMERA / AUTHORIZATION PENDING' : 'PUBLIC PARTNER STREAM / PROVIDER PLAYER') : state.backendConnected ? escapeHtml(d.operationalStatus)+' / '+escapeHtml(d.connectivityStatus) : d.online?'CONNECTIVITY NOT VERIFIED':'REGISTERED METADATA / NO STREAM')+'</small></div>')
         .ringsData(state.selectedCamera && [...relevant, ...publicRelevant].some(camera => camera.id === state.selectedCamera.id && Number.isFinite(camera.lat) && Number.isFinite(camera.lng)) ? [state.selectedCamera] : [])
         .ringLat(d => d.lat).ringLng(d => d.lng)
         .ringColor(() => t => 'rgba(80,220,235,'+(1-t)+')')
@@ -500,9 +530,10 @@
     updateSelection(camera.name,camera.id+" · "+camera.city,camera.lat,camera.lng);
     $("previewName").textContent = camera.name;
     const isPublicStream = camera.source === "public";
+    const isAuthorizationPending = isPublicStream && camera.authorizationStatus === "pending";
     $("previewLocation").textContent = camera.id+" / "+(camera.areaName ? camera.areaName+" / " : "")+camera.city+" / "+(isPublicStream ? "PUBLIC PARTNER STREAM" : camera.source === "backend" ? camera.operationalStatus.toUpperCase() : "REGISTERED POINT");
-    $("previewCode").textContent = isPublicStream ? "PUBLIC PARTNER // OFFICIAL YOUTUBE PLAYER" : camera.source === "backend" ? "INVENTORY RECORD // NO LIVE FEED" : "POINT REGISTERED // NO LIVE FEED";
-    $("previewStatus").textContent = isPublicStream ? "PROVIDER PLAYER / STATUS NOT MONITORED" : "SIMULATED / NO LIVE";
+    $("previewCode").textContent = isAuthorizationPending ? "PUBLIC CITY CAMERA // AUTHORIZATION PENDING" : isPublicStream ? "PUBLIC PARTNER // OFFICIAL PLAYER" : camera.source === "backend" ? "INVENTORY RECORD // NO LIVE FEED" : "POINT REGISTERED // NO LIVE FEED";
+    $("previewStatus").textContent = isAuthorizationPending ? "PLAYER DISABLED / WRITTEN PERMISSION REQUIRED" : isPublicStream ? "PROVIDER PLAYER / STATUS NOT MONITORED" : "SIMULATED / NO LIVE";
     $("previewTelemetry").textContent = Number.isFinite(camera.lat) && Number.isFinite(camera.lng) ? "LAT " + camera.lat.toFixed(4) + " / LNG " + camera.lng.toFixed(4) : "COORDINATES NOT PROVIDED";
     const previewScreen = $("cameraPreview").querySelector(".preview-screen");
     if (isPublicStream) {
@@ -516,7 +547,7 @@
     $("inspectorCity").textContent = camera.city || "ثبت نشده";
     $("inspectorCoordinates").textContent = Number.isFinite(camera.lat) && Number.isFinite(camera.lng) ? camera.lat.toFixed(5)+" / "+camera.lng.toFixed(5) : "NOT PROVIDED";
     $("inspectorSource").textContent = isPublicStream ? camera.provider : camera.source === "backend" ? "BACKEND / ORGANIZATION INVENTORY" : camera.source === "user" ? "نقطه محلی کاربر" : "داده ثبت‌شده";
-    $("inspectorState").textContent = isPublicStream ? "PUBLIC PLAYER / PROVIDER STATUS NOT MONITORED" : camera.source === "backend" ? camera.operationalStatus.toUpperCase()+" / "+camera.connectivityStatus.toUpperCase()+" · NO LIVE STREAM" : camera.source === "user" ? "ثبت‌شده؛ بدون استریم" : "ثبت‌شده؛ بدون استریم";
+    $("inspectorState").textContent = isAuthorizationPending ? "PUBLIC CITY CAMERA / AUTHORIZATION PENDING" : isPublicStream ? "PUBLIC PLAYER / PROVIDER STATUS NOT MONITORED" : camera.source === "backend" ? camera.operationalStatus.toUpperCase()+" / "+camera.connectivityStatus.toUpperCase()+" · NO LIVE STREAM" : camera.source === "user" ? "ثبت‌شده؛ بدون استریم" : "ثبت‌شده؛ بدون استریم";
     const preview = $("cameraPreview");
     preview.classList.remove("camera-preview-selected");
     preview.dataset.selectedCamera = camera.id;
@@ -1232,8 +1263,8 @@
     HELP: () => ["AVAILABLE COMMANDS:","HELP                 show this help","COUNTRIES            list loaded countries","CITIES               list cities in selected country","GO <country>         fly to a country","CITY <city>          zoom to a city","CAMERAS              list registered camera points","CAM <camera-id>      focus a camera point","FAV <camera-id>      toggle camera favorite","FAVORITES            list favorite cameras","MULTIVIEW            open favorite camera grid","CLOSEVIEW            close multi-view","HOME                 reset globe to world view","FILTER COUNTRY <name> filter camera points by country","FILTER CITY <name>    filter camera points by city","FILTER RESET         clear geographic filters","STATUS               show current selection"],
     COUNTRIES: () => availableCountryFeatures().slice(0,30).map(f=>f.properties.name).concat(availableCountryFeatures().length>30?["... "+(availableCountryFeatures().length-30)+" more"]:[]),
     CITIES: () => state.selectedCountry ? (state.backendConnected ? state.backendCities : cities).filter(c=>c.country===state.selectedCountry.properties.name).map(c=>c.nameEn+" / "+(state.backendConnected ? c.activeCount+" ACTIVE" : c.population)) : ["Select a country first: GO Iran"],
-    CAMERAS: () => [...state.cameras, ...publicCameras].map(c=>c.id+" | "+c.name+" | "+(c.cityName || c.city)+" | "+(c.source === "public" ? "PUBLIC PARTNER / PROVIDER PLAYER" : c.source === "backend" ? c.connectivityStatus.toUpperCase() : "UNKNOWN / NO STREAM")),
-    STATUS: () => ["VIEW: "+(state.selectedCamera?.id || state.selectedCity?.name || state.selectedCountry?.properties.name || "GLOBAL"),"COUNTRIES LOADED: "+availableCountryFeatures().length,"ORGANIZATION CAMERAS: "+state.cameras.length,"PUBLIC PARTNER STREAMS: "+publicCameras.length,"FAVORITES: "+state.favorites.length],
+    CAMERAS: () => [...state.cameras, ...publicCameras].map(c=>c.id+" | "+c.name+" | "+(c.cityName || c.city)+" | "+(c.source === "public" ? (c.authorizationStatus === "pending" ? "PUBLIC CITY / AUTHORIZATION PENDING" : "PUBLIC PARTNER / PROVIDER PLAYER") : c.source === "backend" ? c.connectivityStatus.toUpperCase() : "UNKNOWN / NO STREAM")),
+    STATUS: () => ["VIEW: "+(state.selectedCamera?.id || state.selectedCity?.name || state.selectedCountry?.properties.name || "GLOBAL"),"COUNTRIES LOADED: "+availableCountryFeatures().length,"ORGANIZATION CAMERAS: "+state.cameras.length,"PUBLIC CAMERA RECORDS: "+publicCameras.length,"CITY EMBED PERMISSIONS PENDING: "+publicCameras.filter(camera=>camera.authorizationStatus==="pending").length,"FAVORITES: "+state.favorites.length],
     FAVORITES: () => [...state.cameras, ...publicCameras].filter(camera => isFavorite(camera)).map(camera => camera.id+" | "+camera.name+" | "+(camera.cityName || camera.city)).concat(state.favorites.length ? [] : ["No favorites yet. Use FAV <camera-id> or the star beside a camera."]),
     MULTIVIEW: () => { toggleMultiView(true); return ["Multi-view opened."]; },
     CLOSEVIEW: () => { toggleMultiView(false); return ["Multi-view closed."]; },
