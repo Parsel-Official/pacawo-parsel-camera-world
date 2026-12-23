@@ -91,7 +91,7 @@ assert.ok(app.includes("const flyTo = (target, duration, level)"), "Cinematic na
 assert.ok(app.includes("navigationSequence"), "Navigation race protection is missing");
 assert.ok(app.includes('flyTo({lat:center.lat,lng:center.lng,altitude:1.45},1900,"country")'), "Country fly-in is not using the navigation controller");
 assert.ok(app.includes('if (Number.isFinite(city.lat) && Number.isFinite(city.lng)) flyTo({lat:city.lat,lng:city.lng,altitude:.42},2050,"city")'), "City fly-in must use verified coordinates from the active inventory");
-assert.ok(app.includes('flyTo({lat:camera.lat,lng:camera.lng,altitude:.16},1750,"camera")'), "Camera focus is not using the navigation controller");
+assert.ok(app.includes('flyTo({lat:camera.lat,lng:camera.lng,altitude:.58},1450,"camera")'), "Camera focus must preserve enough map context for country navigation");
 assert.ok(app.includes('btn.dataset.level === "city"'), "City breadcrumb navigation is missing");
 assert.ok(css.includes("@keyframes nav-orbit") && css.includes("@keyframes nav-lock"), "Navigation arrival animations are missing");
 
@@ -105,7 +105,11 @@ assert.ok(css.includes(".globe-marker-tooltip") && css.includes("@keyframes targ
 
 assert.ok(html.includes('id="inspectorCoordinates"') && html.includes('id="inspectorCountry"'), "Expanded point inspector metadata fields are missing");
 assert.ok(html.includes('id="clearCameraSelection"') && html.includes("بستن پنجره پیش‌نمایش"), "Camera preview close control is missing");
-assert.ok(app.includes("const clearCameraSelection = () =>"), "Camera selection reset behavior is missing");
+assert.ok(app.includes("const clearCameraSelection = (options = {}) =>"), "Camera selection reset behavior is missing");
+assert.ok(app.includes("row.dataset.cameraId = camera.id"), "Camera rows must have stable identity for active-state synchronization");
+assert.ok(app.includes("row.blur(); selectCamera(camera)"), "Switching cameras must clear stale row focus");
+assert.ok(app.includes("clearCameraSelection({render:false})"), "Geographic navigation must batch camera-selection reset and list rendering");
+assert.ok(app.includes("stage.dataset.navigationLevel = \"world\"") && app.includes("state.globe.pointOfView({lat:18,lng:12,altitude:2.35},950)"), "Home must directly reset the globe and cancel stale navigation flights");
 assert.ok(app.includes('camera.source === "user" ? "نقطه محلی کاربر"'), "Inspector must distinguish locally registered points from organization inventory");
 assert.ok(app.includes("بدون استریم"), "Inspector must clearly disclose that registered points have no live stream");
 assert.ok(css.includes(".point-inspector-details"), "Expanded point inspector styling is missing");
