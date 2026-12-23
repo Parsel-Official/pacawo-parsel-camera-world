@@ -2,10 +2,10 @@
   "metadata": {
     "source": "GeoNames countryInfo.txt and cities15000.txt; existing Pacawo curated city coordinates and named landmarks; Pacawo curated public nature-camera locations",
     "license": "GeoNames CC BY 4.0; curated entries retained from the existing Pacawo application catalog",
-    "generated_at": "2026-12-23T07:59:48.679Z",
+    "generated_at": "2026-12-23T08:40:41.203Z",
     "map_dataset": "world-atlas countries-110m (Natural Earth)",
     "country_count": 174,
-    "city_count": 197,
+    "city_count": 198,
     "area_count": 12
   },
   "countries": [
@@ -1328,6 +1328,16 @@
       "longitude": -47.8828
     },
     {
+      "id": "BR-RIO-DE-JANEIRO",
+      "country_id": "BR",
+      "name_en": "Rio de Janeiro",
+      "display_names": {
+        "fa": "ریو دو ژانیرو"
+      },
+      "latitude": -22.9068,
+      "longitude": -43.1729
+    },
+    {
       "id": "BR-SAO-PAULO",
       "country_id": "BR",
       "name_en": "Sao Paulo",
@@ -2212,6 +2222,26 @@
       "longitude": 17.08323
     },
     {
+      "id": "NA-OKAUKUEJO",
+      "country_id": "NA",
+      "name_en": "Okaukuejo",
+      "display_names": {
+        "fa": "اوکاکوئجو"
+      },
+      "latitude": -19.1763,
+      "longitude": 15.9161
+    },
+    {
+      "id": "NA-SOLITAIRE",
+      "country_id": "NA",
+      "name_en": "Solitaire",
+      "display_names": {
+        "fa": "سولیتِر"
+      },
+      "latitude": -23.89365,
+      "longitude": 16.00632
+    },
+    {
       "id": "NC-GN-2139521",
       "country_id": "NC",
       "name_en": "Noumea",
@@ -2792,6 +2822,14 @@
       "longitude": 44.20646
     },
     {
+      "id": "ZA-GN-964137",
+      "country_id": "ZA",
+      "name_en": "Pretoria",
+      "display_names": {},
+      "latitude": -25.74486,
+      "longitude": 28.18783
+    },
+    {
       "id": "ZA-JOHANNESBURG",
       "country_id": "ZA",
       "name_en": "Johannesburg",
@@ -2800,14 +2838,6 @@
       },
       "latitude": -26.2041,
       "longitude": 28.0473
-    },
-    {
-      "id": "ZA-GN-964137",
-      "country_id": "ZA",
-      "name_en": "Pretoria",
-      "display_names": {},
-      "latitude": -25.74486,
-      "longitude": 28.18783
     },
     {
       "id": "ZM-GN-909137",
@@ -2824,26 +2854,6 @@
       "display_names": {},
       "latitude": -17.82772,
       "longitude": 31.05337
-    },
-    {
-      "id": "NA-SOLITAIRE",
-      "country_id": "NA",
-      "name_en": "Solitaire",
-      "display_names": {
-        "fa": "سولیتِر"
-      },
-      "latitude": -23.89365,
-      "longitude": 16.00632
-    },
-    {
-      "id": "NA-OKAUKUEJO",
-      "country_id": "NA",
-      "name_en": "Okaukuejo",
-      "display_names": {
-        "fa": "اوکاکوئجو"
-      },
-      "latitude": -19.1763,
-      "longitude": 15.9161
     }
   ],
   "areas": [

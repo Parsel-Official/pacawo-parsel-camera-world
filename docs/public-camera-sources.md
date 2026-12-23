@@ -1,4 +1,4 @@
-> **Current catalog:** five Smithsonian National Zoo HLS nature feeds are playable through direct operator HLS. Four EarthCam city-view records are mapped under New York and Dublin but remain metadata-only until written permission explicitly authorizes in-app framing/embedding.\n\n# Public Partner Nature Camera Sources
+> **Current catalog:** five Smithsonian National Zoo HLS nature feeds are playable through direct operator HLS. Six EarthCam city-view records are mapped across New York, Dublin, London, and Rio de Janeiro but remain metadata-only until written permission explicitly authorizes in-app framing/embedding.\n\n# Public Partner Nature Camera Sources
 
 Pacawo's public-camera catalog is deliberately separate from organization-owned inventory. These are wildlife/nature feeds published by their operators, not public-security or traffic-surveillance cameras.
 
@@ -75,7 +75,7 @@ The earlier PSEG, VIMS, and NamibiaCam YouTube-dependent player entries have bee
 
 ## Public city-camera candidates added (2026-12-23)
 
-These four records are integrated into the same Country → City → Area/Place → Camera catalog and globe markers. Their coordinates are landmark/neighborhood references, not verified camera installation coordinates.
+These six records are integrated into the same Country → City → Area/Place → Camera catalog and globe markers. Their coordinates are landmark/neighborhood references, not verified camera installation coordinates.
 
 | Camera | Hierarchy | Official source |
 |---|---|---|
@@ -83,15 +83,17 @@ These four records are integrated into the same Country → City → Area/Place 
 | Brooklyn Bridge Cam | United States → New York → Brooklyn Bridge / East River Waterfront | https://www.earthcam.com/usa/newyork/brooklynbridge/ |
 | World Trade Center Cam | United States → New York → World Trade Center / Financial District | https://www.earthcam.com/usa/newyork/skyline/ |
 | Temple Bar Street Cam | Ireland → Dublin → Temple Bar / Fleet Street Quarter | https://www.earthcam.com/world/ireland/dublin/ |
+| Abbey Road Crossing Cam | United Kingdom → London → Abbey Road / St John's Wood | https://www.earthcam.com/uk/england/london/abbeyroad/ |
+| Copacabana South Cam | Brazil → Rio de Janeiro → Copacabana Beach / South Shore | https://www.earthcam.com/world/brazil/riodejaneiro/ |
 
 ### Authorization and playback gate
 
 - Provider: EarthCam. The catalog stores the official page URL and the official provider-page player URL; it does not extract signed stream tokens or raw camera endpoints.
 - EarthCam's linking guidance says not to embed its live images or frame its pages without permission: https://www.earthcam.com/site/linktous.php
 - EarthCam provides a separate licensing process for use of live video: https://www.earthcam.com/company/mediapriorityaccess/
-- Pacawo registers these four cameras for geography and source tracking, but sets authorizationStatus to pending. The in-app player remains disabled until written permission explicitly covers framing/embedding the EarthCam player inside Pacawo. Generic event approval or permission to view the public source is not treated as embed authorization.
+- Pacawo registers these six cameras for geography and source tracking, but sets authorizationStatus to pending. The in-app player remains disabled until written permission explicitly covers framing/embedding the EarthCam player inside Pacawo. Generic event approval or permission to view the public source is not treated as embed authorization.
 - After the required written permission is received, the catalog can be switched to authorizationStatus licensed-embed; only then may the official provider page load in the in-app frame.
-- These four records are not marked online. Provider availability is not monitored by Pacawo.
+- These six records are not marked online. Provider availability is not monitored by Pacawo.
 - No direct camera-device IP/MJPEG endpoints, private CCTV, credentialed feeds, or scraped camera streams are used.
 
-Current public catalog: 9 records total — 5 playable direct-HLS nature feeds and 4 city-view metadata records awaiting explicit embed permission. Organization-owned camera inventory remains separate.
+Current public catalog: 11 records total — 5 direct-HLS nature feeds and 6 city-view metadata records awaiting explicit embed permission.
