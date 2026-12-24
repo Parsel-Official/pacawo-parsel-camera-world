@@ -346,6 +346,13 @@
   };
   const cameraCity = (camera) => resolveCity(camera.cityId || camera.cityName || camera.city);
   const cameraCountry = (camera) => { const city = cameraCity(camera); if (city?.country) return city.country; const backendCountry = state.backendCountries.find(country => country.id === camera.countryId); return backendCountry ? (backendCountryAliases[backendCountry.id] || backendCountry.name_en || "") : ""; };
+  // The backend exposes both the currently scoped inventory and all_cameras. Use the complete inventory for global map and multi-view rendering.
+  const getOrganizationCameraRecords = () => {
+    const records = new Map();
+    [...state.backendAllCameras, ...state.cameras].forEach(camera => { if (camera?.id) records.set(camera.id, camera); });
+    return [...records.values()];
+  };
+  const getAllCameraRecords = () => [...getOrganizationCameraRecords(), ...publicCameras];
   const cameraMatchesScope = (camera) => {
     if (state.selectedCity) {
       const city = cameraCity(camera);
@@ -369,7 +376,8 @@
   const renderCameras = () => {
     const activeCity = state.selectedCity?.name;
     const citySource = state.backendConnected ? state.backendCities : cities;
-    const mapScoped = state.selectedCity ? state.cameras.filter(c => c.cityId === state.selectedCity.id || c.city === activeCity) : state.selectedCountry ? state.cameras.filter(c => c.countryId === (state.selectedCountry.properties.backendCountryId || state.selectedCountry.properties.iso_a2) || citySource.some(city => city.country === state.selectedCountry.properties.name && city.name === c.city)) : state.cameras;
+    const organizationCameras = getOrganizationCameraRecords();
+    const mapScoped = state.selectedCity || state.selectedCountry ? organizationCameras.filter(cameraMatchesScope) : organizationCameras;
     const publicScoped = state.selectedCity ? publicCameras.filter(c => c.cityId === state.selectedCity.id || c.city === activeCity) : state.selectedCountry ? publicCameras.filter(c => c.countryId === (state.selectedCountry.properties.backendCountryId || state.selectedCountry.properties.iso_a2) || cameraCountry(c) === state.selectedCountry.properties.name) : publicCameras;
 
     const relevant = [...mapScoped, ...publicScoped].filter(camera => {
@@ -382,7 +390,7 @@
       const cityMatch = !state.geoCityFilter || camera.city === state.geoCityFilter;
       return countryMatch && cityMatch;
     });
-    $("cameraTotal").textContent = String(state.cameras.length + publicCameras.length).padStart(2,"0");
+    $("cameraTotal").textContent = String(organizationCameras.length + publicCameras.length).padStart(2,"0");
     $("cameraOnline").textContent = String(state.cameras.filter(c=>c.online).length).padStart(2,"0");
     $("cameraCount").textContent = String(relevant.length).padStart(2,"0");
     const coveredCities = new Set(relevant.map(camera => camera.city).filter(Boolean));
@@ -1263,7 +1271,7 @@
   const renderMultiView = () => {
     const grid = $("multiviewGrid");
     disposePublicPlayers(grid); grid.innerHTML = "";
-    const selected = [...state.cameras, ...publicCameras].filter(camera => state.favorites.includes(camera.id));
+    const selected = getAllCameraRecords().filter(camera => state.favorites.includes(camera.id));
     $("multiviewCount").textContent = selected.length + " / 8";
     if (!selected.length) {
       const empty = document.createElement("div");
@@ -1314,8 +1322,8 @@
   const closeCameraView = () => { if($("cameraViewOverlay"))$("cameraViewOverlay").classList.add("hidden"); };
   const renderCameraView = () => {
     const n = cameraViewMode.value === "focus" ? 1 : Number(cameraViewMode.value.slice(5));
-    const allCameras = [...state.cameras, ...publicCameras];
-    const scoped = state.selectedCity || state.selectedCountry ? allCameras.filter(cameraMatchesScope) : allCameras.filter(camera => camera.source === "public");
+    const allCameras = getAllCameraRecords();
+    const scoped = state.selectedCity || state.selectedCountry ? allCameras.filter(cameraMatchesScope) : allCameras;
     const candidates = state.selectedCamera
       ? [state.selectedCamera, ...scoped.filter(c => c.id !== state.selectedCamera.id)]
       : scoped;

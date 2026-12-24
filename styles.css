@@ -439,3 +439,30 @@ html,body{width:100%;height:100%;min-height:0;overflow:hidden}
 @media(max-width:560px){.public-camera-list{max-height:145px}.public-camera-select strong{font-size:9px}.public-camera-state{font-size:5px}}
 .preview-public-stream-frame,.multiview-public-stream-frame,.camera-view-public-stream-frame{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;background:#000;border:0}
 \n/* Keep globe controls clickable above the globe vignette and canvas. */\n.map-controls{z-index:14;pointer-events:auto}\n.map-controls button{position:relative;z-index:15;pointer-events:auto;touch-action:manipulation}\n.globe-vignette{pointer-events:none}\n
+
+/* Pacawo responsive camera viewing improvements */
+.camera-view-overlay{padding:clamp(4px,.6vw,10px)}
+.camera-view-panel{width:min(1920px,98vw);height:98vh;padding:clamp(8px,.8vw,12px)}
+.camera-view-panel:before{inset:4px}
+.camera-view-panel header{flex:0 0 auto;padding:3px 0 5px;gap:8px}
+.camera-view-panel header h2{font-size:clamp(15px,1.2vw,19px);margin:2px 0}
+.camera-view-panel header p{margin:2px 0;font-size:9px}
+.camera-view-panel nav{flex:0 0 auto;gap:5px;padding:5px 0}
+.camera-view-panel nav button{min-height:28px;padding:4px 9px}
+.camera-view-grid{flex:1 1 0;min-height:0;min-width:0;gap:5px;grid-auto-flow:row}
+.camera-view-grid.split-4{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+.camera-view-grid.split-9{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
+.camera-view-tile{position:relative;min-width:0;min-height:0}
+.camera-view-screen{flex:1 1 0;min-width:0;min-height:0}
+.camera-view-meta{flex:0 0 auto;min-width:0;gap:6px;padding:4px 7px}
+.camera-view-meta strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px}
+.camera-view-meta small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:7px}
+.camera-view-panel footer{flex:0 0 auto;margin-top:4px;padding-top:4px;font-size:7px}
+.camera-view-grid.split-4 .camera-view-meta,.camera-view-grid.split-9 .camera-view-meta{position:absolute;left:1px;right:1px;bottom:1px;z-index:5;display:flex;align-items:center;background:linear-gradient(90deg,rgba(4,13,21,.94),rgba(4,13,21,.78));border-top:1px solid rgba(71,167,181,.42);padding:4px 6px}
+.camera-view-grid.split-9 .camera-view-meta{padding:3px 5px}
+.camera-view-grid.split-9 .camera-view-meta strong{font-size:9px}
+.camera-view-grid.split-9 .camera-view-meta small{font-size:6px}
+.camera-view-grid.split-9 .camera-view-screen span{top:4px;left:4px;padding:3px 5px;font-size:7px}
+.camera-view-grid.split-9 .camera-view-screen b{font-size:30px}
+.camera-view-grid.split-4 video,.camera-view-grid.split-9 video{object-fit:contain}
+@media(max-width:700px){.camera-view-overlay{padding:3px}.camera-view-panel{width:100%;height:99vh;padding:6px}.camera-view-grid.split-4{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}.camera-view-grid.split-9{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}.camera-view-grid{gap:3px}.camera-view-grid.split-4 .camera-view-meta,.camera-view-grid.split-9 .camera-view-meta{padding:2px 3px;display:block}.camera-view-meta small{display:block}}
