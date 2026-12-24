@@ -221,6 +221,8 @@ assert.ok(app.includes('const relevant = [...mapScoped, ...publicScoped].filter(
 assert.ok(app.includes('String(state.cameras.length + publicCameras.length).padStart(2,"0")'), "Total camera count must include the separately tracked public partner catalog");
 assert.ok(html.includes("connect-src") && html.includes("nzp-wowza01.si.edu") && html.includes("media-src") && html.includes("frame-src") && html.includes("www.earthcam.com") && html.includes("www.earthcamtv.com"), "CSP must allow official HLS and EarthCam provider pages only");
 assert.ok(app.includes("createPublicStreamFrame") && app.includes("PUBLIC PLAYER / PROVIDER STATUS NOT MONITORED"), "Public stream selection must use the official provider player without claiming verified connectivity");
+const selectCameraBlock = app.slice(app.indexOf("const selectCamera ="), app.indexOf("const resetWorld ="));
+assert.ok(selectCameraBlock.includes('previewScreen.querySelector(".preview-public-stream-frame")?.remove()') && !selectCameraBlock.includes("previewScreen.replaceChildren"), "Public camera switching must preserve the preview HUD and its telemetry nodes");
 assert.ok(app.includes('source:"public"') && app.includes('connectivityStatus:"unknown"'), "Public partner streams must remain distinct from organization inventory and unverified connectivity");
 assert.ok(app.includes("state.cameras = backendCameras;") && !app.includes("state.cameras = [...state.cameras, ...publicCameras]"), "Public partner cameras must not be inserted into organization-owned inventory");
 assert.ok(css.includes(".preview-public-stream-frame") && css.includes(".camera-view-public-stream-frame"), "Public stream video layouts are missing");
@@ -237,3 +239,6 @@ assert.ok(publicCameraBlock.includes("BR-RIO-DE-JANEIRO") && app.includes("Rio d
 assert.ok(app.includes("c.cityId === state.selectedCity.id"), "Public and organization cameras must resolve city scope using stable city IDs");
 assert.ok(!/online:\s*true/.test(publicCameraBlock), "Public camera connectivity must not be assumed online");
 assert.ok(publicCameraBlock.includes("sourceUrl:") && publicCameraBlock.includes("streamUrl:") && publicCameraBlock.includes("playerUrl:"), "Public cameras must retain official source references and their playback configuration");
+const renderCitiesBlock = app.slice(app.indexOf("const renderCities ="), app.indexOf("const isFavorite"));
+const emptyCityBranch = renderCitiesBlock.slice(renderCitiesBlock.indexOf("if (!filtered.length)"), renderCitiesBlock.indexOf("filtered.forEach(city"));
+assert.ok(emptyCityBranch.includes("list.appendChild(empty)") && !emptyCityBranch.includes("list.innerHTML"), "Empty city results must preserve the change-country control");
